@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Working With Data - Week 3, Lesson 2: Referential Integrity & ON DELETE Actions.">
+<title>Lesson 2: Referential Integrity &amp; ON DELETE Actions</title>
+<style>
+:root{--blue:#285fc5;--navy:#172b4d;--ink:#111827;--muted:#4b5563;--line:#e5e7eb;--paper:#ffffff;--wash:#f9fafb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(940px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,58px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(0,0,0,.04)}
+h1{margin:28px 0;padding:22px 26px;border-radius:8px;background:var(--blue);color:#ffffff;font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.2}
+h2{margin:34px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:#ffffff;font-size:1.22rem;line-height:1.35}
+h3{margin:22px 0 10px;color:var(--ink);font-size:1.05rem;font-weight:700}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f9fafb;border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin:14px 0 20px;color:#111827;font:.92rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f3f4f6;border:1px solid #e5e7eb;border-radius:3px;padding:1px 5px;font-size:.92em;color:#111827}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f3f4f6;color:#111827;font-weight:700}
+tbody tr:nth-child(even){background:#fafafa}
+figure{margin:22px auto 28px;text-align:center}
+figure svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figcaption{margin-top:9px;color:var(--muted);font-size:.88rem;font-style:italic}
+.box{margin:18px 0;padding:16px 20px;background:#ffffff;border:1px solid var(--line);border-radius:8px}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:20px 15px}table{font-size:.84rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:0}h1,h2{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+<h1>Lesson 2: Referential Integrity &amp; ON DELETE Actions</h1>
+
+<h2>1. Connecting with Lesson 1: The Parent and Child Lifecycle</h2>
+<p>In Lesson 1, we connected two tables using a Foreign Key:</p>
+<ul>
+  <li><code>students</code> is the <strong>Parent Table</strong> (stores student identity like <code>student_id = 1</code> for Ram Karki).</li>
+  <li><code>attendance</code> is the <strong>Child Table</strong> (stores daily attendance logs referencing <code>student_id = 1</code>).</li>
+</ul>
+
+<p>Here is what the data looks like:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th colspan="2">Parent Table: students</th>
+      <th colspan="3">Child Table: attendance</th>
+    </tr>
+    <tr>
+      <th>student_id</th>
+      <th>full_name</th>
+      <th>attendance_id</th>
+      <th>student_id</th>
+      <th>status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Ram Karki</td><td>101</td><td>1</td><td>Present</td></tr>
+    <tr><td>1</td><td>Ram Karki</td><td>102</td><td>1</td><td>Absent</td></tr>
+    <tr><td>1</td><td>Ram Karki</td><td>103</td><td>1</td><td>Present</td></tr>
+    <tr><td>2</td><td>Sita Sharma</td><td>104</td><td>2</td><td>Late</td></tr>
+  </tbody>
+</table>
+
+<p>Notice that Ram Karki (<code>student_id = 1</code>) has 3 attendance records connected to him.</p>
+
+<p>Now, consider a real-world event: <strong>Ram Karki graduates or leaves the college, and an administrator executes:</strong></p>
+<pre><code>DELETE FROM students WHERE student_id = 1;</code></pre>
+
+<p>This command deletes Ram Karki from the parent table. <strong>What should happen to his 3 attendance records in the child table?</strong></p>
+
+<h2>2. The Problem of Orphaned Rows</h2>
+<p>If the database simply deleted Ram Karki but left the attendance table untouched, records 101, 102, and 103 would still contain <code>student_id = 1</code>. But student ID 1 no longer exists!</p>
+
+<div class="box">
+  <h3>What Is an Orphaned Row?</h3>
+  <p>An <strong>orphaned row</strong> is a child record that points to a parent record that has been deleted.</p>
+  <p><em>Everyday Analogy:</em> Imagine an examination hall where test papers have student ID numbers written on them. If someone deletes a student's profile from the school register, their exam papers become disconnected from any real person. Nobody knows who they belong to!</p>
+</div>
+
+<p>Orphaned rows corrupt data analytics, cause errors during joins, and waste storage. To prevent this, relational databases enforce <strong>Referential Integrity</strong>.</p>
+
+<p><strong>Referential Integrity</strong> simply means keeping relationships between tables consistent. If a child record exists, its parent must exist.</p>
+
+<h2>3. The Three Main ON DELETE Actions Explained Simply</h2>
+<p>When you define a relationship, MySQL gives you 3 main choices to handle what happens when a parent record is deleted:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Action Name</th>
+      <th>Real-World Analogy</th>
+      <th>In Plain English</th>
+      <th>What MySQL Does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>RESTRICT</strong><br><em>(Default)</em></td>
+      <td><strong>The Security Guard</strong></td>
+      <td><em>"Stop! You cannot delete the parent while child records still exist."</em></td>
+      <td>MySQL blocks the deletion and raises <strong>Error 1451</strong>. You must delete or reassign child records first.</td>
+    </tr>
+    <tr>
+      <td><strong>CASCADE</strong></td>
+      <td><strong>The Domino Effect</strong></td>
+      <td><em>"Delete the parent, and automatically delete all of their child records too."</em></td>
+      <td>MySQL automatically wipes out all related child rows at the exact same time.</td>
+    </tr>
+    <tr>
+      <td><strong>SET NULL</strong></td>
+      <td><strong>Erasing the Name Tag</strong></td>
+      <td><em>"Delete the parent, but keep the child records and set their foreign key to blank (NULL)."</em></td>
+      <td>Child records remain intact, but their foreign key column is cleared to <code>NULL</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<figure>
+  <svg viewBox="0 0 760 210" width="760" height="210" xmlns="http://www.w3.org/2000/svg">
+    <!-- Parent box -->
+    <rect x="20" y="20" width="220" height="170" rx="8" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
+    <rect x="20" y="20" width="220" height="34" rx="8" fill="#f3f4f6"/>
+    <text x="130" y="42" fill="#111827" font-family="Inter,sans-serif" font-size="13" font-weight="bold" text-anchor="middle">PARENT: students</text>
+    <text x="35" y="75" fill="#111827" font-family="Consolas,monospace" font-size="12" font-weight="bold">student_id = 1 (Ram)</text>
+    <text x="35" y="98" fill="#4b5563" font-family="Consolas,monospace" font-size="11">DELETE statement issued!</text>
+    <line x1="30" y1="115" x2="230" y2="115" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="35" y="138" fill="#4b5563" font-family="Consolas,monospace" font-size="12">student_id = 2 (Sita)</text>
+    <text x="35" y="160" fill="#4b5563" font-family="Consolas,monospace" font-size="12">student_id = 3 (Aayush)</text>
+
+    <!-- Arrow / Action -->
+    <path d="M 240 85 L 360 85" stroke="#111827" stroke-width="1.5" stroke-dasharray="4,4" fill="none"/>
+    <polygon points="360,80 372,85 360,90" fill="#111827"/>
+    <text x="305" y="72" fill="#111827" font-family="Inter,sans-serif" font-size="11" font-weight="bold" text-anchor="middle">Referential Rule</text>
+    <text x="305" y="105" fill="#4b5563" font-family="Inter,sans-serif" font-size="10" text-anchor="middle">RESTRICT / CASCADE</text>
+
+    <!-- Child box -->
+    <rect x="380" y="20" width="360" height="170" rx="8" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
+    <rect x="380" y="20" width="360" height="34" rx="8" fill="#f3f4f6"/>
+    <text x="560" y="42" fill="#111827" font-family="Inter,sans-serif" font-size="13" font-weight="bold" text-anchor="middle">CHILD: attendance</text>
+    <rect x="395" y="65" width="330" height="26" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" rx="4"/>
+    <text x="405" y="82" fill="#111827" font-family="Consolas,monospace" font-size="11">attendance_id=101 | student_id=1 | Present</text>
+    <rect x="395" y="97" width="330" height="26" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" rx="4"/>
+    <text x="405" y="114" fill="#111827" font-family="Consolas,monospace" font-size="11">attendance_id=102 | student_id=1 | Absent</text>
+    <rect x="395" y="129" width="330" height="26" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" rx="4"/>
+    <text x="405" y="146" fill="#111827" font-family="Consolas,monospace" font-size="11">attendance_id=104 | student_id=2 | Late</text>
+  </svg>
+  <figcaption>Figure 2.1: The referential integrity dilemma: deciding how the child table reacts when the parent row is deleted or modified.</figcaption>
+</figure>
+
+<h2>4. Action 1: RESTRICT (The Security Guard)</h2>
+<p><code>RESTRICT</code> prevents a parent record from being deleted as long as child records still reference it.</p>
+
+<p><em>Library Analogy:</em> A student has 3 borrowed library books. The librarian cannot delete the student's account until those 3 books are returned or resolved.</p>
+
+<h3>DDL Syntax</h3>
+<pre><code>CREATE TABLE attendance (
+    attendance_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    attendance_date DATE NOT NULL,
+    status ENUM('Present', 'Absent', 'Late') NOT NULL,
+    CONSTRAINT fk_attendance_student
+        FOREIGN KEY (student_id) REFERENCES students(student_id)
+        ON DELETE RESTRICT
+);</code></pre>
+
+<h3>Demonstrating MySQL Error 1451</h3>
+<pre><code>-- Student 1 has attendance records:
+DELETE FROM students WHERE student_id = 1;</code></pre>
+
+<p><strong>MySQL Output:</strong></p>
+<pre><code>Error Code: 1451. Cannot delete or update a parent row: a foreign key constraint fails 
+(`college_db`.`attendance`, CONSTRAINT `fk_attendance_student` FOREIGN KEY (`student_id`) REFERENCES `students` (`student_id`))</code></pre>
+
+<p><strong>What to tell students:</strong> <code>RESTRICT</code> is the safest choice for business data. It stops accidental deletions and forces you to handle child data intentionally.</p>
+
+<h2>5. Action 2: CASCADE (The Domino Effect)</h2>
+<p><code>CASCADE</code> means a chain reaction: when the parent record is deleted, MySQL automatically deletes all related child records too.</p>
+
+<p><em>Domino Analogy:</em> When the first domino falls, it knocks down the second, third, and fourth dominoes in line. One delete command triggers an automatic cascade of deletions downstream.</p>
+
+<h3>DDL Syntax</h3>
+<pre><code>CREATE TABLE attendance (
+    attendance_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    attendance_date DATE NOT NULL,
+    status ENUM('Present', 'Absent', 'Late') NOT NULL,
+    CONSTRAINT fk_attendance_student
+        FOREIGN KEY (student_id) REFERENCES students(student_id)
+        ON DELETE CASCADE
+);</code></pre>
+
+<h3>What Happens After Deletion</h3>
+<pre><code>-- Delete student 1 from students table:
+DELETE FROM students WHERE student_id = 1;
+
+-- Check the attendance table:
+SELECT * FROM attendance;</code></pre>
+
+<p><strong>Result:</strong> Student 1 is gone from <code>students</code>, and all 3 attendance records (101, 102, 103) have also been automatically deleted by MySQL!</p>
+
+<div class="box">
+  <h3>Critical Warning: Be Careful with CASCADE!</h3>
+  <p>In a real college database, deleting a student should <strong>not</strong> erase their historical exam grades or tuition receipts! For important historical records, real systems either use <strong>RESTRICT</strong> or a <strong>soft delete</strong> (marking <code>status = 'Inactive'</code> instead of permanently deleting rows).</p>
+</div>
+
+<h2>6. Action 3: SET NULL (Keep Records, Remove the Link)</h2>
+<p><code>SET NULL</code> keeps the child record alive, but automatically changes its foreign key column to <code>NULL</code> when the parent is deleted.</p>
+
+<p><em>Teacher &amp; Project Analogy:</em> Imagine a college has student projects supervised by faculty members:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th colspan="2">teachers</th>
+      <th colspan="3">projects</th>
+    </tr>
+    <tr>
+      <th>teacher_id</th>
+      <th>teacher_name</th>
+      <th>project_id</th>
+      <th>project_name</th>
+      <th>supervisor_id</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Mr. Sharma</td><td>101</td><td>AI Healthcare Bot</td><td>1</td></tr>
+    <tr><td>2</td><td>Ms. Thapa</td><td>102</td><td>Student Portal</td><td>2</td></tr>
+  </tbody>
+</table>
+
+<p>If Mr. Sharma leaves the college, should we delete the students' AI project? <strong>No!</strong> The project is still valuable. We want to keep the project record, but clear the supervisor field to blank (<code>NULL</code>) until a new supervisor is assigned.</p>
+
+<h3>DDL Syntax</h3>
+<pre><code>CREATE TABLE projects (
+    project_id INT PRIMARY KEY AUTO_INCREMENT,
+    project_name VARCHAR(100) NOT NULL,
+    supervisor_id INT NULL,  -- MUST ALLOW NULL!
+    CONSTRAINT fk_project_teacher
+        FOREIGN KEY (supervisor_id) REFERENCES teachers(teacher_id)
+        ON DELETE SET NULL
+);</code></pre>
+
+<div class="box">
+  <p><strong>Important Rule for SET NULL:</strong> The foreign key column <strong>must allow NULL</strong> (do not put <code>NOT NULL</code> on <code>supervisor_id</code>). If the column is defined as <code>NOT NULL</code>, MySQL cannot set it to NULL and will raise an error!</p>
+</div>
+
+<h2>7. Understanding ON UPDATE CASCADE</h2>
+<p>So far, we discussed deleting records. But what if a parent primary key changes?</p>
+
+<p>Suppose Sita Sharma's student ID is updated from <code>2</code> to <code>200</code>:</p>
+<pre><code>UPDATE students SET student_id = 200 WHERE student_id = 2;</code></pre>
+
+<p>Without <code>ON UPDATE CASCADE</code>, MySQL blocks this change because attendance records still point to ID 2.</p>
+<p>With <strong><code>ON UPDATE CASCADE</code></strong>, MySQL automatically updates the foreign key values in all related attendance rows from 2 to 200 simultaneously.</p>
+
+<pre><code>CREATE TABLE attendance (
+    attendance_id INT PRIMARY KEY AUTO_INCREMENT,
+    student_id INT NOT NULL,
+    attendance_date DATE NOT NULL,
+    status ENUM('Present', 'Absent', 'Late') NOT NULL,
+    CONSTRAINT fk_attendance_student
+        FOREIGN KEY (student_id) REFERENCES students(student_id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);</code></pre>
+
+<h2>8. How to Change Constraints in MySQL Workbench</h2>
+<p>You cannot run <code>CREATE TABLE</code> three times for the same table. To switch a table's foreign key rule from <code>RESTRICT</code> to <code>CASCADE</code>, use <code>ALTER TABLE</code>:</p>
+
+<pre><code>USE college_db;
+
+-- Step 1: Remove the existing constraint by name
+ALTER TABLE attendance 
+DROP FOREIGN KEY fk_attendance_student;
+
+-- Step 2: Add the new constraint with CASCADE
+ALTER TABLE attendance 
+ADD CONSTRAINT fk_attendance_student
+    FOREIGN KEY (student_id) REFERENCES students(student_id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE;</code></pre>
+
+<h2>9. Real-World Case Study: Nepal Tourism Database</h2>
+<p>Consider the relationship between <code>provinces</code> and <code>tourist_spots</code>:</p>
+<ul>
+  <li>Parent: <code>provinces (province_id = 2, Gandaki Province)</code></li>
+  <li>Child: <code>tourist_spots (spot_name = 'Pokhara Lakeside', province_id = 2)</code></li>
+</ul>
+
+<p>If someone runs: <code>DELETE FROM provinces WHERE province_id = 2;</code></p>
+<p>Under <code>ON DELETE RESTRICT</code>, MySQL immediately blocks this query. Why? Because deleting Gandaki Province would leave Pokhara Lakeside floating without a valid province!</p>
+
+<h2>10. Practical Hands-On Exercises</h2>
+
+<div class="box">
+  <p><strong>Exercise 1: Predict the Result (RESTRICT)</strong><br>
+  A database has a foreign key configured with <code>ON DELETE RESTRICT</code>. Student 1 has 3 attendance logs. What happens if you execute <code>DELETE FROM students WHERE student_id = 1;</code>?<br>
+  <em>Answer:</em> MySQL rejects the deletion with <strong>Error Code 1451</strong>.</p>
+</div>
+
+<div class="box">
+  <p><strong>Exercise 2: Predict the Result (CASCADE)</strong><br>
+  The same database is updated to <code>ON DELETE CASCADE</code>. What happens if you execute <code>DELETE FROM students WHERE student_id = 1;</code>?<br>
+  <em>Answer:</em> Student 1 is deleted, and their 3 attendance records are automatically deleted by MySQL.</p>
+</div>
+
+<div class="box">
+  <p><strong>Exercise 3: Choose the Best Action</strong><br>
+  For each scenario below, choose <strong>RESTRICT</strong>, <strong>CASCADE</strong>, or <strong>SET NULL</strong>:</p>
+  <ul>
+    <li>1. Deleting a temporary shopping cart and its cart items ➔ <strong>CASCADE</strong></li>
+    <li>2. Deleting a province when tourist destinations exist inside it ➔ <strong>RESTRICT</strong></li>
+    <li>3. A project supervisor leaves, but the project must continue ➔ <strong>SET NULL</strong></li>
+    <li>4. A customer account closes, but past financial invoices must be kept for tax auditing ➔ <strong>RESTRICT</strong> (or soft delete)</li>
+  </ul>
+</div>
+
+<h2>11. Lesson Summary: One Question, Three Answers</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Action</th>
+      <th>Simple Meaning</th>
+      <th>What Happens to Parent?</th>
+      <th>What Happens to Child?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>RESTRICT</strong></td>
+      <td>Stop the deletion</td>
+      <td>Deletion is blocked</td>
+      <td>Child records remain protected</td>
+    </tr>
+    <tr>
+      <td><strong>CASCADE</strong></td>
+      <td>Delete everything related</td>
+      <td>Parent is deleted</td>
+      <td>Related child records are deleted automatically</td>
+    </tr>
+    <tr>
+      <td><strong>SET NULL</strong></td>
+      <td>Keep child, remove link</td>
+      <td>Parent is deleted</td>
+      <td>Child records remain, foreign key becomes NULL</td>
+    </tr>
+  </tbody>
+</table>
+
+</article></main>
+</body>
+</html>

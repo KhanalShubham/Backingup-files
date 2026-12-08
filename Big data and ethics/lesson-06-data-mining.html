@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 6: Data Mining (Beginner's Guide)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+  }
+
+  .print-badge {
+    font-size: 0.85rem;
+    color: #55707d;
+    font-weight: 600;
+  }
+
+  .btn-print {
+    background: var(--sky-deep);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 35px 20px 25px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.9rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .nav-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eaf3f8;
+    border: 1px solid #d0e2ec;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin: 20px 0 10px;
+    font-size: 0.88rem;
+  }
+
+  .nav-strip a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-strip a:hover {
+    text-decoration: underline;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.15rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .key-line, .life {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.94rem;
+    margin: 0 0 6px;
+    color: var(--c);
+  }
+
+  .mini-card p {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .b-blue { background: #e0f2fe; color: #0284c7; }
+  .b-green { background: #dcfce7; color: #15803d; }
+  .b-yellow { background: #fef3c7; color: #b45309; }
+  .b-purple { background: #f3e8ff; color: #7e22ce; }
+
+  details.lecturer-note {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #64748b;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 0.88rem;
+  }
+
+  details.lecturer-note summary {
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+  }
+
+  details.lecturer-note[open] summary {
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 6px;
+  }
+
+  .recap-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
+
+  .recap-list li {
+    margin-bottom: 8px;
+    font-size: 0.93rem;
+  }
+
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: #cfe1ea;
+    margin: 30px 0;
+  }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-top: 14px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--sky-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+
+  .qa-question {
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-bottom: 4px;
+    font-size: 0.92rem;
+  }
+
+  .qa-answer {
+    color: #334e5a;
+    font-size: 0.88rem;
+  }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px dashed #cfe1ea;
+    font-size: 0.9rem;
+  }
+
+  .nav-footer a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 0.85rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .print-bar, .nav-strip, .nav-footer { display: none !important; }
+    details.lecturer-note { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Printable Top Bar -->
+  <div class="print-bar">
+    <span class="print-badge">Module: Working with Data &bull; Lesson 6</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Breadcrumb Navigation Bar -->
+  <div class="nav-strip">
+    <a href="lesson-05-big-data-analytics.html">&larr; Previous: Lesson 5 (Analytics)</a>
+    <span><strong>Lesson 6: Data Mining</strong></span>
+    <a href="lesson-07-decision-trees.html">Next: Lesson 7 (Decision Trees) &rarr;</a>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="hero">
+    <h1>Lesson 6: Data Mining</h1>
+    <p>Finding hidden treasures in large amounts of data: how computer algorithms discover patterns, groups, connections, and unusual outliers without anyone having to search by hand.</p>
+  </div>
+
+  <!-- Core Principle -->
+  <div class="life" style="--c: var(--c1)">
+    <strong>Core Principle:</strong> While traditional reporting answers predefined queries, <strong>Data Mining</strong> uses automated algorithms to discover previously unknown patterns, clusters, and relationships across large datasets without requiring manual hypothesis formulation.
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 1. WHAT IS DATA MINING ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. What is Data Mining?</h2>
+    <div class="card">
+      <p><strong>Data Mining</strong> is the process of discovering useful patterns, relationships, and trends in large amounts of data.</p>
+      
+      <p><strong>Why do we call it "mining"?</strong> Just like gold miners dig through tons of rock and soil to find tiny valuable pieces of gold, algorithms sift through millions of rows of data to find valuable nuggets of business insight.</p>
+
+      <div class="key-line">
+        <strong>The Key Difference:</strong> In regular queries, you ask a specific question (<em>"How many phones were sold in March?"</em>). In Data Mining, the computer searches on its own to find patterns you didn't even think to ask about!
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 2. FOUR BASIC TECHNIQUES ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. The Four Common Data Mining Tasks</h2>
+    <div class="card">
+      <p>Data mining algorithms usually perform one of four main jobs:</p>
+
+      <div class="grid2">
+        <!-- 1. Classification -->
+        <div class="mini-card" style="--c: var(--c1)">
+          <span class="badge b-blue">1. Classification</span>
+          <h4>Putting items into known categories</h4>
+          <p>The computer learns from past examples to assign new items to an existing category.</p>
+          <p style="margin-top:6px; color:#55707d;"><em>Example:</em> An email filter deciding if an incoming email is <strong>Spam</strong> or <strong>Not Spam</strong>.</p>
+        </div>
+
+        <!-- 2. Clustering -->
+        <div class="mini-card" style="--c: var(--c2)">
+          <span class="badge b-green">2. Clustering</span>
+          <h4>Finding natural groups</h4>
+          <p>The computer groups similar items together without being told the category names beforehand.</p>
+          <p style="margin-top:6px; color:#55707d;"><em>Example:</em> Grouping shopping app users into <strong>Bargain Shoppers</strong>, <strong>Weekend Browsers</strong>, and <strong>VIP Spenders</strong>.</p>
+        </div>
+
+        <!-- 3. Association -->
+        <div class="mini-card" style="--c: var(--c3)">
+          <span class="badge b-yellow">3. Association</span>
+          <h4>Finding things that happen together</h4>
+          <p>Discovers which items are frequently bought or seen together in the same transaction.</p>
+          <p style="margin-top:6px; color:#55707d;"><em>Example:</em> "Customers who buy a smartphone often buy a screen protector at the same time."</p>
+        </div>
+
+        <!-- 4. Anomaly Detection -->
+        <div class="mini-card" style="--c: var(--c4)">
+          <span class="badge b-purple">4. Anomaly Detection</span>
+          <h4>Spotting unusual or suspicious data</h4>
+          <p>Finds rare data points that look completely different from the normal pattern.</p>
+          <p style="margin-top:6px; color:#55707d;"><em>Example:</em> A bank flagging a card transaction in another country 10 minutes after a local grocery purchase.</p>
+        </div>
+      </div>
+
+      <!-- Collapsible Advanced Reference Section -->
+      <details class="lecturer-note">
+        <summary>&#9654; Advanced Reference (Click to expand deeper technical context)</summary>
+        <p style="margin-top: 8px;"><strong>Academic Context for Advanced Students:</strong></p>
+        <p>&bull; <em>Supervised vs. Unsupervised:</em> Classification is <em>supervised</em> (requires labeled training data with ground-truth target answers). Clustering and Association are <em>unsupervised</em> (no target labels; the algorithm finds internal structures on its own).</p>
+        <p>&bull; <em>Market Basket Metrics:</em> Association rule mining (Apriori algorithm) uses three statistical measures: <strong>Support</strong> (overall itemset frequency), <strong>Confidence</strong> (conditional probability of B given A), and <strong>Lift</strong> (ratio of observed co-occurrence over expected independence).</p>
+        <p>&bull; <em>The KDD Lifecycle:</em> Data Mining is technically stage 4 in the 5-stage <em>Knowledge Discovery in Databases</em> pipeline: Selection &rarr; Preprocessing &rarr; Transformation &rarr; Data Mining &rarr; Pattern Evaluation.</p>
+      </details>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 3. SUMMARY ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. Lesson Summary</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>Data Mining</strong> means discovering useful patterns in large amounts of data.</li>
+        <li><strong>Classification:</strong> Putting data into predefined categories (Spam vs. Not Spam).</li>
+        <li><strong>Clustering:</strong> Grouping similar data points together without pre-existing labels.</li>
+        <li><strong>Association:</strong> Finding items or events that occur together (Bread &rarr; Milk).</li>
+        <li><strong>Anomaly Detection:</strong> Finding unusual, suspicious data (Fraud detection).</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 4. SELF-CHECK ================= -->
+  <div class="quiz-section">
+    <h3>Check Your Understanding</h3>
+
+    <div class="qa-block">
+      <div class="qa-question">1. What is the difference between Classification and Clustering?</div>
+      <div class="qa-answer"><strong>Answer:</strong> Classification puts data into categories that already exist (like Pass/Fail or Spam/Inbox). Clustering creates new groups by finding which data points look similar to each other.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">2. When an online bookstore says "Customers who bought this book also bought that book", which data mining task is that?</div>
+      <div class="qa-answer"><strong>Answer:</strong> Association (finding items that frequently occur together).</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">3. Why can't human employees just find these patterns manually without data mining algorithms?</div>
+      <div class="qa-answer"><strong>Answer:</strong> Because datasets are far too large (millions of rows) and patterns are often too subtle or complex for humans to see by eye.</div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Strip -->
+  <div class="nav-footer">
+    <a href="lesson-05-big-data-analytics.html">&larr; Back to Lesson 5: Analytics</a>
+    <span style="color: #6c8896;">Working with Data &bull; Lesson Series</span>
+    <a href="lesson-07-decision-trees.html">Next: Lesson 7: Decision Trees &rarr;</a>
+  </div>
+
+  <div class="footer-note">
+    ST4004CMD &bull; Working with Data &bull; Lesson 6: Data Mining
+  </div>
+
+</div>
+</body>
+</html>

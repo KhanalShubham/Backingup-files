@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 7: Decision Trees (Beginner's Guide)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+  }
+
+  .print-badge {
+    font-size: 0.85rem;
+    color: #55707d;
+    font-weight: 600;
+  }
+
+  .btn-print {
+    background: var(--sky-deep);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 35px 20px 25px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.9rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .nav-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eaf3f8;
+    border: 1px solid #d0e2ec;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin: 20px 0 10px;
+    font-size: 0.88rem;
+  }
+
+  .nav-strip a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-strip a:hover {
+    text-decoration: underline;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.15rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .key-line, .life {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .figure svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .figure-caption {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.94rem;
+    margin: 0 0 6px;
+    color: var(--c);
+  }
+
+  .mini-card p {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  details.lecturer-note {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #64748b;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 0.88rem;
+  }
+
+  details.lecturer-note summary {
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+  }
+
+  details.lecturer-note[open] summary {
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 6px;
+  }
+
+  .recap-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
+
+  .recap-list li {
+    margin-bottom: 8px;
+    font-size: 0.93rem;
+  }
+
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: #cfe1ea;
+    margin: 30px 0;
+  }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-top: 14px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--sky-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+
+  .qa-question {
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-bottom: 4px;
+    font-size: 0.92rem;
+  }
+
+  .qa-answer {
+    color: #334e5a;
+    font-size: 0.88rem;
+  }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px dashed #cfe1ea;
+    font-size: 0.9rem;
+  }
+
+  .nav-footer a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 0.85rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .print-bar, .nav-strip, .nav-footer { display: none !important; }
+    details.lecturer-note { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Printable Top Bar -->
+  <div class="print-bar">
+    <span class="print-badge">Module: Working with Data &bull; Lesson 7</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Breadcrumb Navigation Bar -->
+  <div class="nav-strip">
+    <a href="lesson-06-data-mining.html">&larr; Previous: Lesson 6 (Data Mining)</a>
+    <span><strong>Lesson 7: Decision Trees</strong></span>
+    <a href="lesson-08-big-picture-revision.html">Next: Lesson 8 (Revision) &rarr;</a>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="hero">
+    <h1>Lesson 7: Decision Trees</h1>
+    <p>How computers make decisions by asking a series of simple questions: an intuitive look at the most popular classification tool in data science.</p>
+  </div>
+
+  <!-- Core Principle -->
+  <div class="life" style="--c: var(--c1)">
+    <strong>Core Principle:</strong> A <strong>Decision Tree</strong> models decision-making by decomposing complex evaluations into a structured sequence of conditional questions (IF-THEN rules), mapping systematically from an initial observation down to a final classification or prediction.
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 1. WHAT IS A DECISION TREE ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. What is a Decision Tree?</h2>
+    <div class="card">
+      <p>A <strong>Decision Tree</strong> is a model that makes predictions or decisions by following a series of step-by-step questions or rules.</p>
+      
+      <p>It starts with one main question at the top, branches out based on the answers, and ends with a final decision at the bottom.</p>
+
+      <!-- Visual Student Decision Tree SVG -->
+      <div class="figure">
+        <svg viewBox="0 0 540 180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Root Node: Attendance -->
+          <rect x="180" y="10" width="180" height="40" rx="6" fill="#2e6f8e"/>
+          <text x="270" y="34" text-anchor="middle" font-weight="700" font-size="11" fill="#ffffff">Attendance &gt; 75%?</text>
+
+          <!-- Branch Left (Yes) -->
+          <line x1="220" y1="50" x2="140" y2="80" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="170" y="65" font-weight="700" font-size="9" fill="#16a34a">Yes</text>
+
+          <!-- Branch Right (No) -->
+          <line x1="320" y1="50" x2="400" y2="80" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="370" y="65" font-weight="700" font-size="9" fill="#dc2626">No</text>
+
+          <!-- Decision Node: Assignment -->
+          <rect x="50" y="80" width="180" height="40" rx="6" fill="#4a5a9e"/>
+          <text x="140" y="104" text-anchor="middle" font-weight="700" font-size="11" fill="#ffffff">Assignments Done?</text>
+
+          <!-- Leaf Node: At Risk (Direct from attendance) -->
+          <rect x="340" y="80" width="120" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="400" y="104" text-anchor="middle" font-weight="700" font-size="11" fill="#dc2626">FAIL / AT RISK</text>
+
+          <!-- Sub-branches from Assignment -->
+          <line x1="100" y1="120" x2="60" y2="145" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="75" y="135" font-weight="700" font-size="9" fill="#16a34a">Yes</text>
+
+          <line x1="180" y1="120" x2="220" y2="145" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="205" y="135" font-weight="700" font-size="9" fill="#dc2626">No</text>
+
+          <!-- Leaf: Pass -->
+          <rect x="15" y="145" width="90" height="30" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="60" y="164" text-anchor="middle" font-weight="700" font-size="10" fill="#15803d">PASS</text>
+
+          <!-- Leaf: Risk -->
+          <rect x="175" y="145" width="90" height="30" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+          <text x="220" y="164" text-anchor="middle" font-weight="700" font-size="10" fill="#b45309">AT RISK</text>
+        </svg>
+        <div class="figure-caption">Figure 7.1: A simple student success decision tree. Start at the top and follow the answers down to the final result!</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 2. FOUR PARTS OF A TREE ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. The Four Parts of a Decision Tree</h2>
+    <div class="card">
+      <p>Every decision tree has four simple building blocks:</p>
+
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Root Node</h4>
+          <p>The very first question at the top of the tree. It tests the most important feature that best divides the data.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Branches</h4>
+          <p>The lines connecting nodes. Each branch represents an answer to a question (like <em>Yes</em> or <em>No</em>).</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. Decision (Internal) Nodes</h4>
+          <p>Follow-up questions in the middle of the tree that further narrow down the decision.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>4. Leaf Nodes</h4>
+          <p>The final boxes at the bottom with no more questions. They give the final outcome or prediction.</p>
+        </div>
+      </div>
+
+      <div class="key-line" style="margin-top: 14px;">
+        <strong>How does a computer build this?</strong> The computer looks at past student records and tests every possible question. It picks the questions that do the best job of separating students who passed from students who failed!
+      </div>
+
+      <!-- Collapsible Advanced Reference Section -->
+      <details class="lecturer-note">
+        <summary>&#9654; Advanced Reference (Click to expand deeper technical context)</summary>
+        <p style="margin-top: 8px;"><strong>Mathematical Engine for Advanced Students:</strong></p>
+        <p>&bull; <em>Entropy:</em> Measures the disorder or impurity in a set ($H(S) = -\sum p_i \log_2 p_i$). A set with 50% pass and 50% fail has maximum entropy (1.0). A set with 100% pass has zero entropy (0.0).</p>
+        <p>&bull; <em>Information Gain (IG):</em> The reduction in entropy achieved by splitting on an attribute. The attribute with the highest Information Gain is chosen as the root or split node.</p>
+        <p>&bull; <em>Gini Impurity &amp; Pruning:</em> Used by the CART algorithm ($1 - \sum p_i^2$). Trees can overfit by growing too deep (memorizing noise); pruning stops growth or trims back weak branches to preserve generalizability.</p>
+      </details>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 3. WHY ARE DECISION TREES POPULAR ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. Why Are Decision Trees So Widely Used?</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>Easy for humans to understand:</strong> Unlike complex neural networks, a human can look at the tree and clearly see <em>why</em> a decision was made.</li>
+        <li><strong>Works like human thinking:</strong> It breaks big, complicated decisions into simple yes/no questions.</li>
+        <li><strong>Handles different types of data:</strong> Can evaluate numbers (<em>Attendance &gt; 75%</em>) and categories (<em>Assignment = Yes</em>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 4. SUMMARY ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">4. Lesson Summary</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li>A <strong>Decision Tree</strong> makes decisions by following a series of questions or rules.</li>
+        <li><strong>Root:</strong> The starting question at the top.</li>
+        <li><strong>Branch:</strong> The path taken based on the answer.</li>
+        <li><strong>Node:</strong> Follow-up questions in the middle.</li>
+        <li><strong>Leaf:</strong> The final decision or outcome at the bottom.</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 5. SELF-CHECK ================= -->
+  <div class="quiz-section">
+    <h3>Check Your Understanding</h3>
+
+    <div class="qa-block">
+      <div class="qa-question">1. What is the difference between a Root Node and a Leaf Node?</div>
+      <div class="qa-answer"><strong>Answer:</strong> The Root Node is the first question at the top of the tree. A Leaf Node is the final outcome or answer at the bottom (it has no more questions).</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">2. In the student example, what happens if attendance is under 75%?</div>
+      <div class="qa-answer"><strong>Answer:</strong> The student immediately follows the "No" branch to the "Fail / At Risk" leaf node.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">3. Why do people say Decision Trees are "explainable"?</div>
+      <div class="qa-answer"><strong>Answer:</strong> Because you can easily trace the path from the top question to the bottom leaf and explain exactly why the computer made that decision.</div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Strip -->
+  <div class="nav-footer">
+    <a href="lesson-06-data-mining.html">&larr; Back to Lesson 6: Data Mining</a>
+    <span style="color: #6c8896;">Working with Data &bull; Lesson Series</span>
+    <a href="lesson-08-big-picture-revision.html">Next: Lesson 8: Big Picture Revision &rarr;</a>
+  </div>
+
+  <div class="footer-note">
+    ST4004CMD &bull; Working with Data &bull; Lesson 7: Decision Trees
+  </div>
+
+</div>
+</body>
+</html>

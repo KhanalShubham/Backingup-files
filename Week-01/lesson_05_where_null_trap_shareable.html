@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ST4004CMD Working With Data — Week 1, Lesson 5: Filtering with WHERE & The NULL Trap.">
+<title>Lesson 5: Filtering with WHERE &amp; The NULL Trap</title>
+<style>
+:root{--blue:#285fc5;--navy:#172b4d;--ink:#253247;--muted:#607087;--line:#dce4ef;--paper:#fff;--wash:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(940px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,58px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(25,45,75,.07)}
+h1{margin:28px 0;padding:22px 26px;border-radius:8px;background:var(--blue);color:white;font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.2}
+h2{margin:34px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:white;font-size:1.22rem;line-height:1.35}
+h3{margin:22px 0 10px;color:var(--navy);font-size:1.05rem}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin:14px 0 20px;color:#172b4d;font:.92rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid #e1e5eb;border-radius:3px;padding:1px 4px;font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f4f7fb;color:var(--navy);font-weight:700}
+tbody tr:nth-child(even){background:#fbfcfe}
+figure{margin:22px auto 28px;text-align:center}
+figure img{display:block;max-width:100%;max-height:450px;width:auto;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:6px;object-fit:contain}
+figcaption{margin-top:9px;color:var(--muted);font-size:.88rem;font-style:italic}
+.callout{margin:18px 0;padding:14px 18px;background:#f1f6ff;border-left:4px solid var(--blue);border-radius:0 7px 7px 0}
+.exercise{margin:22px 0;padding:16px 20px;background:#f7fafd;border:1px solid #d0e1f9;border-left:5px solid var(--blue);border-radius:6px}
+.exercise h4{margin:0 0 10px;color:var(--navy);font-size:1rem}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:20px 15px}table{font-size:.84rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:12mm}h1,h2,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}figure,pre,h2,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+<h1>Lesson 5: Filtering with WHERE &amp; The NULL Trap</h1>
+
+<p>In Lesson 4, you queried the entire dataset using <code>SELECT *</code> and selected specific columns. In real-world data science and software engineering, tables contain thousands or millions of records. In this lesson, you will learn how to extract specific subsets of rows using the <code>WHERE</code> clause, understand SQL comparison operators, and avoid the dangerous three-valued logic trap surrounding <code>NULL</code>.</p>
+
+<h2>1. Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ul>
+  <li>Filter table rows using single conditions with the <code>WHERE</code> clause.</li>
+  <li>Apply standard SQL comparison operators (<code>=</code>, <code>&lt;&gt;</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>) accurately.</li>
+  <li>Distinguish when literal values require single quotation marks (strings) versus bare numbers.</li>
+  <li>Explain why SQL uses <strong>three-valued logic</strong> (<code>TRUE</code>, <code>FALSE</code>, <code>UNKNOWN</code>).</li>
+  <li>Identify why <code>WHERE col = NULL</code> always returns 0 rows, and correctly query missing data using <code>IS NULL</code> and <code>IS NOT NULL</code>.</li>
+</ul>
+
+<h2>2. Filtering Rows with the WHERE Clause</h2>
+<p>The <code>WHERE</code> clause acts as a row filter. When placed immediately after the <code>FROM</code> table declaration, MySQL evaluates the logical condition for every record. Only rows where the condition evaluates to <strong>TRUE</strong> are returned in the output:</p>
+
+<pre><code>-- General Syntax:
+SELECT column1, column2, ...
+FROM table_name
+WHERE condition;</code></pre>
+
+<h3>Practical Filtering on the Students Table</h3>
+<p>Using our unified <code>college_db</code> database, let us find all students enrolled in the <strong>Computing</strong> department:</p>
+
+<pre><code>SELECT student_id, full_name, department, gpa
+FROM students
+WHERE department = 'Computing';</code></pre>
+
+<h3>Expected Output</h3>
+<table>
+  <thead>
+    <tr><th>student_id</th><th>full_name</th><th>department</th><th>gpa</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Aarav Patel</td><td>Computing</td><td>3.85</td></tr>
+    <tr><td>3</td><td>Aayush Thapa</td><td>Computing</td><td><em>NULL</em></td></tr>
+    <tr><td>5</td><td>Ram Karki</td><td>Computing</td><td>3.40</td></tr>
+  </tbody>
+</table>
+<p class="note"><em>Notice that students from 'Business', 'AI', and 'Engineering' are cleanly excluded.</em></p>
+
+<h2>3. Standard SQL Comparison Operators</h2>
+<p>SQL provides a standard set of comparison operators to evaluate numerical, text, and date relationships:</p>
+
+<table>
+  <thead>
+    <tr><th>Operator</th><th>Meaning</th><th>Standard Example</th><th>Returned Records</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>=</code></td>
+      <td>Equal to</td>
+      <td><code>WHERE department = 'AI'</code></td>
+      <td>Returns Sita Sharma (department is exactly 'AI').</td>
+    </tr>
+    <tr>
+      <td><code>&lt;&gt;</code></td>
+      <td><strong>Not equal to (Standard SQL)</strong></td>
+      <td><code>WHERE department &lt;&gt; 'Business'</code></td>
+      <td>Returns all students whose department is NOT Business.</td>
+    </tr>
+    <tr>
+      <td><code>!=</code></td>
+      <td>Not equal to (MySQL / C-style alias)</td>
+      <td><code>WHERE department != 'Business'</code></td>
+      <td>Accepted by MySQL as an alias for standard <code>&lt;&gt;</code>.</td>
+    </tr>
+    <tr>
+      <td><code>&gt;</code></td>
+      <td>Greater than</td>
+      <td><code>WHERE age &gt; 20</code></td>
+      <td>Returns Ram Karki (age 21), Rohit Sharma (age 22), Suman Adhikari (age 23).</td>
+    </tr>
+    <tr>
+      <td><code>&gt;=</code></td>
+      <td>Greater than or equal to</td>
+      <td><code>WHERE age &gt;= 21</code></td>
+      <td>Returns students aged 21, 22, and 23.</td>
+    </tr>
+    <tr>
+      <td><code>&lt;</code></td>
+      <td>Less than</td>
+      <td><code>WHERE age &lt; 20</code></td>
+      <td>Returns Sita Sharma (age 19).</td>
+    </tr>
+    <tr>
+      <td><code>&lt;=</code></td>
+      <td>Less than or equal to</td>
+      <td><code>WHERE age &lt;= 20</code></td>
+      <td>Returns Sita Sharma (19), Aarav Patel (20), Aayush Thapa (20).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+<h3>Industry Standard Note: &lt;&gt; vs. !=</h3>
+<p>While MySQL supports both <code>&lt;&gt;</code> and <code>!=</code>, <strong><code>&lt;&gt;</code></strong> is the official ANSI SQL standard used across Oracle, PostgreSQL, SQL Server, and DB2. In academic and professional contexts, writing <code>&lt;&gt;</code> ensures your SQL code is universally portable.</p>
+</div>
+
+<h2>4. Quotes for Text vs. Bare Numbers</h2>
+<p>One of the most frequent beginner errors involves quotes around values in the <code>WHERE</code> clause:</p>
+<ul>
+  <li><strong>Text / String literals:</strong> Must ALWAYS be enclosed in single quotes (e.g. <code>WHERE department = 'Computing'</code>). Without quotes, MySQL assumes <code>Computing</code> is another column name and throws <code>Error 1054: Unknown column 'Computing' in 'where clause'</code>.</li>
+  <li><strong>Numerical values:</strong> Must be written BARE without quotation marks (e.g. <code>WHERE age &gt; 19</code>). Putting quotes around numbers (<code>WHERE age &gt; '19'</code>) forces MySQL to perform implicit data type conversion, which reduces performance on large tables.</li>
+</ul>
+
+<pre><code>-- CORRECT text filter (single quotes required):
+SELECT * FROM students WHERE full_name = 'Rohit Sharma';
+
+-- CORRECT numeric filter (no quotes):
+SELECT * FROM students WHERE age &gt;= 21;</code></pre>
+
+<figure>
+<img src="data:image/png;base64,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">
+<figcaption>Figure 5.1: The Workbench Result Grid displaying filtered query results.</figcaption>
+</figure>
+
+<h2>5. The Dangerous NULL Equality Trap</h2>
+<p>As introduced in Lesson 3, <strong><code>NULL</code> represents missing, unknown, or unobserved data</strong>. It is not zero (<code>0</code>) and it is not an empty text string (<code>''</code>).</p>
+
+<h3>Three-Valued Logic in SQL</h3>
+<p>Most programming languages evaluate conditions to either <code>TRUE</code> or <code>FALSE</code> (two-valued boolean logic). In SQL, because data can be missing, conditions evaluate using <strong>three-valued logic</strong>: <code>TRUE</code>, <code>FALSE</code>, or <strong><code>UNKNOWN</code></strong>.</p>
+
+<p>Consider what happens if you ask: <em>"Does an unknown GPA equal an unknown GPA?"</em></p>
+<p>In logic, you cannot say they are equal because neither value is known! Therefore, in SQL:</p>
+<pre><code>NULL = NULL   -- Evaluates to UNKNOWN, NOT TRUE!
+NULL != NULL  -- Evaluates to UNKNOWN, NOT TRUE!
+gpa = NULL    -- Evaluates to UNKNOWN, NOT TRUE!</code></pre>
+
+<div class="callout">
+<h3>The Critical Mistake: Writing WHERE gpa = NULL</h3>
+<p>Because the <code>WHERE</code> clause strictly requires conditions to evaluate to <strong>TRUE</strong> to return a row, writing <code>WHERE gpa = NULL</code> evaluates to <strong>UNKNOWN</strong> for every row. As a result, the query returns <strong>0 rows</strong> without raising any syntax error!</p>
+<p>Students often stare at the empty Result Grid thinking their table is corrupt when the only issue is using <code>= NULL</code> instead of <code>IS NULL</code>.</p>
+</div>
+
+<h2>6. Correctly Querying NULL: IS NULL &amp; IS NOT NULL</h2>
+<p>To detect missing or present data values, standard SQL provides the dedicated keyword operators <code>IS NULL</code> and <code>IS NOT NULL</code>:</p>
+
+<h3>A. Finding Records with Missing Data (IS NULL)</h3>
+<pre><code>SELECT student_id, full_name, department, gpa
+FROM students
+WHERE gpa IS NULL;</code></pre>
+
+<h3>Expected Output</h3>
+<table>
+  <thead>
+    <tr><th>student_id</th><th>full_name</th><th>department</th><th>gpa</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>3</td><td>Aayush Thapa</td><td>Computing</td><td><em>NULL</em></td></tr>
+  </tbody>
+</table>
+<p class="note"><em>Returns Aayush Thapa, whose GPA has not yet been computed.</em></p>
+
+<h3>B. Finding Records with Present Data (IS NOT NULL)</h3>
+<pre><code>SELECT student_id, full_name, department, gpa
+FROM students
+WHERE gpa IS NOT NULL;</code></pre>
+
+<h3>Expected Output</h3>
+<table>
+  <thead>
+    <tr><th>student_id</th><th>full_name</th><th>department</th><th>gpa</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Aarav Patel</td><td>Computing</td><td>3.85</td></tr>
+    <tr><td>2</td><td>Rohit Sharma</td><td>Business</td><td>3.20</td></tr>
+    <tr><td>4</td><td>Sita Sharma</td><td>AI</td><td>3.75</td></tr>
+    <tr><td>5</td><td>Ram Karki</td><td>Computing</td><td>3.40</td></tr>
+    <tr><td>6</td><td>Suman Adhikari</td><td>Engineering</td><td>2.95</td></tr>
+  </tbody>
+</table>
+<p class="note"><em>Returns all 5 students who possess a valid, recorded GPA score.</em></p>
+
+<h2>7. Summary of 4 Common Student Errors</h2>
+<ol>
+  <li><strong>Using <code>= NULL</code> instead of <code>IS NULL</code>:</strong> Writing <code>WHERE gpa = NULL</code> returns zero records. Always write <code>WHERE gpa IS NULL</code>.</li>
+  <li><strong>Missing Quotes Around Text Literals:</strong> Writing <code>WHERE department = Computing</code> causes MySQL to look for a column named <code>Computing</code>. Always write <code>WHERE department = 'Computing'</code>.</li>
+  <li><strong>Putting Quotes Around Numerical Values:</strong> Writing <code>WHERE age = '20'</code> causes unnecessary type coercion. Always write <code>WHERE age = 20</code>.</li>
+  <li><strong>Omitting Semicolons:</strong> In multi-statement scripts in MySQL Workbench, omitting the semicolon (<code>;</code>) causes MySQL to read subsequent statements as part of the previous query.</li>
+</ol>
+
+<h2>8. Practical Hands-On Exercises</h2>
+<p>Test your understanding by executing these queries in MySQL Workbench against the <code>college_db</code> database:</p>
+
+<div class="exercise">
+<h4>Exercise 1: Age Filtering</h4>
+<p>Write a query that displays the <code>full_name</code> and <code>age</code> of all students who are 21 years old or older.</p>
+<p><strong>Expected Output:</strong> Ram Karki (21), Rohit Sharma (22), Suman Adhikari (23).</p>
+</div>
+
+<div class="exercise">
+<h4>Exercise 2: Department Isolation</h4>
+<p>Write a query that retrieves all columns for students enrolled specifically in the <code>'AI'</code> department.</p>
+<p><strong>Expected Output:</strong> 1 row returned (Sita Sharma).</p>
+</div>
+
+<div class="exercise">
+<h4>Exercise 3: Excluding a Department</h4>
+<p>Write a query using standard SQL <code>&lt;&gt;</code> that selects the <code>full_name</code> and <code>department</code> of all students who are <strong>not</strong> in the <code>'Computing'</code> department.</p>
+<p><strong>Expected Output:</strong> 3 rows returned (Rohit Sharma, Sita Sharma, Suman Adhikari).</p>
+</div>
+
+<div class="exercise">
+<h4>Exercise 4: Missing Value Verification</h4>
+<p>Write a query that displays the <code>full_name</code> and <code>department</code> of all students who currently have an unrecorded GPA (using <code>IS NULL</code>).</p>
+<p><strong>Expected Output:</strong> 1 row returned (Aayush Thapa).</p>
+</div>
+
+<h2>9. Lesson Recap</h2>
+<ul>
+  <li><strong>Row Filtering:</strong> The <code>WHERE</code> clause evaluates row-by-row and returns only records that evaluate to <code>TRUE</code>.</li>
+  <li><strong>Quotes:</strong> Single quotes for text literals (<code>'Computing'</code>); bare numbers for numeric values (<code>20</code>).</li>
+  <li><strong>Standard Not-Equal:</strong> Use <code>&lt;&gt;</code> for portable SQL comparisons across relational databases.</li>
+  <li><strong>Three-Valued Logic:</strong> <code>NULL</code> comparisons evaluate to <code>UNKNOWN</code>. Always use <code>IS NULL</code> and <code>IS NOT NULL</code> to inspect missing data.</li>
+</ul>
+
+</article></main>
+</body>
+</html>

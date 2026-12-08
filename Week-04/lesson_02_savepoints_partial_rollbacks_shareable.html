@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Working With Data — Week 4, Lesson 2: SAVEPOINTs &amp; Partial Rollbacks.">
+<title>Lesson 2: SAVEPOINTs &amp; Partial Rollbacks</title>
+<style>
+:root{--blue:#285fc5;--navy:#172b4d;--ink:#253247;--muted:#607087;--line:#dce4ef;--paper:#fff;--wash:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(940px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,58px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(25,45,75,.07)}
+h1{margin:28px 0;padding:22px 26px;border-radius:8px;background:var(--blue);color:white;font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.2}
+h2{margin:34px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:white;font-size:1.22rem;line-height:1.35}
+h3{margin:22px 0 10px;color:var(--navy);font-size:1.05rem}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin:14px 0 20px;color:#172b4d;font:.92rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid #e1e5eb;border-radius:3px;padding:1px 4px;font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f4f7fb;color:var(--navy);font-weight:700}
+tbody tr:nth-child(even){background:#fbfcfe}
+figure{margin:22px auto 28px;text-align:center}
+figure img{display:block;max-width:100%;max-height:450px;width:auto;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:6px;object-fit:contain}
+figcaption{margin-top:9px;color:var(--muted);font-size:.88rem;font-style:italic}
+.callout{margin:18px 0;padding:14px 18px;background:#f1f6ff;border-left:4px solid var(--blue);border-radius:0 7px 7px 0}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:20px 15px}table{font-size:.84rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:12mm}h1,h2,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}figure,pre,h2,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+<h1>Lesson 2: SAVEPOINTs &amp; Partial Rollbacks</h1>
+
+<p>In complex multi-statement transactions, a total rollback might be excessive. For example, if you are importing a batch of 50 student records and the 49th record contains invalid data, you may want to cancel only the failed student without throwing away the first 48 valid rows. In MySQL, you accomplish this using <strong>SAVEPOINTs</strong>.</p>
+
+<h2>1. What is a SAVEPOINT?</h2>
+<p>A <code>SAVEPOINT</code> sets a named bookmark (checkpoint) within an open transaction. It allows you to roll back a specific portion of your work while preserving earlier operations within the same transaction.</p>
+
+<pre><code>-- Syntax:
+START TRANSACTION;
+-- [Statement 1]
+SAVEPOINT checkpoint_name;
+-- [Statement 2]
+ROLLBACK TO SAVEPOINT checkpoint_name; -- Reverts Statement 2, keeps Statement 1
+COMMIT; -- Saves Statement 1 permanently</code></pre>
+
+<h2>2. Step-by-Step Code Walkthrough</h2>
+<pre><code>-- Create a demo users table:
+CREATE TABLE app_users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL
+);
+
+-- Open transaction:
+START TRANSACTION;
+
+-- Operation 1:
+INSERT INTO app_users (username) VALUES ('RAM');
+SAVEPOINT sp1; -- Bookmark created
+
+-- Operation 2:
+INSERT INTO app_users (username) VALUES ('SHYAM');
+SAVEPOINT sp2; -- Second bookmark created
+
+-- Operation 3:
+INSERT INTO app_users (username) VALUES ('HARI');
+
+-- Roll back to sp2 (undoes HARI, preserves RAM and SHYAM):
+ROLLBACK TO SAVEPOINT sp2;
+
+-- Finalize transaction:
+COMMIT;
+
+-- Verify table contents:
+SELECT * FROM app_users;
+-- Result: 'RAM' (ID 1) and 'SHYAM' (ID 2) exist. 'HARI' was discarded!</code></pre>
+
+<h2>3. Critical Savepoint Rules to Remember</h2>
+<ul>
+  <li><strong>Automatic Expiration:</strong> All savepoints are automatically cleared and released when the entire transaction executes <code>COMMIT</code> or <code>ROLLBACK</code>.</li>
+  <li><strong>Cascading Invalidation:</strong> If you roll back to an earlier savepoint (e.g. <code>sp1</code>), all savepoints created after that marker (like <code>sp2</code>) are permanently lost.</li>
+  <li><strong>Explicit Release:</strong> You can explicitly free memory by running <code>RELEASE SAVEPOINT checkpoint_name;</code> when a bookmark is no longer required.</li>
+  <li><strong>Capacity:</strong> MySQL supports up to approximately 32,000 active savepoints per transaction in memory.</li>
+</ul>
+
+</article></main>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 8: Big Picture Revision &amp; Summary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+  }
+
+  .print-badge {
+    font-size: 0.85rem;
+    color: #55707d;
+    font-weight: 600;
+  }
+
+  .btn-print {
+    background: var(--sky-deep);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 35px 20px 25px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.9rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .nav-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eaf3f8;
+    border: 1px solid #d0e2ec;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin: 20px 0 10px;
+    font-size: 0.88rem;
+  }
+
+  .nav-strip a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-strip a:hover {
+    text-decoration: underline;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.15rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .key-line, .life {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .figure svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .figure-caption {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--sky-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  .qa-question {
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-bottom: 4px;
+    font-size: 0.94rem;
+  }
+
+  .qa-answer {
+    color: #334e5a;
+    font-size: 0.90rem;
+  }
+
+  .recap-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
+
+  .recap-list li {
+    margin-bottom: 8px;
+    font-size: 0.93rem;
+  }
+
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: #cfe1ea;
+    margin: 30px 0;
+  }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-top: 14px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px dashed #cfe1ea;
+    font-size: 0.9rem;
+  }
+
+  .nav-footer a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 0.85rem;
+    color: #6c8896;
+  }
+
+  @media print {
+    .print-bar, .nav-strip, .nav-footer { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Printable Top Bar -->
+  <div class="print-bar">
+    <span class="print-badge">Module: Working with Data &bull; Lesson 8 (Course Revision)</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Breadcrumb Navigation Bar -->
+  <div class="nav-strip">
+    <a href="lesson-07-decision-trees.html">&larr; Previous: Lesson 7 (Decision Trees)</a>
+    <span><strong>Lesson 8: Big Picture Revision</strong></span>
+    <span>&check; Course Complete</span>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="hero">
+    <h1>Lesson 8: Big Picture Revision</h1>
+    <p>Putting it all together: the complete, connected story of how data flows from raw bytes to intelligent decisions.</p>
+  </div>
+
+  <!-- Big Picture Overview Flow -->
+  <div class="figure">
+    <svg viewBox="0 0 680 95" xmlns="http://www.w3.org/2000/svg">
+      <!-- 1. Big Data -->
+      <rect x="10" y="25" width="95" height="45" rx="6" fill="#2e6f8e"/>
+      <text x="57" y="47" text-anchor="middle" font-weight="700" font-size="9" fill="#ffffff">BIG DATA</text>
+      <text x="57" y="59" text-anchor="middle" font-size="7.5" fill="#e0f2fe">The 5 V's</text>
+
+      <line x1="105" y1="47" x2="125" y2="47" stroke="#2e6f8e" stroke-width="2"/>
+      <polygon points="125,47 118,43 118,51" fill="#2e6f8e"/>
+
+      <!-- 2. Storage -->
+      <rect x="125" y="25" width="95" height="45" rx="6" fill="#2f8f7a"/>
+      <text x="172" y="47" text-anchor="middle" font-weight="700" font-size="9" fill="#ffffff">STORAGE</text>
+      <text x="172" y="59" text-anchor="middle" font-size="7.5" fill="#dcfce7">Lakes &amp; Warehouses</text>
+
+      <line x1="220" y1="47" x2="240" y2="47" stroke="#2f8f7a" stroke-width="2"/>
+      <polygon points="240,47 233,43 233,51" fill="#2f8f7a"/>
+
+      <!-- 3. ETL / ELT -->
+      <rect x="240" y="25" width="95" height="45" rx="6" fill="#4a5a9e"/>
+      <text x="287" y="47" text-anchor="middle" font-weight="700" font-size="9" fill="#ffffff">ETL / ELT</text>
+      <text x="287" y="59" text-anchor="middle" font-size="7.5" fill="#e0e7ff">Clean &amp; Move</text>
+
+      <line x1="335" y1="47" x2="355" y2="47" stroke="#4a5a9e" stroke-width="2"/>
+      <polygon points="355,47 348,43 348,51" fill="#4a5a9e"/>
+
+      <!-- 4. Analytics -->
+      <rect x="355" y="25" width="95" height="45" rx="6" fill="#1d7d80"/>
+      <text x="402" y="47" text-anchor="middle" font-weight="700" font-size="9" fill="#ffffff">ANALYTICS</text>
+      <text x="402" y="59" text-anchor="middle" font-size="7.5" fill="#ccfbf1">The 4 Types</text>
+
+      <line x1="450" y1="47" x2="470" y2="47" stroke="#1d7d80" stroke-width="2"/>
+      <polygon points="470,47 463,43 463,51" fill="#1d7d80"/>
+
+      <!-- 5. Data Mining -->
+      <rect x="470" y="25" width="95" height="45" rx="6" fill="#2e6f8e"/>
+      <text x="517" y="47" text-anchor="middle" font-weight="700" font-size="9" fill="#ffffff">DATA MINING</text>
+      <text x="517" y="59" text-anchor="middle" font-size="7.5" fill="#e0f2fe">Find Patterns</text>
+
+      <line x1="565" y1="47" x2="585" y2="47" stroke="#2e6f8e" stroke-width="2"/>
+      <polygon points="585,47 578,43 578,51" fill="#2e6f8e"/>
+
+      <!-- 6. Decision Tree -->
+      <rect x="585" y="25" width="85" height="45" rx="6" fill="#15803d"/>
+      <text x="627" y="47" text-anchor="middle" font-weight="700" font-size="8.5" fill="#ffffff">DECISION TREE</text>
+      <text x="627" y="59" text-anchor="middle" font-size="7.5" fill="#dcfce7">Classify &amp; Predict</text>
+    </svg>
+    <div class="figure-caption">Figure 8.1: The complete 6-stage data journey from raw collection to intelligent automated decisions.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 1. THE 8 THINGS YOU MUST KNOW ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. The Core Knowledge: 8 Questions Every Student Must Know</h2>
+    <div class="card">
+      <p>If you remember these eight core concepts, you have mastered the foundational Big Data curriculum:</p>
+
+      <div class="qa-block">
+        <div class="qa-question">1. What is Big Data?</div>
+        <div class="qa-answer">Big Data refers to very large and complex amounts of data that are difficult to store and process using traditional single-computer databases. It is described by the <strong>5 Vs</strong>: Volume (amount), Velocity (speed), Variety (different formats), Veracity (trustworthiness), and Value (usefulness).</div>
+      </div>
+
+      <div class="qa-block">
+        <div class="qa-question">2. Why do we need specialized Big Data Storage?</div>
+        <div class="qa-answer">Because organizations generate massive streams of data from millions of smartphones, websites, and sensors. Traditional databases crash under this load, so we use <strong>Data Warehouses</strong> (for organized data) and <strong>Data Lakes</strong> (for raw data).</div>
+      </div>
+
+      <div class="qa-block">
+        <div class="qa-question">3. What is ETL?</div>
+        <div class="qa-answer"><strong>Extract, Transform, and Load:</strong> Data is extracted from sources, cleaned or formatted (transformed), and then loaded into storage. <em>Clean first, then store.</em></div>
+      </div>
+
+      <div class="qa-block">
+        <div class="qa-question">4. What is ELT?</div>
+        <div class="qa-answer"><strong>Extract, Load, and Transform:</strong> Data is extracted and loaded into cloud storage immediately, and transformed later when needed. <em>Store first, clean later.</em></div>
+      </div>
+
+      <div class="qa-block">
+        <div class="qa-question">5. What is Big Data Analytics?</div>
+        <div class="qa-answer">It is the process of examining large amounts of data to find useful information, trends, and patterns that help people make smarter decisions.</div>
+      </div>
+
+      <div class="qa-block">
+        <div class="qa-question">6. What are the 4 types of Analytics?</div>
+        <div class="qa-answer">
+          &bull; <strong>Descriptive:</strong> What happened? (e.g. Sales dropped 10%)<br>
+          &bull; <strong>Diagnostic:</strong> Why did it happen? (e.g. Fewer customers visited)<br>
+          &bull; <strong>Predictive:</strong> What might happen next? (e.g. Sales may drop next month)<br>
+          &bull; <strong>Prescriptive:</strong> What action should we take? (e.g. Offer a discount)
+        </div>
+      </div>
+
+      <div class="qa-block">
+        <div class="qa-question">7. What is Data Mining, Classification, and Clustering?</div>
+        <div class="qa-answer">
+          &bull; <strong>Data Mining:</strong> Discovering useful hidden patterns in large datasets.<br>
+          &bull; <strong>Classification:</strong> Putting data into known categories (e.g., Email &rarr; Spam / Not Spam).<br>
+          &bull; <strong>Clustering:</strong> Grouping similar data points together without pre-existing labels.
+        </div>
+      </div>
+
+      <div class="qa-block">
+        <div class="qa-question">8. What is a Decision Tree?</div>
+        <div class="qa-answer">A Decision Tree is a model that makes predictions or classifications by following a series of step-by-step questions (Root Node &rarr; Branches &rarr; Leaf Nodes).</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 2. FINAL EXAM REVISION QUIZ ================= -->
+  <div class="quiz-section">
+    <h3>Course Revision Practice Questions</h3>
+
+    <div class="qa-block">
+      <div class="qa-question">Question 1: Explain the difference between ETL and ELT in one sentence.</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> In ETL, data is cleaned/transformed <em>before</em> loading into storage; in ELT, raw data is loaded into storage <em>first</em> and transformed later.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">Question 2: An online shopping store predicts which items a customer might like based on their past browsing history. Which type of analytics is this?</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> Predictive Analytics (because it estimates future customer preferences).</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">Question 3: A bank detects a credit card charge that is 10 times higher than usual and flags it for review. Which data mining technique is this?</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> Anomaly Detection (finding unusual, rare outliers in data).</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">Question 4: What is the difference between a Decision Node and a Leaf Node in a Decision Tree?</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> A Decision Node asks a question and splits into branches; a Leaf Node is the final outcome with no further questions.</div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Strip -->
+  <div class="nav-footer">
+    <a href="lesson-07-decision-trees.html">&larr; Back to Lesson 7: Decision Trees</a>
+    <span style="color: #15803d; font-weight: 700;">&check; Course Completed!</span>
+    <a href="lesson-01-introduction-to-big-data.html">Review from Lesson 1 &circlearrowright;</a>
+  </div>
+
+  <div class="footer-note">
+    ST4004CMD &bull; Working with Data &bull; Lesson 8: Big Picture Revision &bull; Complete Series
+  </div>
+
+</div>
+</body>
+</html>

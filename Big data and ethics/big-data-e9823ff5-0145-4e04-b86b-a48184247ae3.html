@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --c5: #6b5b95;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 90px; }
+
+  .hero {
+    text-align: center;
+    padding: 55px 20px 35px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 2rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.2rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 20px 24px 16px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .icebreaker, .life, .key-line {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+  .example-pill {
+    display: inline-block;
+    background: #f1f9ff;
+    border: 1px solid var(--c, var(--sky-deep));
+    border-radius: 4px;
+    padding: 6px 12px;
+    margin: 6px 6px 0 0;
+    font-size: 0.88rem;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th {
+    font-family: 'Merriweather', serif;
+    background: var(--sky-deep);
+    color: white;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+  td {
+    background: white;
+    padding: 9px 12px;
+    font-size: 0.89rem;
+    border-bottom: 1px solid #e2edf3;
+    vertical-align: top;
+  }
+  td:first-child { font-weight: 600; }
+
+  .five-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.93rem;
+    margin: 0 0 5px;
+    color: var(--c);
+  }
+  .mini-card p { margin: 0 0 4px; font-size: 0.87rem; }
+  .mini-card .tiny-note { font-size: 0.78rem; color: #6c8896; }
+
+  .recap-list { margin: 10px 0 0; padding-left: 20px; }
+  .recap-list li { margin-bottom: 8px; font-size: 0.93rem; }
+
+  hr.divider { border: none; height: 1px; background: #cfe1ea; margin: 34px 0; }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 26px 26px;
+    margin-top: 10px;
+  }
+  .quiz-section h2 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: var(--sky-deep);
+  }
+  .quiz-section ol { padding-left: 22px; }
+  .quiz-section li { margin-bottom: 12px; font-size: 0.95rem; }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.88rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.5rem; }
+    .five-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Big Data</h1>
+    <p>Every message, video, and transaction adds to a growing pool of information. This lesson looks at what makes that pool "big," and why it matters.</p>
+  </div>
+
+  <div class="icebreaker" style="border-left-color:#2e6f8e;">
+    <b>Core Principle:</b> Modern digital systems generate high-volume, high-velocity, and multi-structured data at unprecedented scales, requiring specialized distributed computing frameworks beyond traditional database management systems.
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHAT IS BIG DATA ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. What is Big Data?</h2>
+    <div class="card">
+      <p><strong>Big Data</strong> means extremely large, fast-growing, and varied amounts of data that require suitable technologies to store, process, and analyze.</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 460 130" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="15" width="120" height="35" rx="6" fill="none" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="70" y="37" text-anchor="middle" font-size="11" font-family="Source Sans 3">Millions of users</text>
+
+          <line x1="130" y1="32" x2="175" y2="32" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="175,32 165,26 165,38" fill="#2e6f8e"/>
+
+          <rect x="175" y="15" width="150" height="35" rx="6" fill="none" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="250" y="37" text-anchor="middle" font-size="10" font-family="Source Sans 3">Videos, likes, comments</text>
+
+          <line x1="325" y1="32" x2="370" y2="32" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="370,32 360,26 360,38" fill="#2e6f8e"/>
+
+          <rect x="370" y="15" width="80" height="35" rx="6" fill="#2e6f8e"/>
+          <text x="410" y="37" text-anchor="middle" fill="white" font-size="11" font-family="Source Sans 3">Huge data</text>
+
+          <text x="230" y="90" text-anchor="middle" font-size="11" font-family="Source Sans 3" fill="#55707d">This is exactly how a platform like YouTube generates Big Data</text>
+        </svg>
+        <div class="figure-caption">Every user action adds a small amount of data — multiplied by millions of users, it becomes enormous</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHERE FROM ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. Where Does Big Data Come From?</h2>
+    <div class="card">
+      <p>Nearly every digital activity generates data.</p>
+      <p>
+        <span class="example-pill">Mobile phones</span>
+        <span class="example-pill">Social media</span>
+        <span class="example-pill">Online shopping</span>
+        <span class="example-pill">Banking transactions</span>
+        <span class="example-pill">GPS devices</span>
+        <span class="example-pill">Videos and images</span>
+        <span class="example-pill">Medical records</span>
+        <span class="example-pill">Smart watches</span>
+        <span class="example-pill">IoT sensors</span>
+      </p>
+      <div class="key-line">Simple idea: every digital activity can generate data.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 5 Vs ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. The Five V's of Big Data</h2>
+    <div class="card">
+      <p>Big Data becomes challenging because there is often too much data, arriving too fast, in too many forms, not always reliable — yet still expected to be useful. This is captured in five simple ideas:</p>
+
+      <div class="five-grid">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>Volume — How much?</h4>
+          <p>The sheer amount of data. YouTube alone stores enormous numbers of videos, comments, and user records.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Velocity — How fast?</h4>
+          <p>The speed data is generated. A bank may process thousands of transactions every second.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>Variety — How many types?</h4>
+          <p>Data isn't just tables — it includes text, images, video, audio, GPS data, and more.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>Veracity — Can we trust it?</h4>
+          <p>A sensor reporting "car speed = -150 km/h" is clearly wrong. Data needs to be accurate and reliable.</p>
+        </div>
+      </div>
+      <div class="mini-card" style="--c: var(--c5); margin-top:12px;">
+        <h4>Value — Is it useful?</h4>
+        <p>Having huge amounts of data means little unless it leads to something useful — for example, analyzing customer records to recommend the right products.</p>
+      </div>
+
+      <div class="key-line" style="margin-top:14px;">Big Data has a lot of data, arrives quickly, comes in many forms, may contain unreliable information, and becomes valuable once turned into useful insight.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= TYPES OF DATA ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">4. Types of Data</h2>
+    <div class="card">
+      <table>
+        <tr><th>Type</th><th>Structure</th><th>Example</th></tr>
+        <tr><td>Structured</td><td>Fixed structure — rows and columns</td><td>An SQL table, a spreadsheet</td></tr>
+        <tr><td>Semi-structured</td><td>Some organization, using keys and values</td><td>JSON, XML</td></tr>
+        <tr><td>Unstructured</td><td>No predefined structure</td><td>An image, a video, an audio file</td></tr>
+      </table>
+      <div class="key-line">This connects directly to earlier lessons: structured data usually fits an RDBMS, while semi-structured and unstructured data often suit a NoSQL model instead.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHERE USED ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">5. Where is Big Data Used?</h2>
+    <div class="card">
+      <div class="five-grid">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>Finance</h4>
+          <p>Analyzing transactions, customer behavior, and fraud patterns.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Healthcare</h4>
+          <p>Analyzing patient records, medical images, and research data.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>Entertainment</h4>
+          <p>Analyzing what people watch and search for, to recommend content.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>E-commerce</h4>
+          <p>Analyzing products viewed, purchases, and search history.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= AI CONNECTION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">6. Big Data and AI</h2>
+    <div class="card">
+      <p>AI needs data to learn patterns and make useful predictions. Big Data provides the volume of data that AI systems can analyze.</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 460 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="120" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="70" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Millions of purchases</text>
+
+          <line x1="130" y1="50" x2="170" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="170,50 160,44 160,56" fill="#2f8f7a"/>
+
+          <rect x="170" y="30" width="110" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="225" y="53" text-anchor="middle" font-size="11" font-family="Source Sans 3">AI finds patterns</text>
+
+          <line x1="280" y1="50" x2="320" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="320,50 310,44 310,56" fill="#2f8f7a"/>
+
+          <rect x="320" y="30" width="130" height="40" rx="6" fill="#2f8f7a"/>
+          <text x="385" y="53" text-anchor="middle" fill="white" font-size="10" font-family="Source Sans 3">Product recommendation</text>
+        </svg>
+        <div class="figure-caption">"People who bought this product often bought this one too" is Big Data plus AI at work</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= DATABASES CONNECTION ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">7. Big Data and Databases</h2>
+    <div class="card">
+      <p>A database stores and manages data. But Big Data can grow so large, fast, and varied that a single traditional database may not always be enough on its own.</p>
+      <div class="key-line">More accurate way to say it: traditional database systems may not always be sufficient for very large, fast, and diverse datasets — so organizations often use distributed databases and Big Data technologies alongside them.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= SUMMARY ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">Summary</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>Big Data</strong> — very large, fast-growing, varied data needing suitable technologies</li>
+        <li><strong>Structured, Semi-structured, Unstructured</strong> — the three types of data</li>
+        <li><strong>Volume, Velocity, Variety, Veracity, Value</strong> — the five V's</li>
+        <li><strong>AI</strong> — needs Big Data to find patterns and make predictions</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= QUIZ ================= -->
+  <div class="quiz-section">
+    <h2>Check Your Understanding</h2>
+    <ol>
+      <li>A sensor reports a car's speed as a negative number. Which of the five V's does this relate to, and why?</li>
+      <li>Name one example each of structured, semi-structured, and unstructured data.</li>
+      <li>Why is having a huge amount of data not enough on its own? Which V addresses this?</li>
+      <li>A streaming platform recommends a show based on what millions of users have watched. Which two concepts from this lesson does this combine?</li>
+      <li><strong>Extended question:</strong> Pick one industry (finance, healthcare, entertainment, agriculture, or e-commerce) and describe one way Big Data might be used in it, using at least one of the five V's in your answer.</li>
+    </ol>
+  </div>
+
+  <div class="footer-note">
+    ST4004CMD — Working with Data — Big Data
+  </div>
+
+</div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"f68081eec08b4f8bab849349d561a87c","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

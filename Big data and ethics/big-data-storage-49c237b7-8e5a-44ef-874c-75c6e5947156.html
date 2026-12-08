@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big Data Storage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --c5: #6b5b95;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 90px; }
+
+  .hero {
+    text-align: center;
+    padding: 55px 20px 35px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.95rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.15rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 20px 24px 16px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .icebreaker, .life, .key-line {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th {
+    font-family: 'Merriweather', serif;
+    background: var(--sky-deep);
+    color: white;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 0.87rem;
+    font-weight: 400;
+  }
+  td {
+    background: white;
+    padding: 9px 12px;
+    font-size: 0.86rem;
+    border-bottom: 1px solid #e2edf3;
+    vertical-align: top;
+  }
+  td:first-child { font-weight: 600; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.9rem;
+    margin: 0 0 5px;
+    color: var(--c);
+  }
+  .mini-card p { margin: 0 0 4px; font-size: 0.85rem; }
+  .mini-card ul { margin: 6px 0 0; padding-left: 16px; font-size: 0.8rem; }
+  .mini-card li { margin-bottom: 3px; }
+
+  .recap-list { margin: 10px 0 0; padding-left: 20px; }
+  .recap-list li { margin-bottom: 8px; font-size: 0.92rem; }
+
+  hr.divider { border: none; height: 1px; background: #cfe1ea; margin: 32px 0; }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 26px 26px;
+    margin-top: 10px;
+  }
+  .quiz-section h2 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+  .quiz-section ol { padding-left: 22px; }
+  .quiz-section li { margin-bottom: 12px; font-size: 0.94rem; }
+
+  .next-note {
+    background: #fff8e6;
+    border: 1px solid #f0d9a8;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    margin-top: 16px;
+    color: #6b5620;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.88rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.4rem; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Big Data Storage</h1>
+    <p>As data keeps growing, storing it becomes its own challenge. This lesson covers how organizations store, protect, and access very large amounts of data.</p>
+  </div>
+
+  <div class="icebreaker" style="border-left-color:#2e6f8e;">
+    <b>Core Principle:</b> Because Big Data exceeds the processing and physical capacity of any single server, modern architectures rely on distributed clusters, data warehouses, and data lakes to store and query petabyte-scale datasets.
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHAT IS IT ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. What is Big Data Storage?</h2>
+    <div class="card">
+      <p><strong>Big Data Storage</strong> refers to the methods, systems, and technologies used to store and manage very large amounts of data — so it can be accessed, processed, protected, and analyzed when needed.</p>
+      <p>Traditional storage on a single computer often isn't suitable for extremely large datasets. Big Data environments typically use multiple servers, distributed storage systems, data lakes, data warehouses, and cloud storage instead.</p>
+      <div class="key-line">A university's data — students, courses, attendance, marks, fees, documents, images, videos — keeps growing every year. The storage system needs to: store, organize, protect, access, and expand.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHY IMPORTANT ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. Why Does It Matter?</h2>
+    <div class="card">
+      <p>Big Data isn't useful if it can't be stored and accessed properly. An online shopping company collecting millions of customer records, orders, and reviews needs suitable storage to keep that information available for analysis, reporting, and AI.</p>
+      <div class="figure">
+        <svg viewBox="0 0 460 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="90" height="40" rx="6" fill="#2f8f7a"/>
+          <text x="55" y="53" text-anchor="middle" fill="white" font-size="10" font-family="Source Sans 3">Big Data</text>
+
+          <line x1="100" y1="50" x2="140" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="140,50 130,44 130,56" fill="#2f8f7a"/>
+
+          <rect x="140" y="30" width="110" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="195" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Storage &amp; Access</text>
+
+          <line x1="250" y1="50" x2="290" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="290,50 280,44 280,56" fill="#2f8f7a"/>
+
+          <rect x="290" y="30" width="160" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="370" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Analysis / AI / Decisions</text>
+        </svg>
+        <div class="figure-caption">Storage is the step that turns raw Big Data into something usable</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= CHALLENGES ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. Challenges of Big Data Storage</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>Large Volume</h4>
+          <p>A video-sharing platform must store huge numbers of user-uploaded videos — the system needs enough capacity.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Continuous Growth</h4>
+          <p>New transactions, images, videos, and logs are generated every day — storage must be able to grow with it.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>Different Types of Data</h4>
+          <p>Structured tables, semi-structured JSON/XML, and unstructured images, video, and audio all need handling.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>Security</h4>
+          <p>Personal, banking, medical, and student records need protection from unauthorized access or loss.</p>
+        </div>
+      </div>
+      <div class="mini-card" style="--c: var(--c5); margin-top:12px;">
+        <h4>Backup and Recovery</h4>
+        <p>Data can be lost to hardware failure, software problems, human error, cyberattacks, or disasters. Backup keeps another copy; recovery restores data after loss or damage.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= KEY CONSIDERATIONS ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">4. Key Considerations</h2>
+    <div class="card">
+      <table>
+        <tr><th>Consideration</th><th>Simple Meaning</th></tr>
+        <tr><td>Scalability</td><td>Can the system grow as data grows — e.g. 10,000 to 100,000 students?</td></tr>
+        <tr><td>Performance</td><td>How efficiently can data be stored and retrieved?</td></tr>
+        <tr><td>Cost</td><td>Hardware, cloud, maintenance, and backup costs, balanced against needs</td></tr>
+        <tr><td>Security</td><td>Is the data protected against unauthorized access, change, or loss?</td></tr>
+        <tr><td>Availability</td><td>Can the data be accessed whenever users or applications need it?</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= STORAGE METHODS ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">5. On-Premises vs Cloud Storage</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>On-Premises</h4>
+          <p>The organization owns and manages its own servers and storage infrastructure.</p>
+          <ul>
+            <li>Greater direct control</li>
+            <li>Data stays within the organization</li>
+            <li>Hardware and maintenance can be costly</li>
+          </ul>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Cloud Storage</h4>
+          <p>Storage is provided by a service such as AWS, Azure, or Google Cloud, accessed over the internet.</p>
+          <ul>
+            <li>Easy to scale, flexible</li>
+            <li>Less physical hardware to manage</li>
+            <li>Costs and security depend on proper setup</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WAREHOUSE ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">6. Data Warehouse</h2>
+    <div class="card">
+      <p>A <strong>data warehouse</strong> is a centralized system designed mainly for storing organized data used for analysis, reporting, and decision-making.</p>
+      <div class="key-line">Example: a university could use a data warehouse to analyze enrollment, exam results, attendance, fees, and course performance together.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= LAKE ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">7. Data Lake</h2>
+    <div class="card">
+      <p>A <strong>data lake</strong> is a storage environment that can hold large amounts of data in different forms — structured, semi-structured, and unstructured — often in its original, relatively raw form for later processing.</p>
+
+      <table style="margin-top:10px;">
+        <tr><th>Data Warehouse</th><th>Data Lake</th></tr>
+        <tr><td>Mainly organized/structured data</td><td>Can store many types of data</td></tr>
+        <tr><td>Mainly for analytics and reporting</td><td>Used for storage, analytics, and other processing</td></tr>
+        <tr><td>Data is generally prepared before analysis</td><td>Can retain raw data for later processing</td></tr>
+      </table>
+      <div class="key-line"><strong>Memory trick:</strong> Warehouse = organized data. Lake = many forms of data.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= DISTRIBUTED STORAGE ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">8. Distributed Storage</h2>
+    <div class="card">
+      <p>When data becomes extremely large, storing everything on one computer isn't practical. <strong>Distributed storage</strong> spreads data across multiple computers or servers, working together instead of relying on a single machine.</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 460 130" xmlns="http://www.w3.org/2000/svg">
+          <rect x="150" y="10" width="160" height="35" rx="6" fill="#1d7d80"/>
+          <text x="230" y="32" text-anchor="middle" fill="white" font-size="11" font-family="Source Sans 3">Large Dataset</text>
+
+          <line x1="230" y1="45" x2="100" y2="80" stroke="#1d7d80" stroke-width="2"/>
+          <line x1="230" y1="45" x2="230" y2="80" stroke="#1d7d80" stroke-width="2"/>
+          <line x1="230" y1="45" x2="360" y2="80" stroke="#1d7d80" stroke-width="2"/>
+
+          <rect x="50" y="80" width="100" height="35" rx="6" fill="none" stroke="#1d7d80" stroke-width="2"/>
+          <text x="100" y="102" text-anchor="middle" font-size="10" font-family="Source Sans 3">Server 1</text>
+
+          <rect x="180" y="80" width="100" height="35" rx="6" fill="none" stroke="#1d7d80" stroke-width="2"/>
+          <text x="230" y="102" text-anchor="middle" font-size="10" font-family="Source Sans 3">Server 2</text>
+
+          <rect x="310" y="80" width="100" height="35" rx="6" fill="none" stroke="#1d7d80" stroke-width="2"/>
+          <text x="360" y="102" text-anchor="middle" font-size="10" font-family="Source Sans 3">Server 3</text>
+        </svg>
+        <div class="figure-caption">Multiple machines share the load, instead of one machine carrying it all</div>
+      </div>
+
+      <p>Distributed storage helps organizations handle very large datasets, increase capacity, improve availability, and scale by adding more resources rather than replacing one giant machine.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= TECHNOLOGIES ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">9. A Few Storage Technologies</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>Apache Hadoop</h4>
+          <p>An open-source ecosystem for working with very large datasets across a cluster of computers. It supports both distributed storage and distributed processing.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Apache HBase</h4>
+          <p>A distributed NoSQL database designed for large-scale data and very large tables, often used alongside Hadoop.</p>
+        </div>
+      </div>
+      <div class="mini-card" style="--c: var(--c3); margin-top:12px;">
+        <h4>Snowflake</h4>
+        <p>A cloud-based data platform used for data warehousing, storage, processing, and analytics — a separate cloud data platform in its own right, not part of the Hadoop ecosystem.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= AI CONNECTION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">10. Big Data Storage and AI</h2>
+    <div class="card">
+      <p>AI applications often need access to large amounts of data. Imagine a university AI assistant, and a student asks: "What is my attendance percentage?"</p>
+      <div class="figure">
+        <svg viewBox="0 0 460 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="120" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="70" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Student &amp; exam data</text>
+
+          <line x1="130" y1="50" x2="170" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="170,50 160,44 160,56" fill="#2f8f7a"/>
+
+          <rect x="170" y="30" width="110" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="225" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Big Data Storage</text>
+
+          <line x1="280" y1="50" x2="320" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="320,50 310,44 310,56" fill="#2f8f7a"/>
+
+          <rect x="320" y="30" width="130" height="40" rx="6" fill="#2f8f7a"/>
+          <text x="385" y="53" text-anchor="middle" fill="white" font-size="10" font-family="Source Sans 3">AI gives an answer</text>
+        </svg>
+        <div class="figure-caption">Storage provides the data, the AI uses it, and the student gets a useful response</div>
+      </div>
+      <div class="key-line">Good storage and data management directly determine whether an AI application can give an accurate, useful answer.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= COMPLETE FLOW ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">11. The Complete Flow</h2>
+    <div class="card">
+      <div class="figure">
+        <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg">
+          <rect x="130" y="10" width="200" height="35" rx="6" fill="#4a5a9e"/>
+          <text x="230" y="32" text-anchor="middle" fill="white" font-size="11" font-family="Source Sans 3">Data Sources (apps, sensors, users)</text>
+
+          <line x1="230" y1="45" x2="230" y2="70" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="230,70 224,60 236,60" fill="#4a5a9e"/>
+
+          <rect x="130" y="70" width="200" height="35" rx="6" fill="none" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="230" y="92" text-anchor="middle" font-size="11" font-family="Source Sans 3">Big Data Storage</text>
+
+          <line x1="230" y1="105" x2="230" y2="130" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="230,130 224,120 236,120" fill="#4a5a9e"/>
+
+          <rect x="40" y="130" width="110" height="35" rx="6" fill="none" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="95" y="152" text-anchor="middle" font-size="9" font-family="Source Sans 3">Cloud Storage</text>
+
+          <rect x="175" y="130" width="110" height="35" rx="6" fill="none" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="230" y="152" text-anchor="middle" font-size="9" font-family="Source Sans 3">Data Lake</text>
+
+          <rect x="310" y="130" width="110" height="35" rx="6" fill="none" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="365" y="152" text-anchor="middle" font-size="9" font-family="Source Sans 3">Data Warehouse</text>
+
+          <line x1="95" y1="165" x2="230" y2="190" stroke="#4a5a9e" stroke-width="2"/>
+          <line x1="365" y1="165" x2="230" y2="190" stroke="#4a5a9e" stroke-width="2"/>
+
+          <rect x="130" y="190" width="200" height="35" rx="6" fill="none" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="230" y="212" text-anchor="middle" font-size="11" font-family="Source Sans 3">Data Processing</text>
+
+          <line x1="230" y1="225" x2="230" y2="245" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="230,245 224,235 236,235" fill="#4a5a9e"/>
+
+          <rect x="150" y="245" width="160" height="35" rx="6" fill="#4a5a9e"/>
+          <text x="230" y="267" text-anchor="middle" fill="white" font-size="11" font-family="Source Sans 3">Analytics / AI</text>
+        </svg>
+        <div class="figure-caption">From raw data sources, through storage, to processing and eventually analytics and AI</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= SUMMARY ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">Summary</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>Big Data Storage</strong> — storing and managing huge amounts of data</li>
+        <li><strong>Challenges</strong> — volume, growth, variety of types, security, backup and recovery</li>
+        <li><strong>Considerations</strong> — scalability, performance, cost, security, availability</li>
+        <li><strong>On-Premises vs Cloud</strong> — own infrastructure vs a provider's infrastructure</li>
+        <li><strong>Warehouse vs Lake</strong> — organized data vs many forms of data</li>
+        <li><strong>Distributed Storage</strong> — data spread across multiple computers</li>
+        <li><strong>Hadoop, HBase, Snowflake</strong> — examples of Big Data storage technologies</li>
+      </ul>
+      <div class="key-line">Big Data Storage provides the foundation for storing, managing, protecting, and accessing the data that modern analytics and AI applications depend on.</div>
+      <div class="next-note">This is where the Big Data Storage lesson ends. How stored data gets extracted, transformed, and loaded for analysis is covered separately in the next topic, ETL &amp; ELT.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= QUIZ ================= -->
+  <div class="quiz-section">
+    <h2>Check Your Understanding</h2>
+    <ol>
+      <li>Why isn't a normal computer's storage enough for Big Data?</li>
+      <li>What is the difference between on-premises and cloud storage?</li>
+      <li>Explain the difference between a data warehouse and a data lake in your own words.</li>
+      <li>How is distributed storage different from simply using a bigger single server?</li>
+      <li><strong>Extended question:</strong> A university's data has grown from 10,000 to 100,000 students. Which key considerations (scalability, performance, cost, security, availability) would matter most as it keeps growing, and why?</li>
+    </ol>
+  </div>
+
+  <div class="footer-note">
+    ST4004CMD — Working with Data — Big Data Storage
+  </div>
+
+</div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"f68081eec08b4f8bab849349d561a87c","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Introduction to Big Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --c5: #6b5b95;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 20px 90px;
+  }
+
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+  }
+
+  .print-badge {
+    font-size: 0.85rem;
+    color: #55707d;
+    font-weight: 600;
+  }
+
+  .btn-print {
+    background: var(--sky-deep);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(46, 111, 142, 0.25);
+    transition: background 0.2s;
+  }
+
+  .btn-print:hover {
+    background: #235872;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 2rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.18rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 22px 26px 18px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .key-line, .life {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .figure svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .figure img {
+    max-width: 480px;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(30, 60, 80, 0.15);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .figure-caption {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+
+  .example-pill {
+    display: inline-block;
+    background: #f1f9ff;
+    border: 1px solid var(--c, var(--sky-deep));
+    border-radius: 4px;
+    padding: 5px 12px;
+    margin: 5px 5px 0 0;
+    font-size: 0.88rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  th {
+    font-family: 'Merriweather', serif;
+    background: var(--sky-deep);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+
+  td {
+    background: white;
+    padding: 10px 12px;
+    font-size: 0.89rem;
+    border-bottom: 1px solid #e2edf3;
+    vertical-align: top;
+  }
+
+  td:first-child { font-weight: 600; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .five-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.94rem;
+    margin: 0 0 6px;
+    color: var(--c);
+  }
+
+  .mini-card p {
+    margin: 0 0 4px;
+    font-size: 0.88rem;
+  }
+
+  .mini-card .tiny-note {
+    font-size: 0.79rem;
+    color: #6c8896;
+    margin-top: 4px;
+  }
+
+  .recap-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
+
+  .recap-list li {
+    margin-bottom: 8px;
+    font-size: 0.93rem;
+  }
+
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: #cfe1ea;
+    margin: 34px 0;
+  }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 26px 26px;
+    margin-top: 14px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+
+  .quiz-section ol { padding-left: 22px; }
+  .quiz-section li { margin-bottom: 14px; font-size: 0.94rem; }
+
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--sky-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  .qa-question {
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-bottom: 4px;
+    font-size: 0.93rem;
+  }
+
+  .qa-answer {
+    color: #334e5a;
+    font-size: 0.89rem;
+  }
+
+  .next-note {
+    background: #fff8e6;
+    border: 1px solid #f0d9a8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 0.92rem;
+    margin-top: 16px;
+    color: #6b5620;
+  }
+
+  .one-minute {
+    background: #edf7f6;
+    border: 1px solid #bce1dc;
+    border-left: 5px solid var(--c2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 14px;
+    font-size: 0.95rem;
+    color: #1e3d38;
+    font-style: italic;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.88rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.5rem; }
+    .grid2, .five-grid { grid-template-columns: 1fr; }
+    .figure img { max-width: 100%; }
+  }
+
+  @media print {
+    .print-bar { display: none !important; }
+    body { background: #ffffff !important; }
+    .wrap { max-width: 100% !important; padding: 0 !important; }
+    .card, .mini-card, .quiz-section, .figure { page-break-inside: avoid; }
+    @page { size: A4; margin: 15mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Printable Top Bar -->
+  <div class="print-bar">
+    <span class="print-badge">Module: Working with Data &bull; Week 2: Big Data Foundations</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="hero">
+    <h1>Lesson 1: Introduction to Big Data</h1>
+    <p>Every message, video, sensor ping, and credit card transaction adds to an ocean of information. This lesson breaks down what makes data "big," why single computers struggle, and how modern systems make sense of it all.</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 1. LEARNING OBJECTIVES ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. Learning Objectives</h2>
+    <div class="card">
+      <p>By the end of this lesson, you will be able to explain the core concepts in your own words:</p>
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Define Big Data</h4>
+          <p>Explain what Big Data actually is without memorizing buzzwords.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Understand the 5 Vs</h4>
+          <p>Identify Volume, Velocity, Variety, Veracity, and Value in real life.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. Contrast Data Types</h4>
+          <p>Distinguish between structured, semi-structured, and unstructured data.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>4. Understand Scaling</h4>
+          <p>Explain why traditional single-server databases crash at scale.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 2. REAL-LIFE SITUATION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. A Real-Life Situation: The Midnight Online Flash Sale</h2>
+    <div class="card">
+      <p>Imagine an e-commerce platform like Daraz or Amazon launching a major smartphone flash sale at midnight:</p>
+      
+      <div class="life" style="--c: var(--c2)">
+        <strong>Within the first 60 seconds:</strong>
+        <ul style="margin: 6px 0 0; padding-left: 20px;">
+          <li>300,000 customers open the mobile app and start searching.</li>
+          <li>80,000 users add the phone to their cart simultaneously.</li>
+          <li>Payments, GPS delivery addresses, and user reviews stream in every millisecond.</li>
+          <li>The app records every tap, hesitation, and scroll speed for each user.</li>
+        </ul>
+      </div>
+
+      <p>If the company tried to save all of this activity in a single standard database file or an Excel sheet, the server would freeze immediately. The volume is too huge, it arrives too fast, and the data formats (numbers, photos, chat text, GPS pins) are completely diverse.</p>
+      <div class="key-line">This is the reality of Big Data: an endless, high-speed firehose of diverse digital signals.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 3. WHAT IS BIG DATA? ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. What is Big Data?</h2>
+    <div class="card">
+      <p><strong>Big Data</strong> means extremely large, fast-growing, and diverse amounts of data that require specialized distributed technologies to store, process, and analyze.</p>
+
+      <p><strong>Is any large dataset "Big Data"?</strong> No! We only call it Big Data when the size, arrival speed, and format variety make traditional single-server software crash.</p>
+      
+      <div class="figure">
+        <svg viewBox="0 0 460 125" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="15" width="120" height="35" rx="6" fill="none" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="70" y="37" text-anchor="middle" font-size="11" font-family="Source Sans 3" fill="#1f2f38">Millions of Users</text>
+
+          <line x1="130" y1="32" x2="175" y2="32" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="175,32 165,26 165,38" fill="#4a5a9e"/>
+
+          <rect x="175" y="15" width="150" height="35" rx="6" fill="none" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="250" y="37" text-anchor="middle" font-size="11" font-family="Source Sans 3" fill="#1f2f38">Videos, clicks, GPS</text>
+
+          <line x1="325" y1="32" x2="370" y2="32" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="370,32 360,26 360,38" fill="#4a5a9e"/>
+
+          <rect x="370" y="15" width="80" height="35" rx="6" fill="#4a5a9e"/>
+          <text x="410" y="37" text-anchor="middle" fill="white" font-size="11" font-family="Source Sans 3">Big Data</text>
+
+          <text x="230" y="85" text-anchor="middle" font-size="11" font-family="Source Sans 3" fill="#55707d">Every user action adds a small signal — multiplied by millions, it becomes Big Data.</text>
+        </svg>
+        <div class="figure-caption">Data accumulation at scale: Millions of tiny digital interactions combine into immense datasets.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 4. WHY DO WE NEED IT? ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">4. Why Did Big Data Become Necessary?</h2>
+    <div class="card">
+      <p>Decades ago, business data was manually typed into computers by employees during office hours (bank slips, invoice sheets, student registers). That data was <strong>slow, small, and structured</strong>.</p>
+      
+      <p>Today, data is generated automatically around the clock by three major forces:</p>
+      
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Billions of Mobile Devices</h4>
+          <p>Smartphones continuously broadcast GPS coordinates, social feeds, camera uploads, and app interactions.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Automated Sensors & IoT</h4>
+          <p>Smart watches, hospital patient monitors, and road cameras send measurements every few seconds without human touch.</p>
+        </div>
+      </div>
+      
+      <div class="key-line" style="margin-top:14px;">
+        <strong>The Problem:</strong> When millions of devices talk simultaneously, a single server runs out of memory, hard drive space, and processing power. We needed a new architectural approach: <strong>distributed computing</strong>.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 5. HOW IT WORKS (FLOW) ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">5. How Does It Work? Conceptual Overview</h2>
+    <div class="card">
+      <p>Big Data moves through four clear, logical stages from creation to practical use:</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 520 110" xmlns="http://www.w3.org/2000/svg">
+          <!-- Step 1 -->
+          <rect x="5" y="20" width="105" height="50" rx="6" fill="#eef6fb" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="57" y="42" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#2e6f8e">1. Generation</text>
+          <text x="57" y="58" text-anchor="middle" font-size="9" font-family="Source Sans 3" fill="#55707d">Apps & Sensors</text>
+
+          <line x1="110" y1="45" x2="135" y2="45" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="135,45 127,40 127,50" fill="#2e6f8e"/>
+
+          <!-- Step 2 -->
+          <rect x="135" y="20" width="105" height="50" rx="6" fill="#eef6fb" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="187" y="42" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#2f8f7a">2. Ingestion</text>
+          <text x="187" y="58" text-anchor="middle" font-size="9" font-family="Source Sans 3" fill="#55707d">Streaming/Batch</text>
+
+          <line x1="240" y1="45" x2="265" y2="45" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="265,45 257,40 257,50" fill="#2f8f7a"/>
+
+          <!-- Step 3 -->
+          <rect x="265" y="20" width="115" height="50" rx="6" fill="#eef6fb" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="322" y="42" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#4a5a9e">3. Storage</text>
+          <text x="322" y="58" text-anchor="middle" font-size="9" font-family="Source Sans 3" fill="#55707d">Distributed Clusters</text>
+
+          <line x1="380" y1="45" x2="405" y2="45" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="405,45 397,40 397,50" fill="#4a5a9e"/>
+
+          <!-- Step 4 -->
+          <rect x="405" y="20" width="110" height="50" rx="6" fill="#2e6f8e" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="460" y="42" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#ffffff">4. Value</text>
+          <text x="460" y="58" text-anchor="middle" font-size="9" font-family="Source Sans 3" fill="#eef6fb">Analytics & AI</text>
+
+          <text x="260" y="98" text-anchor="middle" font-size="11" font-family="Source Sans 3" fill="#55707d">Data must be moved and stored reliably before any analytics algorithm can inspect it.</text>
+        </svg>
+        <div class="figure-caption">The Big Data pipeline: from raw world events to business insight.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 6. THE 5 VS ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">6. The Five V's of Big Data</h2>
+    <div class="card">
+      <p>Big Data is defined by five key dimensions known worldwide as the <strong>5 Vs</strong>:</p>
+
+      <div class="five-grid">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Volume — How much?</h4>
+          <p>The sheer amount of data. Measured in Terabytes (TB), Petabytes (PB), and Exabytes (EB).</p>
+          <div class="tiny-note">Example: Walmart generates over 2.5 Petabytes of customer data every hour.</div>
+        </div>
+
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Velocity — How fast?</h4>
+          <p>The speed at which new data streams in and demands immediate processing.</p>
+          <div class="tiny-note">Example: Thousands of credit card payments swiped every second across the globe.</div>
+        </div>
+
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. Variety — How many types?</h4>
+          <p>Data isn't just numbers in tables. It includes video clips, audio voice notes, tweets, and PDF scans.</p>
+          <div class="tiny-note">Example: A hospital stores numeric heart rates, PDF reports, and heavy MRI scans.</div>
+        </div>
+
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>4. Veracity — Can we trust it?</h4>
+          <p>Real-world data is messy, noisy, and full of errors. Cleaning it is a major requirement.</p>
+          <div class="tiny-note">Example: A broken temperature sensor sending values like "-999°C" or spam bot reviews.</div>
+        </div>
+      </div>
+
+      <div class="mini-card" style="--c: var(--c5); margin-top:12px;">
+        <h4>5. Value — Is it useful?</h4>
+        <p>Storing petabytes of data costs money. It only matters if it helps solve a problem, reduce costs, or improve lives.</p>
+        <div class="tiny-note">Example: Spotting credit card fraud within 200 milliseconds before money leaves the victim's account.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 7. TYPES OF DATA ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">7. Types of Data: Structured, Semi-Structured & Unstructured</h2>
+    <div class="card">
+      <p>Data arrives in three structural categories:</p>
+      <table>
+        <tr>
+          <th>Category</th>
+          <th>Characteristics</th>
+          <th>Real-World Example</th>
+        </tr>
+        <tr>
+          <td>Structured Data</td>
+          <td>Follows a strict tabular layout (fixed rows and columns). Fits neatly into SQL relational databases.</td>
+          <td>A university student table: StudentID, Name, DateOfBirth, GPA.</td>
+        </tr>
+        <tr>
+          <td>Semi-Structured Data</td>
+          <td>Has organizational tags or key-value pairs, but does not use a fixed table schema.</td>
+          <td>JSON web responses, XML files, server access logs.</td>
+        </tr>
+        <tr>
+          <td>Unstructured Data</td>
+          <td>Has no predefined structure or schema. Makes up over 80% of all modern data.</td>
+          <td>YouTube videos, Instagram photos, WhatsApp voice notes, doctor diagnostic handwriting.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 8. TRADITIONAL DATA VS BIG DATA ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">8. Comparison: Traditional Data vs. Big Data</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Feature</th>
+          <th>Traditional Data</th>
+          <th>Big Data</th>
+        </tr>
+        <tr>
+          <td>Scale</td>
+          <td>Megabytes (MB) to Gigabytes (GB)</td>
+          <td>Terabytes (TB), Petabytes (PB), Exabytes (EB)</td>
+        </tr>
+        <tr>
+          <td>Data Types</td>
+          <td>Mostly structured numbers and text</td>
+          <td>Structured, semi-structured, video, audio, logs</td>
+        </tr>
+        <tr>
+          <td>Speed</td>
+          <td>Batch updates (hourly, daily, weekly)</td>
+          <td>Continuous, millisecond real-time streaming</td>
+        </tr>
+        <tr>
+          <td>Hardware Strategy</td>
+          <td>Vertical scaling (buy a bigger, expensive single server)</td>
+          <td>Horizontal scaling (link hundreds of standard computers)</td>
+        </tr>
+        <tr>
+          <td>Primary Goal</td>
+          <td>Historical reports ("What did we sell last month?")</td>
+          <td>Real-time prediction ("What should we recommend right now?")</td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 9. REAL-WORLD EXAMPLES ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">9. Three Everyday Real-World Examples</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Banking & Card Fraud</h4>
+          <p>When you swipe a debit card, the bank checks your GPS location, spending habits, and fraud lists in under 200ms to allow or block the charge.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. YouTube & Netflix</h4>
+          <p>Every pause, rewind, skipped intro, and video rating is tracked across hundreds of millions of users to generate your recommendation page.</p>
+        </div>
+      </div>
+      <div class="mini-card" style="--c: var(--c4); margin-top: 12px;">
+        <h4>3. Google Maps Traffic Navigation</h4>
+        <p>Google doesn't pay people to watch roads. Millions of smartphones running Maps anonymously broadcast speed and location every few seconds. When 500 phones slow down together on the same bridge, the system instantly colors the road red and reroutes oncoming drivers.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 10. RELATIONSHIP WITH NEXT TOPICS ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">10. Where Does This Topic Fit in the Story?</h2>
+    <div class="card">
+      <p>This module follows one continuous story rather than disconnected lessons:</p>
+      <div class="life" style="--c: var(--c2)">
+        <strong>The Big Picture Journey:</strong><br>
+        Traditional Data &rarr; <strong>What is Big Data? (Lesson 1)</strong> &rarr; How is Big Data Stored? (Lesson 2) &rarr; How do we move & prepare data? (ETL / ELT) &rarr; Analytics & Data Mining &rarr; Decision Trees & Real-world insights.
+      </div>
+      <div class="next-note">
+        <strong>Next up in Lesson 2:</strong> Now that you know data is huge, diverse, and fast, where do we actually store it? We will explore <em>Distributed Storage, Data Warehouses, Data Lakes, and NoSQL databases</em>.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 11. COMMON MISCONCEPTIONS ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">11. Common Beginner Misconceptions</h2>
+    <div class="card">
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 1: "Big Data is just a very big Excel file."</strong><br>
+        <em>Correction:</em> Excel has a hard limit of 1,048,576 rows. Big Data involves billions of rows, video files, and server logs distributed across hundreds of computers.
+      </div>
+
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 2: "Big Data is always clean and accurate."</strong><br>
+        <em>Correction:</em> Real-world data is messy, full of typos, missing fields, and broken sensor measurements (the Veracity issue).
+      </div>
+
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 3: "More data automatically guarantees smarter decisions."</strong><br>
+        <em>Correction:</em> Collecting petabytes of low-quality or irrelevant data just wastes storage space. Value comes from asking good questions and cleaning the data properly.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 12. CLASSROOM QUESTIONS ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">12. Conceptual Classroom Questions</h2>
+    <div class="card">
+      <p>Questions to test conceptual understanding rather than memorization:</p>
+      <div class="qa-block">
+        <div class="qa-question">Q1: "A school stores 10,000 student marks in an Access database. Is this Big Data? Why or why not?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> No. 10,000 records easily fit on any basic computer. It lacks massive volume, rapid streaming velocity, and variety.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q2: "Why is handling data velocity often harder than handling data volume?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> Storing data quietly on disks is straightforward. Processing millions of streaming transactions every second in real-time requires high-speed streaming infrastructure.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q3: "Which of the 5 Vs is most vulnerable when collecting anonymous public social media comments?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> <em>Veracity</em> (Trustworthiness), because comments contain sarcasm, typos, bot accounts, and false claims.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q4: "Can a startup with only 5 staff members have a Big Data problem?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> Yes! If the startup makes a fitness watch app with 300,000 active users streaming live heart rates, the data stream is enormous regardless of office size.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q5: "Why don't companies just buy one super-expensive computer with 500 processors?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> Single computers hit physical engineering ceilings and are prone to single-point failure. Connecting a cluster of standard computers (horizontal scaling) is cheaper and infinitely expandable.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 13. SHORT CLASSROOM ACTIVITY ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">13. Quick Classroom Activity (7 Minutes)</h2>
+    <div class="card">
+      <p><strong>The Campus Data Audit (Pair Exercise):</strong></p>
+      <p>With a partner next to you, pick <strong>two digital systems</strong> at your college (e.g., student turnstiles, library Wi-Fi, canteen digital payments, or online exam portal). For each:</p>
+      <ul class="recap-list">
+        <li>Identify if the data generated is <strong>Structured</strong>, <strong>Semi-Structured</strong>, or <strong>Unstructured</strong>.</li>
+        <li>State whether it has <strong>High Velocity</strong> (continuous streaming) or <strong>Low Velocity</strong> (occasional).</li>
+        <li>Suggest one piece of <strong>Value</strong> the college could discover by analyzing it.</li>
+      </ul>
+      <div class="key-line">Time: 5 minutes discussion, 2 minutes to share with the room!</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 14. UNDERSTANDING QUESTIONS ================= -->
+  <div class="quiz-section">
+    <h3>14. Understanding Questions & Model Answers</h3>
+
+    <p><strong>Core Concept Questions:</strong></p>
+    <div class="qa-block">
+      <div class="qa-question">1. Define Big Data in simple words.</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> Big Data refers to datasets whose volume (size), velocity (speed of arrival), and variety (diversity of formats) are so extreme that traditional single-computer databases cannot store, manage, or analyze them effectively.</div>
+    </div>
+    <div class="qa-block">
+      <div class="qa-question">2. List the 5 Vs of Big Data and provide a one-line description for each.</div>
+      <div class="qa-answer"><strong>Model Answer:</strong>
+        <br>&bull; <em>Volume:</em> The massive physical size of the data.
+        <br>&bull; <em>Velocity:</em> The high speed at which new data is generated.
+        <br>&bull; <em>Variety:</em> The diverse formats (tables, text, audio, video).
+        <br>&bull; <em>Veracity:</em> The trustworthiness and cleanliness of the data.
+        <br>&bull; <em>Value:</em> The useful business insight extracted from the data.
+      </div>
+    </div>
+    <div class="qa-block">
+      <div class="qa-question">3. What is the difference between structured and unstructured data?</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> Structured data follows a strict tabular schema with rows and columns (e.g., SQL tables), whereas unstructured data lacks a fixed predefined schema (e.g., videos, audio recordings, free-form text).</div>
+    </div>
+
+    <p style="margin-top: 18px;"><strong>Applied Scenario Question:</strong></p>
+    <div class="qa-block">
+      <div class="qa-question">Explain the 5 Vs of Big Data using an online ride-hailing application (such as Uber or Pathao) as a practical example.</div>
+      <div class="qa-answer"><strong>Model Answer Outline:</strong>
+        <br>&bull; <strong>Volume:</strong> Storing millions of daily passenger ride records, driver profiles, route histories, and payment receipts.
+        <br>&bull; <strong>Velocity:</strong> Continuous real-time GPS signals sent every 3 seconds from thousands of moving cars to calculate ETAs and live surge pricing.
+        <br>&bull; <strong>Variety:</strong> Numbers (fares), spatial coordinates (GPS pins), text (chat messages between driver and passenger), and voice support recordings.
+        <br>&bull; <strong>Veracity:</strong> Handling lost GPS signals in tunnels, network lag, or false driver trip cancellations.
+        <br>&bull; <strong>Value:</strong> Minimizing passenger waiting times, optimizing driver earnings, and predicting busy pickup zones.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 15. SUMMARY & ONE-MINUTE EXPLANATION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">15. Lesson Summary & One-Minute Pitch</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>Big Data</strong> means data that is too big, too fast, and too varied for a single traditional database to handle.</li>
+        <li>Smartphones, IoT sensors, and 24/7 web apps created the modern Big Data explosion.</li>
+        <li>The <strong>5 Vs</strong> are Volume, Velocity, Variety, Veracity, and Value.</li>
+        <li>Data comes in three forms: Structured (tables), Semi-Structured (JSON), and Unstructured (video/audio/text).</li>
+        <li>Big Data scales <strong>horizontally</strong> by linking many standard computers rather than buying one giant machine.</li>
+        <li>Veracity is critical: messy data produces misleading insights ("Garbage In, Garbage Out").</li>
+        <li>All Big Data collection is pointless without turning it into practical <strong>Value</strong>.</li>
+      </ul>
+
+      <div class="one-minute">
+        <strong>The 60-Second Student Elevator Pitch:</strong><br>
+        "Big Data isn't just a big spreadsheet. It's when data arrives so fast, in so many different formats—like video, GPS signals, text, and numbers—and in such huge volumes that a single computer or traditional database simply crashes. To handle it, organizations connect clusters of computers together to capture the stream, clean out the noise, and uncover patterns that help people make smarter decisions in real time."
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Working with Data &bull; Week 2 Lesson Series
+  </div>
+
+</div>
+</body>
+</html>

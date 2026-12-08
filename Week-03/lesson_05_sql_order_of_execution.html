@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Working With Data - Week 3, Lesson 5: SQL Order of Execution - Understanding How MySQL Processes Queries.">
+<title>Lesson 5: SQL Order of Execution - How MySQL Processes Queries</title>
+<style>
+:root{
+  --blue:#285fc5;
+  --navy:#172b4d;
+  --ink:#253247;
+  --muted:#607087;
+  --line:#dce4ef;
+  --paper:#ffffff;
+  --wash:#f4f7fb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(960px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,56px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(25,45,75,.07)}
+.doc-header{margin:0 0 26px;padding:24px 28px;border-radius:8px;background:var(--blue);color:#ffffff}
+.doc-header h1{margin:0 0 8px;font-size:clamp(1.55rem,3.6vw,2.15rem);line-height:1.25;color:#ffffff}
+.doc-header p{margin:0;color:#e6eefc;font-size:1rem}
+h2{margin:36px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:#ffffff;font-size:1.22rem;line-height:1.35}
+h3{margin:24px 0 10px;color:var(--navy);font-size:1.08rem;font-weight:700}
+h4{margin:16px 0 8px;color:var(--navy);font-size:.98rem;font-weight:700}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:7px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border:1px solid var(--line);border-radius:6px;padding:14px 18px;margin:12px 0 18px;color:var(--navy);font:.91rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid #e1e5eb;border-radius:3px;padding:1px 5px;font-size:.91em;color:var(--navy)}
+pre code{background:none;border:0;padding:0;color:inherit}
+h2 code{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32);color:#ffffff}
+table{width:100%;border-collapse:collapse;margin:12px 0 22px;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--wash);color:var(--navy);font-weight:700}
+tbody tr:nth-child(even){background:#fbfcfe}
+.row-removed{background:#fdf2f2 !important;color:var(--muted);text-decoration:line-through}
+.row-kept{background:#f1f6ff !important}
+figure{margin:20px auto 26px;text-align:center}
+figure svg{display:block;margin:0 auto;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#ffffff}
+figcaption{margin-top:8px;color:var(--muted);font-size:.88rem;font-style:italic}
+.callout{margin:18px 0;padding:14px 18px;background:#f1f6ff;border-left:4px solid var(--blue);border-radius:0 7px 7px 0}
+.callout-navy{margin:18px 0;padding:14px 18px;background:var(--wash);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:0 7px 7px 0}
+.stage-card{margin:22px 0;padding:18px 20px;border:1px solid var(--line);border-radius:8px;background:#ffffff}
+.stage-card h3{margin-top:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.check-q{margin:12px 0 0;padding:10px 14px;background:var(--wash);border-radius:6px;font-size:.94rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:14px 0 20px}
+.answer-section{margin-top:22px;padding:18px 20px;background:#f9fbfe;border:1px solid var(--line);border-radius:8px}
+/* Interactive Quiz Styles */
+.quiz-box{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe}
+.quiz-q{margin:0 0 20px;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:#ffffff}
+.quiz-q h4{margin:0 0 10px;color:var(--navy)}
+.quiz-options{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.quiz-options label{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;background:#ffffff;transition:background .15s}
+.quiz-options label:hover{background:var(--wash)}
+.quiz-btn{background:var(--blue);color:#ffffff;border:0;border-radius:6px;padding:10px 18px;font-size:.95rem;font-weight:600;cursor:pointer;margin-right:10px;margin-top:6px}
+.quiz-btn:hover{background:var(--navy)}
+.quiz-btn-sec{background:#ffffff;color:var(--navy);border:1px solid var(--line)}
+.quiz-btn-sec:hover{background:var(--wash)}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:6px;font-size:.92rem;display:none}
+.feedback.ok{display:block;background:#eef7f1;border:1px solid #b7dfc5;color:#174e2b}
+.feedback.bad{display:block;background:#fdf2f2;border:1px solid #f0c2c2;color:#7a1c1c}
+.score-banner{margin:18px 0 0;padding:14px 18px;border-radius:8px;background:#f1f6ff;border:1px solid var(--blue);color:var(--navy);font-weight:700;display:none}
+.short-input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;font-family:Consolas,"Courier New",monospace;font-size:.92rem;color:var(--navy);margin-top:6px}
+@media(max-width:740px){.grid-2{grid-template-columns:1fr}}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:18px 14px}.doc-header{padding:18px}table{font-size:.83rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:10mm}.doc-header,h2,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}figure,pre,h2,table,.callout,.stage-card,.quiz-q,.answer-section{break-inside:avoid}.quiz-btn{display:none}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+
+<header class="doc-header">
+  <h1>Lesson 5: SQL Order of Execution</h1>
+  <p>Understanding How MySQL Logically Processes Queries Step by Step</p>
+</header>
+
+<!-- SECTION 1: LEARNING OBJECTIVES -->
+<h2>1. Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ol>
+  <li>Explain what SQL query execution order means.</li>
+  <li>Differentiate between SQL written order and logical execution order.</li>
+  <li>Identify the logical processing sequence of the major SQL clauses.</li>
+  <li>Explain what happens during each stage of query processing.</li>
+  <li>Understand how <code>JOIN</code> and <code>ON</code> conditions work during query processing.</li>
+  <li>Understand the difference between <code>WHERE</code> and <code>HAVING</code>.</li>
+  <li>Explain when <code>GROUP BY</code> and aggregate functions are processed.</li>
+  <li>Understand why a <code>SELECT</code> alias cannot normally be referenced in <code>WHERE</code>.</li>
+  <li>Understand why <code>ORDER BY</code> can reference a <code>SELECT</code> alias.</li>
+  <li>Trace a complex SQL query step by step from source tables to final output.</li>
+  <li>Identify common logical mistakes in SQL queries.</li>
+  <li>Apply execution-order knowledge when writing and debugging longer SQL queries.</li>
+</ol>
+
+<!-- SECTION 2: REAL-LIFE PROBLEM -->
+<h2>2. Starting With a Real-Life Problem</h2>
+<p>Imagine a college has <strong>500 students</strong> distributed across several academic departments. One morning, the college principal walks in and asks:</p>
+
+<div class="callout">
+  <p><em>"Show me the top three departments that have more than five students with a GPA of at least 3.0. Display the department name and the number of qualifying students, sorted from highest to lowest."</em></p>
+</div>
+
+<p>Before writing any SQL, think about how you would solve this problem on paper. Ask yourself:</p>
+<ul>
+  <li><strong>Where does the information come from?</strong> (The student records list.)</li>
+  <li><strong>Which students should be included?</strong> (Only students whose GPA is 3.0 or higher; everyone below 3.0 is removed first.)</li>
+  <li><strong>How should students be grouped?</strong> (Put all qualifying Computing students in one pile, AI students in another pile, Business students in another, and so on.)</li>
+  <li><strong>How do we count students in each department?</strong> (Count how many students are in each department's pile.)</li>
+  <li><strong>How do we remove departments with five or fewer qualifying students?</strong> (Check each department's count and discard any pile with 5 or fewer students.)</li>
+  <li><strong>How do we identify the top three departments?</strong> (Sort the remaining departments from highest to lowest, then keep only the first three.)</li>
+</ul>
+
+<p>Notice that you could <strong>not</strong> count the students before removing GPAs below 3.0, and you could <strong>not</strong> pick the top three before sorting! SQL must follow a logical sequence of steps to answer this single question. That sequence is called the <strong>SQL Logical Order of Execution</strong>.</p>
+
+<!-- SECTION 3: WRITTEN VS LOGICAL ORDER -->
+<h2>3. Written Order vs. Logical Execution Order</h2>
+<p>SQL was designed to read like an English sentence: <em>"Select these columns from this table where this condition holds..."</em> That makes SQL easy for humans to write. However, the database cannot choose columns or sort results before it even knows which table it is reading from!</p>
+
+<div class="grid-2">
+  <div>
+    <h3>Written Order (How Humans Write SQL)</h3>
+    <pre><code>SELECT      -- 1. Columns to display
+FROM        -- 2. Main table
+JOIN        -- 3. Connected table
+ON          -- 4. Matching condition
+WHERE       -- 5. Filter rows
+GROUP BY    -- 6. Group rows
+HAVING      -- 7. Filter groups
+ORDER BY    -- 8. Sort final rows
+LIMIT;      -- 9. Restrict row count</code></pre>
+  </div>
+  <div>
+    <h3>Logical Processing Order (How SQL Thinks)</h3>
+    <pre><code>1. FROM       -- Identify source table(s)
+2. JOIN / ON  -- Combine related tables
+3. WHERE      -- Filter individual rows
+4. GROUP BY   -- Form groups
+5. HAVING     -- Filter groups
+6. SELECT     -- Choose columns &amp; aliases
+7. DISTINCT   -- Remove duplicate rows
+8. ORDER BY   -- Sort the result
+9. LIMIT      -- Keep top N rows</code></pre>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Comparison Aspect</th>
+      <th>Written Order</th>
+      <th>Logical Execution Order</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Purpose</strong></td>
+      <td>Tells us how to structure a valid SQL statement without syntax errors.</td>
+      <td>Helps us understand how the query result is conceptually built step by step.</td>
+    </tr>
+    <tr>
+      <td><strong>First Clause</strong></td>
+      <td><code>SELECT</code> is written first.</td>
+      <td><code>FROM</code> is processed first.</td>
+    </tr>
+    <tr>
+      <td><strong>Why It Matters</strong></td>
+      <td>Required by SQL grammar rules.</td>
+      <td>Explains why aliases fail in <code>WHERE</code>, why <code>WHERE</code> differs from <code>HAVING</code>, and why <code>LIMIT</code> needs <code>ORDER BY</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout-navy">
+  <p><strong>Important Technical Qualification:</strong> The 9-step sequence above is a <strong>beginner-friendly logical processing model</strong>, not a guaranteed physical execution plan. Internally, MySQL's query optimiser may reorder operations (such as using indexes or combining filters) to run faster, while always guaranteeing the exact same result as the logical model. Also, <code>JOIN</code> and <code>ON</code> are logically part of the <code>FROM</code> stage; we show them as separate steps here to make learning clearer.</p>
+</div>
+
+<!-- SECTION 4: EVERY EXECUTION STAGE IN DEPTH -->
+<h2>4. Every Execution Stage Explained in Depth</h2>
+
+<!-- STAGE 1 -->
+<div class="stage-card">
+  <h3>Stage 1: FROM - Identifying the Source Table</h3>
+  <p><strong>What does it mean?</strong> <code>FROM</code> tells MySQL which table (or tables) holds the data we want to work with.</p>
+  <p><strong>Why is it needed?</strong> Before filtering, grouping, or picking columns, MySQL must know where to fetch the raw rows.</p>
+  <p><strong>What happens at this stage?</strong> MySQL locates the table in the active database and loads its rows as the starting working dataset. You can also assign a short <strong>table alias</strong> here (such as <code>FROM students s</code>).</p>
+  <p><strong>Real-life analogy:</strong> Opening the exact filing cabinet drawer labeled "Students" before looking for any specific folder inside.</p>
+  <pre><code>SELECT *
+FROM students;</code></pre>
+  <h4>Expected Intermediate Output (<code>students</code>)</h4>
+  <table>
+    <thead><tr><th>student_id</th><th>student_name</th><th>dept_id</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Ram</td><td>10</td></tr>
+      <tr><td>2</td><td>Sita</td><td>20</td></tr>
+      <tr><td>3</td><td>Hari</td><td>10</td></tr>
+    </tbody>
+  </table>
+  <div class="check-q"><strong>Check Understanding:</strong> Why must <code>FROM</code> be logically processed before <code>SELECT</code>, even though <code>SELECT</code> is written first? <em>(Answer: You cannot pick columns until you know which table contains them.)</em></div>
+</div>
+
+<!-- STAGE 2 -->
+<div class="stage-card">
+  <h3>Stage 2: JOIN / ON - Combining Related Tables</h3>
+  <p><strong>What does it mean?</strong> <code>JOIN</code> connects rows from two tables together when their keys satisfy the <code>ON</code> condition.</p>
+  <p><strong>Why is it needed?</strong> In normalized databases, student details and department names live in separate tables.</p>
+  <p><strong>What happens at this stage?</strong> MySQL pairs rows where <code>ON</code> evaluates to true. An <code>INNER JOIN</code> keeps only matching pairs; a <code>LEFT JOIN</code> preserves all rows from the left table even when no match exists on the right. <em>(Note: MySQL's optimiser may choose the fastest physical join order internally rather than strictly following textual order.)</em></p>
+  <p><strong>Real-life analogy:</strong> Matching each student's ID card with the college's department directory so every student row now shows their full department name.</p>
+
+  <div class="grid-2">
+    <div>
+      <h4>Table: <code>students</code></h4>
+      <table>
+        <thead><tr><th>student_id</th><th>student_name</th><th>dept_id</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Ram</td><td>10</td></tr>
+          <tr><td>2</td><td>Sita</td><td>20</td></tr>
+          <tr><td>3</td><td>Hari</td><td>10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4>Table: <code>departments</code></h4>
+      <table>
+        <thead><tr><th>dept_id</th><th>department_name</th></tr></thead>
+        <tbody>
+          <tr><td>10</td><td>Computing</td></tr>
+          <tr><td>20</td><td>Artificial Intelligence</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <pre><code>SELECT s.student_name, d.department_name
+FROM students s
+INNER JOIN departments d
+ON s.dept_id = d.dept_id;</code></pre>
+
+  <h4>Intermediate Combined Result (After Stage 2)</h4>
+  <table>
+    <thead><tr><th>s.student_id</th><th>s.student_name</th><th>s.dept_id</th><th>d.dept_id</th><th>d.department_name</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Ram</td><td>10</td><td>10</td><td>Computing</td></tr>
+      <tr><td>2</td><td>Sita</td><td>20</td><td>20</td><td>Artificial Intelligence</td></tr>
+      <tr><td>3</td><td>Hari</td><td>10</td><td>10</td><td>Computing</td></tr>
+    </tbody>
+  </table>
+  <div class="check-q"><strong>Check Understanding:</strong> Which clause decides whether two rows from <code>students</code> and <code>departments</code> should be paired together? <em>(Answer: The <code>ON</code> clause.)</em></div>
+</div>
+
+<!-- STAGE 3 -->
+<div class="stage-card">
+  <h3>Stage 3: WHERE - Filtering Individual Rows</h3>
+  <p><strong>What does it mean?</strong> <code>WHERE</code> tests a condition against each individual row and keeps only the rows that evaluate to <code>TRUE</code>.</p>
+  <p><strong>Why is it needed?</strong> We rarely want every row in a large table; filtering early reduces the data passed to later stages.</p>
+  <p><strong>What happens at this stage?</strong> Every row from Stage 1/2 is checked one by one. Rows that fail the condition are discarded before any grouping happens. That is why <code>WHERE</code> is processed <strong>before</strong> <code>GROUP BY</code>.</p>
+  <p><strong>Real-life analogy:</strong> Checking every exam paper one by one and setting aside only the papers belonging to Department 10 before counting them.</p>
+  <pre><code>SELECT *
+FROM students
+WHERE dept_id = 10;</code></pre>
+
+  <h4>Row-by-Row Filtering Trace</h4>
+  <table>
+    <thead><tr><th>student_id</th><th>student_name</th><th>dept_id</th><th>Condition: <code>dept_id = 10</code></th><th>Result</th></tr></thead>
+    <tbody>
+      <tr class="row-kept"><td>1</td><td>Ram</td><td>10</td><td>10 = 10 (TRUE)</td><td>Kept</td></tr>
+      <tr class="row-removed"><td>2</td><td>Sita</td><td>20</td><td>20 = 10 (FALSE)</td><td>Removed</td></tr>
+      <tr class="row-kept"><td>3</td><td>Hari</td><td>10</td><td>10 = 10 (TRUE)</td><td>Kept</td></tr>
+    </tbody>
+  </table>
+  <div class="check-q"><strong>Check Understanding:</strong> If a row is removed by <code>WHERE</code>, can it still be counted later in <code>GROUP BY</code>? <em>(Answer: No, it is already gone before grouping begins.)</em></div>
+</div>
+
+<!-- STAGE 4 -->
+<div class="stage-card">
+  <h3>Stage 4: GROUP BY - Creating Groups</h3>
+  <p><strong>What does it mean?</strong> <code>GROUP BY</code> collects rows that share the same value in a column and collapses each distinct value into one summary group.</p>
+  <p><strong>Why is it needed?</strong> Without <code>GROUP BY</code>, an aggregate function like <code>COUNT(*)</code> gives one grand total for the entire table. With <code>GROUP BY</code>, we get one subtotal per category (for example, per department).</p>
+  <p><strong>What happens at this stage?</strong> MySQL gathers all rows with matching <code>dept_id</code> values into separate buckets. Then aggregate functions (<code>COUNT()</code>, <code>SUM()</code>, <code>AVG()</code>, <code>MIN()</code>, <code>MAX()</code>) are evaluated over the rows inside each group (or over all input rows if there is no <code>GROUP BY</code>).</p>
+  <p><strong>Real-life analogy:</strong> A lecturer asks students in an auditorium to stand in separate corners by department ("Computing on the left, AI on the right") before counting how many students are in each corner.</p>
+  <pre><code>SELECT dept_id, COUNT(*) AS total_students
+FROM students
+GROUP BY dept_id;</code></pre>
+
+  <div class="grid-2">
+    <div>
+      <h4>Original Rows (3 rows)</h4>
+      <table>
+        <thead><tr><th>student_id</th><th>student_name</th><th>dept_id</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Ram</td><td>10</td></tr>
+          <tr><td>2</td><td>Sita</td><td>20</td></tr>
+          <tr><td>3</td><td>Hari</td><td>10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4>Grouped Result (2 groups)</h4>
+      <table>
+        <thead><tr><th>dept_id</th><th>total_students</th></tr></thead>
+        <tbody>
+          <tr><td>10</td><td>2</td></tr>
+          <tr><td>20</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="check-q"><strong>Check Understanding:</strong> If <code>students</code> has 100 rows spread across 4 departments, how many rows will <code>GROUP BY department</code> produce? <em>(Answer: 4 rows, one for each department.)</em></div>
+</div>
+
+<!-- STAGE 5 -->
+<div class="stage-card">
+  <h3>Stage 5: HAVING - Filtering Groups</h3>
+  <p><strong>What does it mean?</strong> <code>HAVING</code> filters entire groups <em>after</em> <code>GROUP BY</code> and aggregate calculations have been performed.</p>
+  <p><strong>Why is it needed?</strong> Because <code>WHERE</code> runs before <code>GROUP BY</code>, <code>WHERE</code> cannot check group totals like <code>COUNT(*) &gt; 2</code>. We need <code>HAVING</code> to filter based on group summaries.</p>
+  <p><strong>What happens at this stage?</strong> Each group produced in Stage 4 is tested against the <code>HAVING</code> condition. Groups that fail are discarded.</p>
+  <p><strong>Real-life analogy:</strong> After counting the students in each department corner, the lecturer says: "Any department group with 2 or fewer students may sit down; only groups with more than 2 stay standing."</p>
+  <pre><code>SELECT dept_id, COUNT(*) AS total_students
+FROM students
+GROUP BY dept_id
+HAVING COUNT(*) &gt; 2;</code></pre>
+
+  <p>Suppose <code>dept_id = 10</code> has 3 students and <code>dept_id = 20</code> has 1 student:</p>
+  <div class="grid-2">
+    <div>
+      <h4>Groups Before HAVING</h4>
+      <table>
+        <thead><tr><th>dept_id</th><th>COUNT(*)</th></tr></thead>
+        <tbody>
+          <tr class="row-kept"><td>10</td><td>3</td></tr>
+          <tr class="row-removed"><td>20</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4>Groups After HAVING (<code>COUNT(*) &gt; 2</code>)</h4>
+      <table>
+        <thead><tr><th>dept_id</th><th>total_students</th></tr></thead>
+        <tbody>
+          <tr><td>10</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>WHERE</th><th>HAVING</th></tr></thead>
+    <tbody>
+      <tr><td>Filters individual rows</td><td>Filters groups</td></tr>
+      <tr><td>Normally processed before <code>GROUP BY</code></td><td>Processed after <code>GROUP BY</code></td></tr>
+      <tr><td>Commonly uses row-level conditions (e.g. <code>gpa &gt;= 3.0</code>)</td><td>Commonly uses aggregate conditions (e.g. <code>COUNT(*) &gt; 2</code>)</td></tr>
+    </tbody>
+  </table>
+  <div class="check-q"><strong>Check Understanding:</strong> Why can <code>COUNT(*)</code> not normally be used directly inside <code>WHERE</code>? <em>(Answer: Because <code>WHERE</code> filters individual rows before groups are formed.)</em></div>
+</div>
+
+<!-- STAGE 6 -->
+<div class="stage-card">
+  <h3>Stage 6: SELECT - Choosing the Output Columns</h3>
+  <p><strong>What does it mean?</strong> <code>SELECT</code> decides which columns, calculated expressions, and aggregate values will appear in the output, and creates column aliases using <code>AS</code>.</p>
+  <p><strong>Why is it needed?</strong> Tables often have many columns, or we may want calculated metrics like <code>salary * 12</code> rather than raw columns.</p>
+  <p><strong>What happens at this stage?</strong> MySQL evaluates expressions in the <code>SELECT</code> list and assigns any <code>AS</code> aliases. <strong>Important:</strong> Because <code>SELECT</code> runs <em>after</em> <code>WHERE</code>, aliases created here do not exist yet during Stage 3 (<code>WHERE</code>)!</p>
+  <p><strong>Real-life analogy:</strong> Formatting the final report sheet with clean column titles after all filtering and counting is finished.</p>
+  <pre><code>-- Works: alias created in SELECT
+SELECT salary * 12 AS annual_salary
+FROM employees;
+
+-- FAILS: WHERE runs before SELECT, so annual_salary is unknown in WHERE!
+SELECT salary * 12 AS annual_salary
+FROM employees
+WHERE annual_salary &gt; 500000;
+
+-- CORRECT: repeat the calculation inside WHERE
+SELECT salary * 12 AS annual_salary
+FROM employees
+WHERE salary * 12 &gt; 500000;</code></pre>
+  <div class="check-q"><strong>Check Understanding:</strong> If an employee earns 50,000 per month, why does <code>WHERE annual_salary &gt; 500000</code> cause an "Unknown column" error? <em>(Answer: <code>WHERE</code> runs before <code>SELECT</code> creates the alias <code>annual_salary</code>.)</em></div>
+</div>
+
+<!-- STAGE 7 -->
+<div class="stage-card">
+  <h3>Stage 7: DISTINCT - Removing Duplicate Results</h3>
+  <p><strong>What does it mean?</strong> <code>DISTINCT</code> removes duplicate rows from the output produced by <code>SELECT</code>.</p>
+  <p><strong>Why is it needed?</strong> When selecting a non-unique column (such as <code>department</code>), the same value appears many times. <code>DISTINCT</code> gives a clean list of unique values.</p>
+  <p><strong>What happens at this stage?</strong> MySQL compares the selected output rows and discards any exact duplicates.</p>
+  <p><strong>Real-life analogy:</strong> Reading a list of departments from 100 student forms and writing down each department name only once on the whiteboard.</p>
+  <pre><code>SELECT DISTINCT department
+FROM students;</code></pre>
+  <div class="grid-2">
+    <div>
+      <h4>Without DISTINCT</h4>
+      <table><thead><tr><th>department</th></tr></thead><tbody><tr><td>Computing</td></tr><tr><td>AI</td></tr><tr><td>Computing</td></tr></tbody></table>
+    </div>
+    <div>
+      <h4>With DISTINCT</h4>
+      <table><thead><tr><th>department</th></tr></thead><tbody><tr><td>Computing</td></tr><tr><td>AI</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="check-q"><strong>Check Understanding:</strong> Does <code>DISTINCT</code> remove duplicates before or after <code>SELECT</code> picks the columns? <em>(Answer: After <code>SELECT</code> picks the columns.)</em></div>
+</div>
+
+<!-- STAGE 8 -->
+<div class="stage-card">
+  <h3>Stage 8: ORDER BY - Sorting the Final Result</h3>
+  <p><strong>What does it mean?</strong> <code>ORDER BY</code> arranges the output rows in ascending (<code>ASC</code>, lowest to highest) or descending (<code>DESC</code>, highest to lowest) order.</p>
+  <p><strong>Why is it needed?</strong> Databases do not guarantee a meaningful display order unless you explicitly sort.</p>
+  <p><strong>What happens at this stage?</strong> Because <code>ORDER BY</code> runs <strong>after</strong> <code>SELECT</code>, every column alias created in <code>SELECT</code> already exists and can be used in <code>ORDER BY</code>!</p>
+  <p><strong>Real-life analogy:</strong> Arranging the final graded report cards from highest score to lowest score before handing them to the principal.</p>
+  <pre><code>-- Sorting by gpa descending
+SELECT student_name, gpa
+FROM students
+ORDER BY gpa DESC;
+
+-- Using a SELECT alias in ORDER BY works!
+SELECT salary * 12 AS annual_salary
+FROM employees
+ORDER BY annual_salary DESC;</code></pre>
+  <div class="check-q"><strong>Check Understanding:</strong> Why does <code>annual_salary</code> work in <code>ORDER BY</code> even though it failed in <code>WHERE</code>? <em>(Answer: <code>ORDER BY</code> runs after <code>SELECT</code>, when the alias already exists.)</em></div>
+</div>
+
+<!-- STAGE 9 -->
+<div class="stage-card">
+  <h3>Stage 9: LIMIT - Restricting the Result</h3>
+  <p><strong>What does it mean?</strong> <code>LIMIT</code> tells MySQL the maximum number of rows to return at the very end.</p>
+  <p><strong>Why is it needed?</strong> When a table has thousands of rows, you often only want the top 3, top 5, or first 10 records.</p>
+  <p><strong>What happens at this stage?</strong> MySQL takes the already-sorted result from Stage 8 and cuts off everything after the specified row count. <strong>Warning:</strong> Using <code>LIMIT</code> without <code>ORDER BY</code> does not guarantee which particular rows are returned.</p>
+  <p><strong>Real-life analogy:</strong> Taking only the top 3 names from the already-sorted leaderboard to announce the winners.</p>
+  <pre><code>SELECT student_name, gpa
+FROM students
+ORDER BY gpa DESC
+LIMIT 3;</code></pre>
+  <h4>Expected Output (Top 3)</h4>
+  <table>
+    <thead><tr><th>student_name</th><th>gpa</th></tr></thead>
+    <tbody>
+      <tr><td>Ram</td><td>3.80</td></tr>
+      <tr><td>Sita</td><td>3.75</td></tr>
+      <tr><td>Hari</td><td>3.40</td></tr>
+    </tbody>
+  </table>
+  <div class="check-q"><strong>Check Understanding:</strong> What happens if you write <code>SELECT student_name, gpa FROM students LIMIT 3;</code> without <code>ORDER BY</code>? <em>(Answer: You get 3 arbitrary rows, not necessarily the top 3 GPAs.)</em></div>
+</div>
+
+<!-- SECTION 5: MAIN PRACTICAL DEMONSTRATION -->
+<h2>5. Main Practical Demonstration: Tracing One Complete Query Step by Step</h2>
+<p>Let us trace one complete, realistic query on a 19-row <code>students</code> table from start to finish. Watch how the dataset transforms at every single stage.</p>
+
+<h3>The Query</h3>
+<pre><code>SELECT
+    department,
+    COUNT(*) AS total_students,
+    ROUND(AVG(gpa), 2) AS average_gpa
+FROM students
+WHERE gpa &gt;= 3.0
+GROUP BY department
+HAVING COUNT(*) &gt; 2
+ORDER BY average_gpa DESC
+LIMIT 3;</code></pre>
+
+<h3>Step 1: FROM - Load the <code>students</code> Table (19 Rows)</h3>
+<table>
+  <thead><tr><th>student_id</th><th>student_name</th><th>department</th><th>gpa</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Sita Sharma</td><td>AI</td><td>3.90</td></tr>
+    <tr><td>2</td><td>Aman KC</td><td>AI</td><td>3.50</td></tr>
+    <tr><td>3</td><td>Nisha Gurung</td><td>AI</td><td>3.40</td></tr>
+    <tr class="row-removed"><td>4</td><td>Kabir Rai</td><td>AI</td><td>2.60</td></tr>
+    <tr><td>5</td><td>Ram Karki</td><td>Computing</td><td>3.80</td></tr>
+    <tr><td>6</td><td>Puja Shrestha</td><td>Computing</td><td>3.70</td></tr>
+    <tr><td>7</td><td>Bipin Adhikari</td><td>Computing</td><td>3.10</td></tr>
+    <tr class="row-removed"><td>8</td><td>Rohan Thapa</td><td>Computing</td><td>2.80</td></tr>
+    <tr><td>9</td><td>Anjali Lama</td><td>Data Science</td><td>3.95</td></tr>
+    <tr><td>10</td><td>Kiran Joshi</td><td>Data Science</td><td>3.75</td></tr>
+    <tr><td>11</td><td>Maya Magar</td><td>Data Science</td><td>3.45</td></tr>
+    <tr><td>12</td><td>Deepak Shah</td><td>Cybersecurity</td><td>3.60</td></tr>
+    <tr><td>13</td><td>Pooja Tamang</td><td>Cybersecurity</td><td>3.20</td></tr>
+    <tr class="row-removed"><td>14</td><td>Sumit Bhatta</td><td>Cybersecurity</td><td>2.40</td></tr>
+    <tr><td>15</td><td>Hari Poudel</td><td>Business</td><td>3.30</td></tr>
+    <tr class="row-removed"><td>16</td><td>Rita Basnet</td><td>Business</td><td>2.75</td></tr>
+    <tr><td>17</td><td>Arjun Oli</td><td>Software Eng</td><td>3.15</td></tr>
+    <tr><td>18</td><td>Mina Koirala</td><td>Software Eng</td><td>3.25</td></tr>
+    <tr><td>19</td><td>Suman Neupane</td><td>Software Eng</td><td>3.05</td></tr>
+  </tbody>
+</table>
+
+<h3>Step 2: WHERE <code>gpa &gt;= 3.0</code> - Remove Low GPAs (15 Rows Remain)</h3>
+<p>MySQL checks every row. Students 4 (2.60), 8 (2.80), 14 (2.40), and 16 (2.75) fail <code>gpa &gt;= 3.0</code> and are removed. The 15 remaining students move forward to grouping:</p>
+<table>
+  <thead><tr><th>student_id</th><th>student_name</th><th>department</th><th>gpa</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Sita Sharma</td><td>AI</td><td>3.90</td></tr>
+    <tr><td>2</td><td>Aman KC</td><td>AI</td><td>3.50</td></tr>
+    <tr><td>3</td><td>Nisha Gurung</td><td>AI</td><td>3.40</td></tr>
+    <tr><td>5</td><td>Ram Karki</td><td>Computing</td><td>3.80</td></tr>
+    <tr><td>6</td><td>Puja Shrestha</td><td>Computing</td><td>3.70</td></tr>
+    <tr><td>7</td><td>Bipin Adhikari</td><td>Computing</td><td>3.10</td></tr>
+    <tr><td>9</td><td>Anjali Lama</td><td>Data Science</td><td>3.95</td></tr>
+    <tr><td>10</td><td>Kiran Joshi</td><td>Data Science</td><td>3.75</td></tr>
+    <tr><td>11</td><td>Maya Magar</td><td>Data Science</td><td>3.45</td></tr>
+    <tr><td>12</td><td>Deepak Shah</td><td>Cybersecurity</td><td>3.60</td></tr>
+    <tr><td>13</td><td>Pooja Tamang</td><td>Cybersecurity</td><td>3.20</td></tr>
+    <tr><td>15</td><td>Hari Poudel</td><td>Business</td><td>3.30</td></tr>
+    <tr><td>17</td><td>Arjun Oli</td><td>Software Eng</td><td>3.15</td></tr>
+    <tr><td>18</td><td>Mina Koirala</td><td>Software Eng</td><td>3.25</td></tr>
+    <tr><td>19</td><td>Suman Neupane</td><td>Software Eng</td><td>3.05</td></tr>
+  </tbody>
+</table>
+
+<h3>Step 3: GROUP BY <code>department</code> - Form 6 Department Groups</h3>
+<p>The 15 qualifying rows are organised into 6 department groups:</p>
+<table>
+  <thead><tr><th>department</th><th>Qualifying GPAs in Group</th><th>Group Count</th></tr></thead>
+  <tbody>
+    <tr><td>AI</td><td>3.90, 3.50, 3.40</td><td>3</td></tr>
+    <tr><td>Computing</td><td>3.80, 3.70, 3.10</td><td>3</td></tr>
+    <tr><td>Data Science</td><td>3.95, 3.75, 3.45</td><td>3</td></tr>
+    <tr class="row-removed"><td>Cybersecurity</td><td>3.60, 3.20</td><td>2</td></tr>
+    <tr class="row-removed"><td>Business</td><td>3.30</td><td>1</td></tr>
+    <tr><td>Software Eng</td><td>3.15, 3.25, 3.05</td><td>3</td></tr>
+  </tbody>
+</table>
+
+<h3>Step 4: HAVING <code>COUNT(*) &gt; 2</code> - Keep Qualifying Groups (4 Groups Remain)</h3>
+<p>Cybersecurity (2) and Business (1) have 2 or fewer qualifying students, so <code>HAVING</code> removes them. Four groups remain: AI, Computing, Data Science, and Software Eng.</p>
+
+<h3>Step 5: SELECT - Calculate Count and Rounded Average GPA</h3>
+<table>
+  <thead><tr><th>department</th><th>total_students</th><th>average_gpa</th></tr></thead>
+  <tbody>
+    <tr><td>AI</td><td>3</td><td>3.60</td></tr>
+    <tr><td>Computing</td><td>3</td><td>3.53</td></tr>
+    <tr><td>Data Science</td><td>3</td><td>3.72</td></tr>
+    <tr><td>Software Eng</td><td>3</td><td>3.15</td></tr>
+  </tbody>
+</table>
+
+<h3>Step 6: ORDER BY <code>average_gpa DESC</code> - Sort Highest to Lowest</h3>
+<table>
+  <thead><tr><th>department</th><th>total_students</th><th>average_gpa</th></tr></thead>
+  <tbody>
+    <tr><td>Data Science</td><td>3</td><td>3.72</td></tr>
+    <tr><td>AI</td><td>3</td><td>3.60</td></tr>
+    <tr><td>Computing</td><td>3</td><td>3.53</td></tr>
+    <tr class="row-removed"><td>Software Eng</td><td>3</td><td>3.15</td></tr>
+  </tbody>
+</table>
+
+<h3>Step 7: LIMIT 3 - Return Final Top 3 Departments</h3>
+<table>
+  <thead><tr><th>department</th><th>total_students</th><th>average_gpa</th></tr></thead>
+  <tbody>
+    <tr><td>Data Science</td><td>3</td><td>3.72</td></tr>
+    <tr><td>AI</td><td>3</td><td>3.60</td></tr>
+    <tr><td>Computing</td><td>3</td><td>3.53</td></tr>
+  </tbody>
+</table>
+<p>Software Engineering (3.15) is cut off by <code>LIMIT 3</code>, leaving the exact top 3 qualifying departments.</p>
+
+<!-- SECTION 6: WHERE VS HAVING -->
+<h2>6. Understanding WHERE vs. HAVING</h2>
+<p>Students frequently confuse <code>WHERE</code> and <code>HAVING</code> because both filter data. Remember this simple rule: <strong><code>WHERE</code> filters individual rows before grouping; <code>HAVING</code> filters summary groups after grouping.</strong></p>
+
+<h3>Example 1: WHERE Filtering Individual Students</h3>
+<pre><code>-- Keeps only individual students with GPA >= 3.5 before any counting
+SELECT department, COUNT(*) AS high_achievers
+FROM students
+WHERE gpa &gt;= 3.5
+GROUP BY department;</code></pre>
+
+<h3>Example 2: HAVING Filtering Departments After Grouping</h3>
+<pre><code>-- Counts ALL students per department first, then keeps departments with > 3 students
+SELECT department, COUNT(*) AS total_students
+FROM students
+GROUP BY department
+HAVING COUNT(*) &gt; 3;</code></pre>
+
+<h3>Example 3: WHERE and HAVING Working Together</h3>
+<pre><code>-- Step 1 (WHERE): Keep only students with GPA >= 3.0
+-- Step 2 (GROUP BY): Group remaining students by department
+-- Step 3 (HAVING): Keep only departments whose average qualifying GPA >= 3.60
+SELECT department, ROUND(AVG(gpa), 2) AS avg_gpa
+FROM students
+WHERE gpa &gt;= 3.0
+GROUP BY department
+HAVING AVG(gpa) &gt;= 3.60;</code></pre>
+
+<div class="callout-navy">
+  <h4>Common Mistake: Putting <code>COUNT(*)</code> Inside <code>WHERE</code></h4>
+  <pre><code>-- INCORRECT: Error Code 1111: Invalid use of group function
+SELECT department, COUNT(*)
+FROM students
+WHERE COUNT(*) &gt; 2
+GROUP BY department;</code></pre>
+  <p><strong>Why it fails:</strong> When <code>WHERE</code> runs, MySQL is still looking at individual student rows; groups do not exist yet, so <code>COUNT(*)</code> cannot be evaluated per department.</p>
+  <pre><code>-- CORRECT: Use HAVING after GROUP BY
+SELECT department, COUNT(*) AS total_students
+FROM students
+GROUP BY department
+HAVING COUNT(*) &gt; 2;</code></pre>
+</div>
+
+<!-- SECTION 7: ALIAS TIMELINE -->
+<h2>7. Why Does a SELECT Alias Work in ORDER BY but Not in WHERE?</h2>
+<p>Consider this query:</p>
+<pre><code>SELECT salary * 12 AS annual_salary
+FROM employees
+WHERE annual_salary &gt; 500000
+ORDER BY annual_salary DESC;</code></pre>
+
+<p>In MySQL, this produces: <code>Error Code: 1054. Unknown column 'annual_salary' in 'where clause'</code>. Why does <code>annual_salary</code> fail in <code>WHERE</code> while working in <code>ORDER BY</code>?</p>
+
+<figure>
+  <svg viewBox="0 0 680 140" width="680" height="140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alias timeline showing WHERE runs before SELECT and ORDER BY runs after SELECT">
+    <rect x="10" y="10" width="660" height="120" rx="8" fill="#fbfcfe" stroke="#dce4ef" stroke-width="1.5"/>
+    <rect x="28" y="34" width="125" height="54" rx="6" fill="#ffffff" stroke="#172b4d" stroke-width="1.5"/>
+    <text x="90" y="57" fill="#172b4d" font-family="Inter,sans-serif" font-size="12" font-weight="bold" text-anchor="middle">1. FROM</text>
+    <text x="90" y="75" fill="#607087" font-family="Inter,sans-serif" font-size="10.5" text-anchor="middle">Load table</text>
+
+    <line x1="153" y1="61" x2="180" y2="61" stroke="#285fc5" stroke-width="2"/>
+    <polygon points="180,56 189,61 180,66" fill="#285fc5"/>
+
+    <rect x="191" y="34" width="135" height="54" rx="6" fill="#fdf2f2" stroke="#b91c1c" stroke-width="1.5"/>
+    <text x="258" y="57" fill="#7a1c1c" font-family="Inter,sans-serif" font-size="12" font-weight="bold" text-anchor="middle">3. WHERE</text>
+    <text x="258" y="75" fill="#7a1c1c" font-family="Inter,sans-serif" font-size="10.5" text-anchor="middle">Alias unknown yet!</text>
+
+    <line x1="326" y1="61" x2="353" y2="61" stroke="#285fc5" stroke-width="2"/>
+    <polygon points="353,56 362,61 353,66" fill="#285fc5"/>
+
+    <rect x="364" y="34" width="135" height="54" rx="6" fill="#f1f6ff" stroke="#285fc5" stroke-width="2"/>
+    <text x="431" y="57" fill="#285fc5" font-family="Inter,sans-serif" font-size="12" font-weight="bold" text-anchor="middle">6. SELECT</text>
+    <text x="431" y="75" fill="#172b4d" font-family="Inter,sans-serif" font-size="10.5" text-anchor="middle">Alias created here</text>
+
+    <line x1="499" y1="61" x2="526" y2="61" stroke="#285fc5" stroke-width="2"/>
+    <polygon points="526,56 535,61 526,66" fill="#285fc5"/>
+
+    <rect x="537" y="34" width="118" height="54" rx="6" fill="#eef7f1" stroke="#1e6f43" stroke-width="1.5"/>
+    <text x="596" y="57" fill="#174e2b" font-family="Inter,sans-serif" font-size="12" font-weight="bold" text-anchor="middle">8. ORDER BY</text>
+    <text x="596" y="75" fill="#174e2b" font-family="Inter,sans-serif" font-size="10.5" text-anchor="middle">Alias works!</text>
+  </svg>
+  <figcaption>Figure 5.1: Timeline explaining why SELECT aliases are unavailable in WHERE but available in ORDER BY.</figcaption>
+</figure>
+
+<p><strong>Corrected Version:</strong> Repeat the expression <code>salary * 12</code> in <code>WHERE</code>, while keeping the alias in <code>ORDER BY</code>:</p>
+<pre><code>SELECT salary * 12 AS annual_salary
+FROM employees
+WHERE salary * 12 &gt; 500000
+ORDER BY annual_salary DESC;</code></pre>
+
+<!-- SECTION 8: COMMON STUDENT MISTAKES -->
+<h2>8. Common Student Mistakes &amp; How to Avoid Them</h2>
+<table>
+  <thead>
+    <tr><th>Mistake</th><th>Why It Is Wrong</th><th>Correct Approach &amp; Memory Tip</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Assuming <code>SELECT</code> runs first</strong><br>Reading top-to-bottom and assuming columns are picked before <code>FROM</code> or <code>WHERE</code>.</td>
+      <td><code>SELECT</code> is written first for readability, but MySQL must load tables (<code>FROM</code>) and filter rows (<code>WHERE</code>) first.</td>
+      <td>Always trace queries starting from <code>FROM</code>.<br><em>Tip:</em> You cannot pick apples before finding the tree.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Using aggregates in <code>WHERE</code></strong><br><code>WHERE COUNT(*) &gt; 2</code></td>
+      <td><code>WHERE</code> checks individual rows before <code>GROUP BY</code> creates groups.</td>
+      <td>Move aggregate conditions to <code>HAVING</code> after <code>GROUP BY</code>.<br><em>Tip:</em> Row filter = <code>WHERE</code>; Group filter = <code>HAVING</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>3. Confusing <code>WHERE</code> and <code>HAVING</code></strong><br>Putting <code>HAVING department = 'AI'</code> when no aggregate is involved.</td>
+      <td><code>HAVING</code> is meant for group summaries. Filtering raw columns in <code>WHERE</code> is clearer and faster.</td>
+      <td>Put normal column filters in <code>WHERE</code> and aggregate filters in <code>HAVING</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Assuming <code>GROUP BY</code> sorts output</strong><br>Expecting <code>GROUP BY department</code> to always appear A-to-Z.</td>
+      <td><code>GROUP BY</code> only creates groups; MySQL 8.x does not guarantee sorted order without <code>ORDER BY</code>.</td>
+      <td>Always add an explicit <code>ORDER BY</code> clause when sort order matters.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Using <code>SELECT</code> aliases in <code>WHERE</code></strong><br><code>WHERE annual_salary &gt; 500000</code></td>
+      <td><code>WHERE</code> is logically processed before <code>SELECT</code> defines the alias.</td>
+      <td>Repeat the full expression (<code>salary * 12</code>) inside <code>WHERE</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>6. Using <code>LIMIT</code> without <code>ORDER BY</code></strong><br><code>SELECT * FROM students LIMIT 3;</code></td>
+      <td>Without <code>ORDER BY</code>, <code>LIMIT 3</code> returns 3 arbitrary rows, not the top 3.</td>
+      <td>Always pair <code>ORDER BY</code> before <code>LIMIT</code> for top-N queries.<br><em>Tip:</em> Sort first, then slice.</td>
+    </tr>
+    <tr>
+      <td><strong>7. Forgetting <code>WHERE</code> changes <code>GROUP BY</code></strong><br>Expecting <code>COUNT(*)</code> to include rows already removed by <code>WHERE</code>.</td>
+      <td><code>WHERE</code> discards rows before <code>GROUP BY</code> ever sees them.</td>
+      <td>Check your <code>WHERE</code> filter first when debugging unexpected group counts or averages.</td>
+    </tr>
+    <tr>
+      <td><strong>8. Treating logical order as physical plan</strong><br>Assuming MySQL always runs step-by-step in memory without shortcuts.</td>
+      <td>MySQL's optimiser can use indexes or reorder physical steps while returning the same logical result.</td>
+      <td>Use the 9-step order to reason about <em>correctness</em>, not hardware speed.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 9: GUIDED CLASSROOM PRACTICE -->
+<h2>9. Guided Classroom Practice</h2>
+<p>For each exercise below, identify the <strong>execution sequence</strong>, <strong>predict the output</strong>, and <strong>write the SQL query</strong> using these two sample tables:</p>
+
+<div class="grid-2">
+  <div>
+    <h4>Table: <code>departments</code></h4>
+    <table>
+      <thead><tr><th>dept_id</th><th>dept_name</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Computing</td></tr>
+        <tr><td>2</td><td>AI</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <h4>Table: <code>enrollments</code></h4>
+    <table>
+      <thead><tr><th>enroll_id</th><th>student_name</th><th>dept_id</th><th>score</th></tr></thead>
+      <tbody>
+        <tr><td>101</td><td>Ram</td><td>1</td><td>85</td></tr>
+        <tr><td>102</td><td>Sita</td><td>2</td><td>92</td></tr>
+        <tr><td>103</td><td>Aayush</td><td>2</td><td>78</td></tr>
+        <tr><td>104</td><td>Gita</td><td>1</td><td>65</td></tr>
+        <tr><td>105</td><td>Hari</td><td>2</td><td>88</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<ol>
+  <li><strong>Exercise 1 (Basic FROM and WHERE):</strong> Display <code>student_name</code> and <code>score</code> from <code>enrollments</code> for students scoring 80 or above.</li>
+  <li><strong>Exercise 2 (JOIN and WHERE):</strong> Display <code>student_name</code>, <code>dept_name</code>, and <code>score</code> for students in the <code>AI</code> department.</li>
+  <li><strong>Exercise 3 (GROUP BY and COUNT):</strong> Count how many students are enrolled in each <code>dept_id</code>.</li>
+  <li><strong>Exercise 4 (GROUP BY, HAVING, and ORDER BY):</strong> Find each <code>dept_id</code> and its average score (<code>avg_score</code>), keeping only departments with an average score above 80, sorted from highest to lowest average.</li>
+  <li><strong>Exercise 5 (Complete Query):</strong> Using only scores of 70 or higher, display the top 1 <code>dept_id</code> that has more than 2 qualifying students, showing <code>dept_id</code> and <code>total_students</code>, sorted by <code>total_students DESC</code>.</li>
+</ol>
+
+<div class="answer-section">
+  <h3>Guided Classroom Practice - Answers</h3>
+  <ol>
+    <li><strong>Sequence:</strong> <code>FROM</code> &rarr; <code>WHERE</code> &rarr; <code>SELECT</code>. <strong>Predicted Output:</strong> Ram (85), Sita (92), Hari (88).
+      <pre><code>SELECT student_name, score FROM enrollments WHERE score &gt;= 80;</code></pre>
+    </li>
+    <li><strong>Sequence:</strong> <code>FROM</code> &rarr; <code>JOIN / ON</code> &rarr; <code>WHERE</code> &rarr; <code>SELECT</code>. <strong>Predicted Output:</strong> Sita (AI, 92), Aayush (AI, 78), Hari (AI, 88).
+      <pre><code>SELECT e.student_name, d.dept_name, e.score
+FROM enrollments e
+INNER JOIN departments d ON e.dept_id = d.dept_id
+WHERE d.dept_name = 'AI';</code></pre>
+    </li>
+    <li><strong>Sequence:</strong> <code>FROM</code> &rarr; <code>GROUP BY</code> &rarr; <code>SELECT</code>. <strong>Predicted Output:</strong> dept 1 = 2, dept 2 = 3.
+      <pre><code>SELECT dept_id, COUNT(*) AS total_students
+FROM enrollments
+GROUP BY dept_id;</code></pre>
+    </li>
+    <li><strong>Sequence:</strong> <code>FROM</code> &rarr; <code>GROUP BY</code> &rarr; <code>HAVING</code> &rarr; <code>SELECT</code> &rarr; <code>ORDER BY</code>. <strong>Predicted Output:</strong> dept 2 (avg 86.00); dept 1 (avg 75.00) is excluded by <code>HAVING</code>.
+      <pre><code>SELECT dept_id, ROUND(AVG(score), 2) AS avg_score
+FROM enrollments
+GROUP BY dept_id
+HAVING AVG(score) &gt; 80
+ORDER BY avg_score DESC;</code></pre>
+    </li>
+    <li><strong>Sequence:</strong> <code>FROM</code> &rarr; <code>WHERE</code> &rarr; <code>GROUP BY</code> &rarr; <code>HAVING</code> &rarr; <code>SELECT</code> &rarr; <code>ORDER BY</code> &rarr; <code>LIMIT</code>. <strong>Predicted Output:</strong> dept 2 (3 students). (Gita with 65 is removed by <code>WHERE</code>, leaving dept 1 with 1 student, which is removed by <code>HAVING</code>.)
+      <pre><code>SELECT dept_id, COUNT(*) AS total_students
+FROM enrollments
+WHERE score &gt;= 70
+GROUP BY dept_id
+HAVING COUNT(*) &gt; 2
+ORDER BY total_students DESC
+LIMIT 1;</code></pre>
+    </li>
+  </ol>
+</div>
+
+<!-- SECTION 10: INTERACTIVE KNOWLEDGE CHECK -->
+<h2>10. Interactive Knowledge Check</h2>
+<p>Select or type your answers to all 10 questions below, then click <strong>Check All Answers</strong> to see your score and explanations.</p>
+
+<div class="quiz-box" id="quiz-container">
+  <div class="quiz-q" data-q="1" data-type="mcq" data-ans="B" data-exp="FROM is always logically processed first so MySQL knows which source table holds the data.">
+    <h4>1. Which SQL clause is logically processed FIRST by MySQL?</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q1" value="A"> A) SELECT</label>
+      <label><input type="radio" name="q1" value="B"> B) FROM</label>
+      <label><input type="radio" name="q1" value="C"> C) WHERE</label>
+      <label><input type="radio" name="q1" value="D"> D) ORDER BY</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="2" data-type="mcq" data-ans="C" data-exp="The correct logical sequence is FROM -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT.">
+    <h4>2. Arrange these clauses in logical execution order: (1) SELECT, (2) WHERE, (3) FROM, (4) GROUP BY.</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q2" value="A"> A) 1 &rarr; 3 &rarr; 2 &rarr; 4</label>
+      <label><input type="radio" name="q2" value="B"> B) 3 &rarr; 4 &rarr; 2 &rarr; 1</label>
+      <label><input type="radio" name="q2" value="C"> C) 3 &rarr; 2 &rarr; 4 &rarr; 1</label>
+      <label><input type="radio" name="q2" value="D"> D) 2 &rarr; 3 &rarr; 4 &rarr; 1</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="3" data-type="mcq" data-ans="B" data-exp="WHERE runs before SELECT, so any column alias created in SELECT does not exist yet during WHERE.">
+    <h4>3. Why does <code>SELECT gpa * 25 AS pct FROM students WHERE pct &gt; 80;</code> fail?</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q3" value="A"> A) MySQL does not allow multiplication in SELECT.</label>
+      <label><input type="radio" name="q3" value="B"> B) WHERE is logically processed before SELECT creates the alias pct.</label>
+      <label><input type="radio" name="q3" value="C"> C) AS cannot be used with numbers.</label>
+      <label><input type="radio" name="q3" value="D"> D) ORDER BY is missing.</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="4" data-type="mcq" data-ans="A" data-exp="ORDER BY is processed in Stage 8, after SELECT (Stage 6) has already created the alias.">
+    <h4>4. Why CAN a SELECT alias be used inside ORDER BY?</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q4" value="A"> A) ORDER BY is logically processed after SELECT.</label>
+      <label><input type="radio" name="q4" value="B"> B) ORDER BY runs before FROM.</label>
+      <label><input type="radio" name="q4" value="C"> C) ORDER BY ignores aliases.</label>
+      <label><input type="radio" name="q4" value="D"> D) MySQL creates aliases inside FROM.</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="5" data-type="mcq" data-ans="C" data-exp="Aggregate conditions like COUNT(*) > 5 must go in HAVING after GROUP BY, not in WHERE.">
+    <h4>5. Identify the error in: <code>SELECT department, COUNT(*) FROM students WHERE COUNT(*) &gt; 5 GROUP BY department;</code></h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q5" value="A"> A) COUNT(*) cannot be used in SELECT.</label>
+      <label><input type="radio" name="q5" value="B"> B) GROUP BY must come before FROM.</label>
+      <label><input type="radio" name="q5" value="C"> C) Aggregate functions like COUNT(*) cannot be used in WHERE to filter groups; use HAVING instead.</label>
+      <label><input type="radio" name="q5" value="D"> D) LIMIT is required.</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="6" data-type="mcq" data-ans="B" data-exp="WHERE filters rows first (before grouping), whereas HAVING filters groups after GROUP BY.">
+    <h4>6. Which statement accurately describes the difference between WHERE and HAVING?</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q6" value="A"> A) WHERE filters groups; HAVING filters individual rows.</label>
+      <label><input type="radio" name="q6" value="B"> B) WHERE filters individual rows before grouping; HAVING filters groups after GROUP BY.</label>
+      <label><input type="radio" name="q6" value="C"> C) They are identical and interchangeable.</label>
+      <label><input type="radio" name="q6" value="D"> D) HAVING runs before FROM.</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="7" data-type="mcq" data-ans="B" data-exp="AI has 3 students >= 3.0 and Computing has 2 students >= 3.0. HAVING COUNT(*) > 2 keeps only AI (1 row).">
+    <h4>7. Predict the output: <code>students</code> has 3 AI students (all GPA &ge; 3.5) and 3 Computing students (GPAs 3.8, 3.2, 2.5). How many rows does <code>SELECT department, COUNT(*) FROM students WHERE gpa &gt;= 3.0 GROUP BY department HAVING COUNT(*) &gt; 2;</code> return?</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q7" value="A"> A) 0 rows</label>
+      <label><input type="radio" name="q7" value="B"> B) 1 row (AI only)</label>
+      <label><input type="radio" name="q7" value="C"> C) 2 rows (AI and Computing)</label>
+      <label><input type="radio" name="q7" value="D"> D) 6 rows</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="8" data-type="mcq" data-ans="D" data-exp="LIMIT is the final stage (Stage 9) after sorting in Stage 8 (ORDER BY).">
+    <h4>8. Which clause is processed LAST in our 9-step logical execution model?</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q8" value="A"> A) SELECT</label>
+      <label><input type="radio" name="q8" value="B"> B) DISTINCT</label>
+      <label><input type="radio" name="q8" value="C"> C) ORDER BY</label>
+      <label><input type="radio" name="q8" value="D"> D) LIMIT</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="9" data-type="mcq" data-ans="B" data-exp="Without ORDER BY, LIMIT returns arbitrary rows rather than the true highest or lowest values.">
+    <h4>9. What is the risk of writing <code>SELECT student_name, gpa FROM students LIMIT 3;</code> without ORDER BY?</h4>
+    <div class="quiz-options">
+      <label><input type="radio" name="q9" value="A"> A) MySQL throws a syntax error.</label>
+      <label><input type="radio" name="q9" value="B"> B) MySQL returns 3 arbitrary rows, not guaranteed to be the top 3 GPAs.</label>
+      <label><input type="radio" name="q9" value="C"> C) MySQL automatically sorts by GPA descending.</label>
+      <label><input type="radio" name="q9" value="D"> D) It deletes the remaining rows.</label>
+    </div>
+    <div class="feedback"></div>
+  </div>
+
+  <div class="quiz-q" data-q="10" data-type="text" data-ans="HAVING" data-exp="HAVING is the SQL clause used to filter grouped results after GROUP BY.">
+    <h4>10. (Short Reasoning) Type the single SQL keyword used to filter groups <em>after</em> <code>GROUP BY</code> has been processed:</h4>
+    <input type="text" class="short-input" name="q10" placeholder="Type SQL keyword (e.g. HAVING)">
+    <div class="feedback"></div>
+  </div>
+
+  <div>
+    <button type="button" class="quiz-btn" onclick="gradeQuiz()">Check All Answers</button>
+    <button type="button" class="quiz-btn quiz-btn-sec" onclick="resetQuiz()">Retry Quiz</button>
+  </div>
+  <div class="score-banner" id="quiz-score"></div>
+</div>
+
+<!-- SECTION 11: FINAL REVISION SHEET -->
+<h2>11. Final Revision Sheet</h2>
+<table>
+  <thead>
+    <tr><th>Logical Order</th><th>SQL Clause</th><th>Main Responsibility</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><code>FROM</code></td><td>Identify source tables</td></tr>
+    <tr><td>2</td><td><code>JOIN / ON</code></td><td>Combine related data</td></tr>
+    <tr><td>3</td><td><code>WHERE</code></td><td>Filter individual rows</td></tr>
+    <tr><td>4</td><td><code>GROUP BY</code></td><td>Create groups</td></tr>
+    <tr><td>5</td><td><code>HAVING</code></td><td>Filter groups</td></tr>
+    <tr><td>6</td><td><code>SELECT</code></td><td>Choose output columns</td></tr>
+    <tr><td>7</td><td><code>DISTINCT</code></td><td>Remove duplicates</td></tr>
+    <tr><td>8</td><td><code>ORDER BY</code></td><td>Sort results</td></tr>
+    <tr><td>9</td><td><code>LIMIT</code></td><td>Restrict returned rows</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <p><strong>Easy Memory Technique:</strong> Remember the first letter of each stage with the phrase:<br>
+  <strong>"F</strong>ew <strong>J</strong>aguars <strong>W</strong>alk <strong>G</strong>racefully <strong>H</strong>ome <strong>S</strong>ince <strong>D</strong>ogs <strong>O</strong>ften <strong>L</strong>eap"<br>
+  (<strong>F</strong>ROM &rarr; <strong>J</strong>OIN &rarr; <strong>W</strong>HERE &rarr; <strong>G</strong>ROUP BY &rarr; <strong>H</strong>AVING &rarr; <strong>S</strong>ELECT &rarr; <strong>D</strong>ISTINCT &rarr; <strong>O</strong>RDER BY &rarr; <strong>L</strong>IMIT).</p>
+</div>
+
+<div class="callout-navy">
+  <p><strong>Preparing for the Next Topic (Subqueries):</strong> Now that you know how MySQL builds a query result step by step, you are ready for <strong>Subqueries</strong>, where one complete query runs inside another query (such as computing an average GPA first and then using it inside a <code>WHERE</code> filter).</p>
+</div>
+
+</article></main>
+
+<script>
+function gradeQuiz() {
+  var cards = document.querySelectorAll('.quiz-q');
+  var score = 0;
+  cards.forEach(function(card) {
+    var qNum = card.getAttribute('data-q');
+    var qType = card.getAttribute('data-type');
+    var ans = card.getAttribute('data-ans');
+    var exp = card.getAttribute('data-exp');
+    var fb = card.querySelector('.feedback');
+    var userVal = '';
+
+    if (qType === 'mcq') {
+      var checked = card.querySelector('input[type="radio"]:checked');
+      if (checked) userVal = checked.value;
+    } else {
+      var inp = card.querySelector('input[type="text"]');
+      if (inp) userVal = inp.value.trim().toUpperCase();
+    }
+
+    fb.className = 'feedback';
+    if (userVal === ans.toUpperCase()) {
+      score++;
+      fb.classList.add('ok');
+      fb.textContent = 'Correct! ' + exp;
+    } else if (!userVal) {
+      fb.classList.add('bad');
+      fb.textContent = 'Not answered. Correct answer: ' + ans + '. ' + exp;
+    } else {
+      fb.classList.add('bad');
+      fb.textContent = 'Incorrect. Correct answer: ' + ans + '. ' + exp;
+    }
+  });
+
+  var banner = document.getElementById('quiz-score');
+  banner.style.display = 'block';
+  banner.textContent = 'Your Score: ' + score + ' / ' + cards.length + ' (' + Math.round((score / cards.length) * 100) + '%)';
+}
+
+function resetQuiz() {
+  document.querySelectorAll('.quiz-q input[type="radio"]').forEach(function(r) { r.checked = false; });
+  document.querySelectorAll('.quiz-q input[type="text"]').forEach(function(t) { t.value = ''; });
+  document.querySelectorAll('.feedback').forEach(function(f) { f.className = 'feedback'; f.textContent = ''; });
+  var banner = document.getElementById('quiz-score');
+  banner.style.display = 'none';
+  banner.textContent = '';
+}
+</script>
+</body>
+</html>

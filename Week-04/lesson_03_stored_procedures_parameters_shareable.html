@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Working With Data — Week 4, Lesson 3: Stored Procedures &amp; Parameters.">
+<title>Lesson 3: Stored Procedures &amp; Parameters</title>
+<style>
+:root{--blue:#285fc5;--navy:#172b4d;--ink:#253247;--muted:#607087;--line:#dce4ef;--paper:#fff;--wash:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(940px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,58px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(25,45,75,.07)}
+h1{margin:28px 0;padding:22px 26px;border-radius:8px;background:var(--blue);color:white;font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.2}
+h2{margin:34px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:white;font-size:1.22rem;line-height:1.35}
+h3{margin:22px 0 10px;color:var(--navy);font-size:1.05rem}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin:14px 0 20px;color:#172b4d;font:.92rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid #e1e5eb;border-radius:3px;padding:1px 4px;font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f4f7fb;color:var(--navy);font-weight:700}
+tbody tr:nth-child(even){background:#fbfcfe}
+figure{margin:22px auto 28px;text-align:center}
+figure img{display:block;max-width:100%;max-height:450px;width:auto;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:6px;object-fit:contain}
+figcaption{margin-top:9px;color:var(--muted);font-size:.88rem;font-style:italic}
+.callout{margin:18px 0;padding:14px 18px;background:#f1f6ff;border-left:4px solid var(--blue);border-radius:0 7px 7px 0}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:20px 15px}table{font-size:.84rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:12mm}h1,h2,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}figure,pre,h2,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+<h1>Lesson 3: Stored Procedures &amp; Parameters</h1>
+
+<p>In large software systems, sending multiple raw SQL queries back and forth across the network creates latency and security risks. A <strong>Stored Procedure</strong> is a pre-compiled batch of SQL statements stored directly inside the database server that can be executed on command by calling its name.</p>
+
+<h2>1. Advantages of Stored Procedures</h2>
+<ol>
+  <li><strong>Enhanced Security:</strong> You can grant client applications permission to <code>CALL</code> a procedure without granting them permission to directly modify raw underlying tables, virtually eliminating SQL injection risks.</li>
+  <li><strong>Network Efficiency:</strong> Instead of transmitting 10 separate queries across the web, the client sends a single short <code>CALL</code> instruction.</li>
+  <li><strong>Maintainability:</strong> If business rules change (e.g. how student attendance percentages are computed), updating the single stored procedure immediately updates all web, mobile, and desktop clients simultaneously.</li>
+</ol>
+
+<h2>2. The DELIMITER Command Explained</h2>
+<p>In standard MySQL, the semicolon (<code>;</code>) signifies the end of a command. However, the body of a stored procedure contains multiple statements, each ending with a semicolon. To tell MySQL not to execute prematurely until the complete procedure is compiled, we temporarily change the statement delimiter using <code>DELIMITER //</code>.</p>
+
+<h2>3. Creating and Calling a Simple Stored Procedure</h2>
+<pre><code>-- Step 1: Change delimiter
+DELIMITER //
+
+-- Step 2: Create procedure
+CREATE PROCEDURE GetAllStudents()
+BEGIN
+    SELECT student_id, full_name, department, gpa
+    FROM students
+    ORDER BY full_name ASC;
+END //
+
+-- Step 3: Restore default semicolon delimiter
+DELIMITER ;
+
+-- Step 4: Execute the procedure:
+CALL GetAllStudents();</code></pre>
+
+<h2>4. Parameter Modes: IN, OUT, and INOUT</h2>
+<table>
+<thead>
+<tr>
+  <th>Mode</th>
+  <th>Direction</th>
+  <th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>IN</code></td>
+  <td>Client &rarr; Procedure</td>
+  <td>(Default) Passes a value into the procedure to be used in filtering or calculations.</td>
+</tr>
+<tr>
+  <td><code>OUT</code></td>
+  <td>Procedure &rarr; Client</td>
+  <td>Returns a computed result value back to a session variable.</td>
+</tr>
+<tr>
+  <td><code>INOUT</code></td>
+  <td>Client &harr; Procedure</td>
+  <td>Passes an initial value in, modifies it inside the procedure, and returns the modified value.</td>
+</tr>
+</tbody>
+</table>
+
+<h3>Example 1: Using an IN Parameter (Department Filter)</h3>
+<pre><code>DELIMITER //
+CREATE PROCEDURE GetStudentsByDept(IN dept_name VARCHAR(50))
+BEGIN
+    SELECT full_name, gpa, credits_completed
+    FROM students
+    WHERE department = dept_name
+    ORDER BY gpa DESC;
+END //
+DELIMITER ;
+
+-- Execute with argument:
+CALL GetStudentsByDept('Computing');</code></pre>
+
+<h3>Example 2: Using both IN and OUT Parameters</h3>
+<pre><code>DELIMITER //
+CREATE PROCEDURE CountDeptStudents(
+    IN dept_name VARCHAR(50),
+    OUT student_total INT
+)
+BEGIN
+    SELECT COUNT(*) INTO student_total
+    FROM students
+    WHERE department = dept_name;
+END //
+DELIMITER ;
+
+-- Call procedure and store result into session variable @total:
+CALL CountDeptStudents('Computing', @total);
+
+-- Inspect the returned variable:
+SELECT @total AS computing_student_count;</code></pre>
+
+</article></main>
+</body>
+</html>

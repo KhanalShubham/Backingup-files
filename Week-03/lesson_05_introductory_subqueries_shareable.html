@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Working With Data - Week 3, Lesson 5: Introductory Subqueries.">
+<title>Lesson 5: Introductory Subqueries</title>
+<style>
+:root{--blue:#285fc5;--navy:#172b4d;--ink:#253247;--muted:#607087;--line:#dce4ef;--paper:#fff;--wash:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(940px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,58px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(25,45,75,.07)}
+h1{margin:28px 0;padding:22px 26px;border-radius:8px;background:var(--blue);color:white;font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.2}
+h2{margin:34px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:white;font-size:1.22rem;line-height:1.35}
+h3{margin:22px 0 10px;color:var(--navy);font-size:1.05rem}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin:14px 0 20px;color:#172b4d;font:.92rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid #e1e5eb;border-radius:3px;padding:1px 4px;font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f4f7fb;color:var(--navy);font-weight:700}
+tbody tr:nth-child(even){background:#fbfcfe}
+figure{margin:22px auto 28px;text-align:center}
+figure svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figcaption{margin-top:9px;color:var(--muted);font-size:.88rem;font-style:italic}
+.callout{margin:18px 0;padding:14px 18px;background:#f1f6ff;border-left:4px solid var(--blue);border-radius:0 7px 7px 0}
+.callout-warning{margin:18px 0;padding:14px 18px;background:#fff8f0;border-left:4px solid #e67e22;border-radius:0 7px 7px 0}
+.callout-danger{margin:18px 0;padding:14px 18px;background:#fff0f0;border-left:4px solid #e74c3c;border-radius:0 7px 7px 0}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:20px 15px}table{font-size:.84rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:12mm}h1,h2,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}figure,pre,h2,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+<h1>Lesson 5: Introductory Subqueries</h1>
+
+<div class="callout">
+  <p><strong>Learning Objectives:</strong></p>
+  <ul>
+    <li>Understand what a subquery (nested inner query) is and how MySQL executes it.</li>
+    <li>Construct and deploy <strong>Scalar Subqueries</strong> returning a single value inside <code>WHERE</code> and <code>SELECT</code> expressions.</li>
+    <li>Execute <strong>Multi-Row Subqueries</strong> using set membership operators <code>IN</code> and <code>NOT IN</code>.</li>
+    <li>Evaluate architectural tradeoffs: when to choose a Subquery versus a <code>JOIN</code>.</li>
+    <li>Identify and resolve common subquery errors (Error 1242 and the <code>NOT IN</code> NULL trap).</li>
+  </ul>
+</div>
+
+<p>Often, answering a business question requires two steps: first, computing a summary value (such as the average GPA, the maximum room price, or a list of specific IDs), and second, using that computed value to filter other records. Instead of executing two separate SQL queries manually, SQL allows us to nest one query inside another: this is called a <strong>subquery</strong>.</p>
+
+<h2>1. Concept &amp; Execution Order</h2>
+<p>A subquery is an inner <code>SELECT</code> statement enclosed in parentheses <code>(...)</code> within an outer SQL statement.</p>
+
+<figure>
+  <svg viewBox="0 0 720 180" width="720" height="180" xmlns="http://www.w3.org/2000/svg">
+    <!-- Outer box -->
+    <rect x="20" y="20" width="680" height="140" rx="8" fill="#f4f7fb" stroke="#285fc5" stroke-width="2"/>
+    <text x="40" y="45" fill="#285fc5" font-family="Inter,sans-serif" font-size="14" font-weight="bold">OUTER QUERY (Evaluates Second)</text>
+    <text x="40" y="75" fill="#172b4d" font-family="Consolas,monospace" font-size="13">SELECT full_name, gpa FROM students WHERE gpa &gt;</text>
+
+    <!-- Inner box -->
+    <rect x="260" y="90" width="420" height="55" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="275" y="112" fill="#0369a1" font-family="Inter,sans-serif" font-size="11" font-weight="bold">INNER SUBQUERY (Evaluates First): Returns 3.52</text>
+    <text x="275" y="132" fill="#0f172a" font-family="Consolas,monospace" font-size="12">(SELECT AVG(gpa) FROM students WHERE gpa IS NOT NULL)</text>
+  </svg>
+  <figcaption>Figure 5.1: Subquery execution order: the inner query executes first and passes its result to the outer query.</figcaption>
+</figure>
+
+<h2>2. Scalar Subqueries</h2>
+<p>A <strong>scalar subquery</strong> returns exactly one single value: a single cell with one row and one column. Because it evaluates to a scalar value, it can be combined with standard comparison operators (<code>=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>!=</code>).</p>
+
+<h3>Example A: Filtering Above Average (WHERE Clause)</h3>
+<p>Find all students in <code>college_db</code> whose GPA is strictly above the overall student average:</p>
+
+<pre><code>USE college_db;
+
+SELECT 
+    student_id,
+    full_name,
+    department,
+    gpa
+FROM students
+WHERE gpa &gt; (
+    SELECT AVG(gpa) 
+    FROM students 
+    WHERE gpa IS NOT NULL
+)
+ORDER BY gpa DESC;</code></pre>
+
+<h3>Step-by-Step Execution</h3>
+<ol>
+  <li><strong>Inner Query:</strong> <code>SELECT AVG(gpa) FROM students WHERE gpa IS NOT NULL;</code> calculates the average across non-null students: $(3.80 + 3.90 + 3.20 + 2.90 + 3.50 + 3.70) / 6 pprox \mathbf{3.5167}$.</li>
+  <li><strong>Outer Query:</strong> MySQL executes <code>SELECT ... FROM students WHERE gpa &gt; 3.5167;</code></li>
+</ol>
+
+<h3>Expected Output</h3>
+<table>
+  <thead>
+    <tr>
+      <th>student_id</th>
+      <th>full_name</th>
+      <th>department</th>
+      <th>gpa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>2</td><td>Sita Sharma</td><td>AI</td><td>3.90</td></tr>
+    <tr><td>1</td><td>Ram Karki</td><td>Computing</td><td>3.80</td></tr>
+    <tr><td>7</td><td>Puja Shrestha</td><td>Computing</td><td>3.70</td></tr>
+  </tbody>
+</table>
+
+<h3>Example B: Comparison Baseline in SELECT Projection</h3>
+<p>A scalar subquery can also appear directly in the <code>SELECT</code> column list to compute deviations from a university-wide benchmark:</p>
+
+<pre><code>SELECT 
+    full_name,
+    gpa,
+    ROUND((SELECT AVG(gpa) FROM students WHERE gpa IS NOT NULL), 2) AS benchmark_avg,
+    ROUND(gpa - (SELECT AVG(gpa) FROM students WHERE gpa IS NOT NULL), 2) AS deviation
+FROM students
+WHERE gpa IS NOT NULL
+ORDER BY gpa DESC;</code></pre>
+
+<h2>3. Multi-Row Subqueries with IN &amp; NOT IN</h2>
+<p>When an inner query produces a list of multiple values (one column with many rows), scalar comparison operators (<code>&gt;</code>, <code>=</code>) cannot be used directly. Instead, we use set membership operators: <code>IN</code> and <code>NOT IN</code>.</p>
+
+<h3>Example A: Filtering Destinations with Luxury Hotels (IN)</h3>
+<p>In <code>nepal_tourism</code>, find all tourist destinations that feature premium hotels charging 15,000 NPR or more per night:</p>
+
+<pre><code>USE nepal_tourism;
+
+SELECT 
+    spot_id,
+    spot_name,
+    category,
+    elevation_m
+FROM tourist_spots
+WHERE spot_id IN (
+    SELECT spot_id 
+    FROM hotels 
+    WHERE price_per_night_npr &gt;= 15000.00
+);</code></pre>
+
+<h3>Execution Dissection</h3>
+<ul>
+  <li><strong>Inner Query:</strong> Retrieves matching spot IDs from <code>hotels</code>: returns <code>{1, 3, 4}</code> (Fishtail Lodge at spot 1, Hotel Everest View at spot 3, Club Himalaya at spot 4).</li>
+  <li><strong>Outer Query:</strong> Filters <code>tourist_spots WHERE spot_id IN (1, 3, 4)</code>.</li>
+</ul>
+
+<h3>Expected Output</h3>
+<table>
+  <thead>
+    <tr>
+      <th>spot_id</th>
+      <th>spot_name</th>
+      <th>category</th>
+      <th>elevation_m</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Pokhara Lakeside</td><td>Natural</td><td>822</td></tr>
+    <tr><td>3</td><td>Namche Bazaar</td><td>Adventure</td><td>3440</td></tr>
+    <tr><td>4</td><td>Nagarkot</td><td>Natural</td><td>2175</td></tr>
+  </tbody>
+</table>
+
+<h3>Example B: Destinations Without Treks (NOT IN)</h3>
+<p>Find tourist spots that have <strong>no associated trekking routes</strong>:</p>
+
+<pre><code>SELECT spot_id, spot_name, category
+FROM tourist_spots
+WHERE spot_id NOT IN (
+    SELECT DISTINCT spot_id 
+    FROM trekking_routes
+);</code></pre>
+<p>Returns <em>Swayambhunath Stupa</em> (spot 2) and <em>Nagarkot</em> (spot 4).</p>
+
+<h2>4. Subqueries vs. JOINs: Architectural Tradeoffs</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Dimension</th>
+      <th>Subquery</th>
+      <th>JOIN</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Intuitive Clarity</strong></td>
+      <td>High for questions asking "Is X in set Y?" or "Is X above average?".</td>
+      <td>High for questions requiring columns from both entities in the final output.</td>
+    </tr>
+    <tr>
+      <td><strong>Output Capability</strong></td>
+      <td>Only attributes from the outer table are returned in the final projection.</td>
+      <td>Attributes from all joined tables can be projected simultaneously.</td>
+    </tr>
+    <tr>
+      <td><strong>Query Optimizer</strong></td>
+      <td>Modern MySQL 8.x rewrites many uncorrelated subqueries into joins internally (Semi-Joins).</td>
+      <td>Direct access to index-nested loops and hash joins.</td>
+    </tr>
+    <tr>
+      <td><strong>Aggregation Baselines</strong></td>
+      <td>Ideal for comparing individual rows against a global aggregate (e.g. <code>WHERE gpa &gt; (SELECT AVG...)</code>).</td>
+      <td>Requires complex self-joins or window functions.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. Common Subquery Traps &amp; Diagnosing Errors</h2>
+
+<h3>Trap 1: The Multi-Row Equality Error (Error 1242)</h3>
+<p>If you use a scalar operator (<code>=</code>) but the inner query returns more than one row:</p>
+<pre><code>-- INCORRECT: causes Error Code 1242
+SELECT * FROM tourist_spots 
+WHERE spot_id = (SELECT spot_id FROM hotels WHERE star_rating = 4);</code></pre>
+<p><strong>MySQL Output:</strong> <code>Error Code: 1242. Subquery returns more than 1 row</code>.<br>
+<strong>Resolution:</strong> Replace <code>=</code> with <code>IN</code>, or ensure the inner query guarantees a single row (e.g. using <code>MAX()</code> or <code>LIMIT 1</code>).</p>
+
+<h3>Trap 2: The NOT IN NULL Trap</h3>
+<div class="callout-danger">
+  <h3>Critical SQL Danger: NULLs in NOT IN</h3>
+  <p>In three-valued SQL logic, <code>x NOT IN (1, 2, NULL)</code> translates to:<br>
+  <code>x != 1 AND x != 2 AND x != NULL</code>.<br>
+  Because any comparison with <code>NULL</code> evaluates to <strong>UNKNOWN</strong>, the entire <code>AND</code> condition evaluates to UNKNOWN! Consequently, if an inner subquery contains even a single <code>NULL</code> value, the outer <code>NOT IN</code> query will return <strong>zero rows</strong>!</p>
+  <p><strong>Safe Rule:</strong> Always filter out NULLs in subqueries intended for <code>NOT IN</code>:<br>
+  <code>WHERE column_name IS NOT NULL</code>.</p>
+</div>
+
+<h2>6. Practical Hands-On Exercises</h2>
+<div class="callout">
+  <p><strong>Exercise 1: Highest Elevation Spot Finder</strong><br>
+  Write a query using a scalar subquery on <code>nepal_tourism</code> to display the name, category, and elevation of the tourist spot that has the maximum elevation in the entire database (without hardcoding the number 3440).</p>
+</div>
+
+<div class="callout">
+  <p><strong>Exercise 2: Students in Top Departments</strong><br>
+  Write a query using a multi-row subquery with <code>IN</code> on <code>college_db</code> to select all students who belong to departments that have at least 3 enrolled students.</p>
+</div>
+
+<div class="callout">
+  <p><strong>Exercise 3: Most Demanding Trek Route</strong><br>
+  Write a query to find all trekking routes whose duration in days is strictly greater than the average duration of all trekking routes in the system.</p>
+</div>
+
+<h2>7. Lesson Recap</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Subquery Type</th>
+      <th>Return Shape</th>
+      <th>Valid Operators</th>
+      <th>Typical Scenario</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Scalar Subquery</strong></td>
+      <td>1 Row $	imes$ 1 Column</td>
+      <td><code>=</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code></td>
+      <td>Comparing against global aggregates (average, maximum).</td>
+    </tr>
+    <tr>
+      <td><strong>Multi-Row Subquery</strong></td>
+      <td>N Rows $	imes$ 1 Column</td>
+      <td><code>IN</code>, <code>NOT IN</code>, <code>ANY</code>, <code>ALL</code></td>
+      <td>Filtering against a dynamic set or ID list.</td>
+    </tr>
+    <tr>
+      <td><strong>Anti-Pattern Avoidance</strong></td>
+      <td>Handling NULLs</td>
+      <td><code>WHERE col IS NOT NULL</code></td>
+      <td>Preventing <code>NOT IN</code> logic from collapsing to empty results.</td>
+    </tr>
+  </tbody>
+</table>
+
+</article></main>
+</body>
+</html>

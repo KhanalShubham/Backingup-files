@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ST4004CMD Working With Data — Week 1, Lesson 1: MySQL & Workbench Installation.">
+<title>Lesson 1: MySQL &amp; Workbench Installation</title>
+<style>
+:root{--blue:#285fc5;--navy:#172b4d;--ink:#253247;--muted:#607087;--line:#dce4ef;--paper:#fff;--wash:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(940px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,58px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(25,45,75,.07)}
+h1{margin:28px 0;padding:22px 26px;border-radius:8px;background:var(--blue);color:white;font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.2}
+h2{margin:34px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:white;font-size:1.22rem;line-height:1.35}
+h3{margin:22px 0 10px;color:var(--navy);font-size:1.05rem}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin:14px 0 20px;color:#172b4d;font:.92rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid #e1e5eb;border-radius:3px;padding:1px 4px;font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f4f7fb;color:var(--navy);font-weight:700}
+tbody tr:nth-child(even){background:#fbfcfe}
+figure{margin:22px auto 28px;text-align:center}
+figure img{display:block;max-width:100%;max-height:450px;width:auto;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:6px;object-fit:contain}
+figcaption{margin-top:9px;color:var(--muted);font-size:.88rem;font-style:italic}
+.callout{margin:18px 0;padding:14px 18px;background:#f1f6ff;border-left:4px solid var(--blue);border-radius:0 7px 7px 0}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:20px 15px}table{font-size:.84rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:12mm}h1,h2,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}figure,pre,h2,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+<h1>Lesson 1: MySQL &amp; Workbench Installation</h1>
+
+<p>Welcome to <strong>ST4004CMD: Working with Data</strong>. Before writing SQL queries, you must configure a robust local database environment. MySQL operates on a client-server architecture consisting of two distinct software components working together.</p>
+
+<h2>1. Learning Objectives</h2>
+<p>By the end of this lesson, you will be able to:</p>
+<ul>
+  <li>Distinguish the operational role of <strong>MySQL Server</strong> (database engine) from <strong>MySQL Workbench</strong> (graphical user interface).</li>
+  <li>Install and configure MySQL Community Server 8.0+ and Workbench on Windows or macOS.</li>
+  <li>Connect to your local database server instance using secure administrative credentials.</li>
+  <li>Diagnose and resolve common setup issues, such as missing local connection tiles and service startup errors.</li>
+  <li>Execute an initial SQL verification statement to confirm end-to-end database connectivity.</li>
+</ul>
+
+<h2>2. Server vs. Workbench: Client-Server Architecture</h2>
+<p>Understanding the separation between the server engine and the client interface is fundamental to modern database engineering:</p>
+<ul>
+  <li><strong>MySQL Server:</strong> The background database engine. It manages data files on disk, processes SQL queries, enforces relational constraints, and guarantees data durability. It runs silently in the background without a window.</li>
+  <li><strong>MySQL Workbench:</strong> The Graphical User Interface (GUI) client. It provides a visual workspace to type SQL queries, execute statements with a click, inspect table schemas, and view returned records in styled grids.</li>
+</ul>
+
+<div class="callout">
+<h3>Everyday Analogy: The Car Engine vs. Dashboard</h3>
+<p><strong>MySQL Server</strong> is like a car engine humming under the hood. <strong>MySQL Workbench</strong> is the steering wheel, pedals, and digital dashboard. You drive the vehicle by interacting with the dashboard, while the engine executes mechanical work underneath.</p>
+</div>
+
+<p><strong>Why this matters for Artificial Intelligence students:</strong> Later in your degree, Python programs, Jupyter Notebooks, and data pipelines will connect to this exact same MySQL Server in the background using libraries like <code>mysql-connector-python</code> or SQLAlchemy, acting as programmatic clients just like Workbench does visually.</p>
+
+<h2>3. Platform Installation Guides</h2>
+
+<h3>A. Windows Installation Checklist</h3>
+<ol>
+  <li><strong>Download MySQL Community Installer:</strong> Navigate to the official MySQL Community Downloads portal and download the <em>MySQL Installer for Windows</em> (choose the larger full offline MSI installer).</li>
+  <li><strong>Choose Setup Type:</strong> Select <strong>Custom</strong> or <strong>Developer Default</strong>, ensuring both <code>MySQL Server 8.0+</code> (or 8.4 LTS) and <code>MySQL Workbench 8.0+</code> are checked for installation.</li>
+  <li><strong>Networking Configuration:</strong> Keep the default TCP/IP port set to <code>3306</code>.</li>
+  <li><strong>Authentication &amp; Root Password:</strong> Create a strong administrative password for the <code>root</code> user account. Store this password securely in a personal password manager or private credential vault.</li>
+  <li><strong>Windows Service:</strong> Ensure <em>"Configure MySQL Server as a Windows Service"</em> is checked with the service name <code>MySQL80</code> and set to start automatically on system boot.</li>
+  <li><strong>Finish:</strong> Complete the installation wizard and launch MySQL Workbench from your Start Menu.</li>
+</ol>
+
+<h3>B. macOS Installation Checklist</h3>
+<ol>
+  <li><strong>Download MySQL Community Server:</strong> Choose the macOS DMG archive matching your hardware architecture (<strong>ARM64</strong> for Apple Silicon M1/M2/M3/M4 or <strong>x86_64</strong> for Intel Macs).</li>
+  <li><strong>Install the Server Package:</strong> Run the `.pkg` installer and follow the on-screen steps. When prompted, choose <em>Strong Password Encryption</em> and record your administrative root password.</li>
+  <li><strong>Download MySQL Workbench:</strong> Download the separate MySQL Workbench DMG archive from the official portal and drag <strong>MySQL Workbench.app</strong> into your <code>/Applications</code> directory.</li>
+  <li><strong>Verify macOS Service:</strong> Open <em>System Settings</em>, scroll to the bottom, click on <strong>MySQL</strong>, and ensure the server status displays <em>"The MySQL Server Instance is running"</em>.</li>
+</ol>
+
+<h2>4. Connecting to the Server in Workbench</h2>
+<p>When you launch MySQL Workbench, you will see the home screen displaying your saved database connections. By default, the installer creates a tile named <strong>Local instance MySQL80</strong> pointing to <code>127.0.0.1:3306</code>.</p>
+<ol>
+  <li>Click on the <strong>Local instance MySQL80</strong> connection tile.</li>
+  <li>Enter the administrative <code>root</code> password you established during installation.</li>
+  <li>Optionally check <em>"Save password in vault"</em> so Workbench securely remembers your credential for this local development workstation.</li>
+  <li>Workbench opens the main SQL query editor workspace.</li>
+</ol>
+
+<figure>
+<img src="data:image/png;base64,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">
+<figcaption>Figure 1.1: Typing SQL statements in the MySQL Workbench Query Editor.</figcaption>
+</figure>
+
+<h2>5. Troubleshooting: Common Installation Issues</h2>
+<p>If you encounter difficulties during setup, check these three common solutions:</p>
+<ul>
+  <li><strong>What if the Local Connection tile is missing?</strong> If Workbench displays a blank home screen with no connection tiles, click the circular <strong><code>+</code></strong> icon next to <em>MySQL Connections</em>. In the dialog, set Connection Name to <code>Local Server</code>, Hostname to <code>127.0.0.1</code>, Port to <code>3306</code>, Username to <code>root</code>, and click <strong>Test Connection</strong>.</li>
+  <li><strong>"Cannot Connect to Database Server" (Service Stopped):</strong>
+    <ul>
+      <li><em>Windows:</em> Press <code>Win + R</code>, type <code>services.msc</code>, locate <code>MySQL80</code> in the list, right-click, and select <strong>Start</strong>.</li>
+      <li><em>macOS:</em> Open <em>System Settings</em> → <em>MySQL</em> and click <strong>Start MySQL Server</strong>.</li>
+    </ul>
+  </li>
+  <li><strong>Port 3306 Already in Use:</strong> If another application (such as XAMPP, WampServer, or MariaDB) is already using port 3306, stop the conflicting service before starting MySQL Server.</li>
+</ul>
+
+<h2>6. Practical Verification Query</h2>
+<p>To verify that your MySQL Server engine is running and responding to SQL commands, type the following verification query into the Workbench Query Editor tab and click the <strong>Execute (lightning bolt)</strong> icon:</p>
+
+<pre><code>SELECT VERSION(), NOW();</code></pre>
+
+<p><strong>Explanation of the Statement:</strong></p>
+<ul>
+  <li><code>VERSION()</code>: A built-in MySQL function returning the exact version release of the database engine (e.g. <code>8.0.36</code> or <code>8.4.0</code>).</li>
+  <li><code>NOW()</code>: A built-in function returning the server's current calendar date and time timestamp.</li>
+  <li>The semicolon (<code>;</code>) signifies the termination of the SQL statement.</li>
+</ul>
+
+<h3>Expected Output</h3>
+<table>
+  <thead>
+    <tr><th>VERSION()</th><th>NOW()</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>8.0.36</td><td>2026-11-25 10:15:30</td></tr>
+  </tbody>
+</table>
+<p class="note"><em>Note: Your exact version number and timestamp will reflect your local installation.</em></p>
+
+<h2>7. Lesson Recap</h2>
+<ul>
+  <li><strong>Client-Server Separation:</strong> MySQL Server stores and processes data; MySQL Workbench is the graphical interface used to query it.</li>
+  <li><strong>Port 3306:</strong> The international standard TCP/IP networking port reserved for MySQL communication.</li>
+  <li><strong>Connection Validation:</strong> Running <code>SELECT VERSION(), NOW();</code> verifies that the communication pipeline between client and server is fully functional.</li>
+</ul>
+
+</article></main>
+</body>
+</html>

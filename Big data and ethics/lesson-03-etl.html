@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: ETL (Extract, Transform, Load)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --c5: #6b5b95;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 20px 90px;
+  }
+
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+  }
+
+  .print-badge {
+    font-size: 0.85rem;
+    color: #55707d;
+    font-weight: 600;
+  }
+
+  .btn-print {
+    background: var(--sky-deep);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(46, 111, 142, 0.25);
+    transition: background 0.2s;
+  }
+
+  .btn-print:hover {
+    background: #235872;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 2rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.18rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 22px 26px 18px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .key-line, .life {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .figure svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .figure img {
+    max-width: 480px;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(30, 60, 80, 0.15);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .figure-caption {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  th {
+    font-family: 'Merriweather', serif;
+    background: var(--sky-deep);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+
+  td {
+    background: white;
+    padding: 10px 12px;
+    font-size: 0.89rem;
+    border-bottom: 1px solid #e2edf3;
+    vertical-align: top;
+  }
+
+  td:first-child { font-weight: 600; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .three-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.94rem;
+    margin: 0 0 6px;
+    color: var(--c);
+  }
+
+  .mini-card p {
+    margin: 0 0 4px;
+    font-size: 0.88rem;
+  }
+
+  .mini-card .tiny-note {
+    font-size: 0.79rem;
+    color: #6c8896;
+    margin-top: 4px;
+  }
+
+  .recap-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
+
+  .recap-list li {
+    margin-bottom: 8px;
+    font-size: 0.93rem;
+  }
+
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: #cfe1ea;
+    margin: 34px 0;
+  }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 26px 26px;
+    margin-top: 14px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+
+  .quiz-section ol { padding-left: 22px; }
+  .quiz-section li { margin-bottom: 14px; font-size: 0.94rem; }
+
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--sky-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  .qa-question {
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-bottom: 4px;
+    font-size: 0.93rem;
+  }
+
+  .qa-answer {
+    color: #334e5a;
+    font-size: 0.89rem;
+  }
+
+  .next-note {
+    background: #fff8e6;
+    border: 1px solid #f0d9a8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 0.92rem;
+    margin-top: 16px;
+    color: #6b5620;
+  }
+
+  .one-minute {
+    background: #edf7f6;
+    border: 1px solid #bce1dc;
+    border-left: 5px solid var(--c2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 14px;
+    font-size: 0.95rem;
+    color: #1e3d38;
+    font-style: italic;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.88rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.5rem; }
+    .grid2, .three-grid { grid-template-columns: 1fr; }
+    .figure img { max-width: 100%; }
+  }
+
+  @media print {
+    .print-bar { display: none !important; }
+    body { background: #ffffff !important; }
+    .wrap { max-width: 100% !important; padding: 0 !important; }
+    .card, .mini-card, .quiz-section, .figure { page-break-inside: avoid; }
+    @page { size: A4; margin: 15mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Printable Top Bar -->
+  <div class="print-bar">
+    <span class="print-badge">Module: Working with Data &bull; Week 2: Big Data Ecosystem</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="hero">
+    <h1>Lesson 3: ETL (Extract, Transform, Load)</h1>
+    <p>Data exists in dozens of different databases, files, and formats across an organization. This lesson covers how we gather that scattered data, clean and standardize it, and load it into a central warehouse for analysis.</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 1. LEARNING OBJECTIVES ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. Learning Objectives</h2>
+    <div class="card">
+      <p>By the end of this lesson, you will be able to explain the core concepts in your own words:</p>
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. What ETL Means</h4>
+          <p>Explain the three stages (Extract, Transform, Load) and why data movement is necessary.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. The Extract Stage</h4>
+          <p>Understand how raw data is pulled from multiple source systems without disrupting daily operations.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. The Transform Stage</h4>
+          <p>Describe how mismatched data is cleaned, validated, filtered, and standardized in a staging area.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>4. The Load Stage</h4>
+          <p>Explain how clean, pre-structured information is written into a central analytical Data Warehouse.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 2. REAL-LIFE SITUATION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. A Real-Life Situation: The University Student Success Project</h2>
+    <div class="card">
+      <p>Imagine your university president asks: <em>"Which students are struggling and need academic tutoring before final exams begin?"</em></p>
+      
+      <div class="life" style="--c: var(--c2)">
+        <strong>To answer this question, the university must gather data from five completely separate systems:</strong>
+        <ul style="margin: 6px 0 0; padding-left: 20px;">
+          <li><strong>Student Information System (Oracle SQL):</strong> Student ID, full name, phone number, program of study.</li>
+          <li><strong>Campus Door Turnstiles (Text log files):</strong> Daily timestamped campus building entry badge swipes.</li>
+          <li><strong>Exam Records (Legacy MySQL):</strong> Midterm exam marks recorded out of 100.</li>
+          <li><strong>Library System (Desktop Excel file):</strong> Overdue books, borrowed research papers, study room bookings.</li>
+          <li><strong>Online Learning Portal (JSON Web Service):</strong> Hours spent reading course notes, online quiz attempt logs.</li>
+        </ul>
+      </div>
+
+      <p>None of these five systems talk to each other! The door turnstile system knows nothing about exam marks, and the library spreadsheet doesn't know who passed the midterm. Furthermore, each system formats dates and names differently.</p>
+      <div class="key-line">
+        <strong>The Central Challenge:</strong> How do we safely copy data out of these five different places, clean up the format mess, and load it into one single warehouse table so university advisors can see the complete student picture? &rarr; <strong>That is exactly what ETL does!</strong>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 3. WHAT IS ETL? ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. What is ETL?</h2>
+    <div class="card">
+      <p><strong>ETL</strong> stands for <strong>Extract</strong>, <strong>Transform</strong>, and <strong>Load</strong>. It is the automated data pipeline process that takes raw data from various source systems, cleans and reshapes it, and loads it into a central analytical storage system (like a Data Warehouse).</p>
+
+      <div class="three-grid">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Extract</h4>
+          <p>Read and copy raw data from various source databases, logs, APIs, and spreadsheets.</p>
+          <div class="tiny-note">"Gathering the ingredients"</div>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Transform</h4>
+          <p>Clean up mistakes, standardize formats, fix typos, filter out noise, and combine tables in a staging area.</p>
+          <div class="tiny-note">"Washing & cooking in the kitchen"</div>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. Load</h4>
+          <p>Save the polished, fully structured data into the destination Data Warehouse ready for reporting.</p>
+          <div class="tiny-note">"Plating the meal on the table"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 4. WHY DO WE NEED ETL? ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">4. Why Did ETL Become Necessary?</h2>
+    <div class="card">
+      <p>Why can't analysts just run queries directly on live operational databases instead of building an ETL pipeline?</p>
+
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. The "Data Silo" Problem</h4>
+          <p>Different company departments use different software (Sales uses Salesforce, Billing uses SAP, Logistics uses custom SQL). Data is trapped in disconnected islands ("silos").</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. The System Crash Risk</h4>
+          <p>If an analyst runs a huge report scanning 50 million sales on the live grocery checkout database at 5:00 PM, the cashier registers could freeze! ETL moves data to a separate system so live users are never interrupted.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. Formatting Inconsistencies</h4>
+          <p>One department records dates as <code>DD/MM/YYYY</code>, while another records <code>YYYY-MM-DD</code>. Without transformation, combining them produces total chaos.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>4. Missing & Corrupted Records</h4>
+          <p>Raw operational systems contain null values, spelling mistakes, and duplicate entries. ETL ensures only verified, clean records enter the analytical warehouse.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 5. HOW IT WORKS & ARCHITECTURE ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">5. How ETL Works: Step-by-Step Architecture</h2>
+    <div class="card">
+      <p>Traditional ETL follows a strict sequential pipeline where transformation always occurs <strong>before</strong> loading into the warehouse:</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 680 180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Sources box -->
+          <rect x="10" y="25" width="130" height="130" rx="8" fill="#eef6fb" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="75" y="48" text-anchor="middle" font-family="'Merriweather', serif" font-weight="700" font-size="11" fill="#2e6f8e">Source Systems</text>
+          <rect x="25" y="60" width="100" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="75" y="74" text-anchor="middle" font-size="9" fill="#475569">SQL Databases</text>
+          <rect x="25" y="88" width="100" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="75" y="102" text-anchor="middle" font-size="9" fill="#475569">Excel / CSVs</text>
+          <rect x="25" y="116" width="100" height="20" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="75" y="130" text-anchor="middle" font-size="9" fill="#475569">App JSON Logs</text>
+
+          <!-- Arrow 1 (Extract) -->
+          <line x1="140" y1="90" x2="200" y2="90" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="200,90 190,84 190,96" fill="#2e6f8e"/>
+          <text x="170" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="#2e6f8e">Extract</text>
+
+          <!-- Staging / Transform Area -->
+          <rect x="205" y="35" width="180" height="110" rx="8" fill="#f0fdf4" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="295" y="58" text-anchor="middle" font-family="'Merriweather', serif" font-weight="700" font-size="11" fill="#2f8f7a">Staging Server</text>
+          <text x="295" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">TRANSFORM</text>
+          <text x="295" y="96" text-anchor="middle" font-size="9" fill="#475569">&bull; Clean & Deduplicate</text>
+          <text x="295" y="112" text-anchor="middle" font-size="9" fill="#475569">&bull; Standardize Formats</text>
+          <text x="295" y="128" text-anchor="middle" font-size="9" fill="#475569">&bull; Match & Join Keys</text>
+
+          <!-- Arrow 2 (Load) -->
+          <line x1="385" y1="90" x2="445" y2="90" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="445,90 435,84 435,96" fill="#2f8f7a"/>
+          <text x="415" y="80" text-anchor="middle" font-size="10" font-weight="700" fill="#2f8f7a">Load</text>
+
+          <!-- Target Warehouse -->
+          <rect x="450" y="35" width="130" height="110" rx="8" fill="#eef2ff" stroke="#4a5a9e" stroke-width="2"/>
+          <text x="515" y="65" text-anchor="middle" font-family="'Merriweather', serif" font-weight="700" font-size="11" fill="#4a5a9e">Data Warehouse</text>
+          <text x="515" y="85" text-anchor="middle" font-size="9" fill="#475569">Organized Tables</text>
+          <text x="515" y="105" text-anchor="middle" font-size="9" fill="#475569">Historical Data</text>
+          <text x="515" y="125" text-anchor="middle" font-size="9" fill="#475569">Clean Star Schema</text>
+
+          <!-- Arrow 3 (Analytics) -->
+          <line x1="580" y1="90" x2="620" y2="90" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="620,90 612,85 612,95" fill="#4a5a9e"/>
+
+          <!-- BI / Users -->
+          <text x="648" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="#1f2f38">BI Reports</text>
+          <text x="648" y="100" text-anchor="middle" font-size="9" fill="#55707d">& Analytics</text>
+        </svg>
+        <div class="figure-caption">Figure 3.1: The classical ETL architecture. Data is extracted into a middle staging area, fully transformed, and only then loaded into the Data Warehouse.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 6. THE TRANSFORM STAGE IN DETAIL ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">6. The Heart of ETL: What Actually Happens During Transformation?</h2>
+    <div class="card">
+      <p>The <strong>Transform</strong> stage does the heavy lifting of turning confusing, dirty raw data into clean, trustworthy information:</p>
+
+      <div class="life" style="--c: var(--c2); margin: 16px 0;">
+        <strong>The Problem Transformation Solves:</strong> Raw data is messy! When users type inconsistent values into web forms—such as <code>"Male"</code>, <code>"M"</code>, <code>"male"</code>, or even <code>"yes"</code> into free-text fields—the Transform engine rescues the organization by validating, cleansing, and standardizing all entries before they enter the analytical warehouse.
+      </div>
+
+      <p><strong>Four Common Transformation Tasks:</strong></p>
+      <table>
+        <tr>
+          <th>Transformation Task</th>
+          <th>What It Does</th>
+          <th>Concrete Example</th>
+        </tr>
+        <tr>
+          <td>1. Standardization</td>
+          <td>Converting differing formats into one company-wide standard.</td>
+          <td><code>"M"</code>, <code>"male"</code>, <code>"MALE"</code> &rarr; all become <code>"Male"</code></td>
+        </tr>
+        <tr>
+          <td>2. Date & Time Normalization</td>
+          <td>Ensuring all calendar entries use the exact same layout.</td>
+          <td><code>"12/05/99"</code> and <code>"May 12, 1999"</code> &rarr; both become <code>"1999-05-12"</code></td>
+        </tr>
+        <tr>
+          <td>3. Data Cleansing & Deduplication</td>
+          <td>Removing duplicate rows, trimming blank spaces, filling or removing empty values.</td>
+          <td>Deleting duplicate customer profiles created when someone pressed submit twice.</td>
+        </tr>
+        <tr>
+          <td>4. Enrichment & Calculation</td>
+          <td>Adding calculated columns that combine multiple fields.</td>
+          <td>Calculating <code>Age = Current_Year - Birth_Year</code> or computing <code>Total_Score = Quiz + Exam</code></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 7. THREE REAL-WORLD EXAMPLES ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">7. Three Realistic Industry Examples</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Supermarket Chain (Walmart / Bhatbhateni)</h4>
+          <p>Every night at 2:00 AM, the ETL engine extracts receipts from 200 physical checkout cashiers, inventory databases, and the mobile shopping app. It calculates total daily revenue, restocks alerts, and loads the numbers into head office dashboards.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Commercial Banking & Anti-Money Laundering</h4>
+          <p>The bank extracts customer transactions from ATMs, counter tellers, and wire transfers. The transform stage flags transactions exceeding $10,000, checks account IDs against sanctions lists, and loads flagged records into security audit tables.</p>
+        </div>
+      </div>
+      <div class="mini-card" style="--c: var(--c4); margin-top: 12px;">
+        <h4>3. Hospital Clinical Audits</h4>
+        <p>A regional healthcare network extracts patient admission forms, pharmacy pill prescriptions, and lab test results. The transform engine removes private patient names (anonymization) to comply with privacy laws, standardizes medical diagnosis codes, and loads the data for research audits.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 8. SOURCE VS STAGING VS WAREHOUSE ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">8. Comparison: Source Systems vs. Staging Area vs. Data Warehouse</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Dimension</th>
+          <th>Source Systems (Operational)</th>
+          <th>Staging Area (Middle Workspace)</th>
+          <th>Data Warehouse (Target)</th>
+        </tr>
+        <tr>
+          <td>Primary Role</td>
+          <td>Running live everyday operations (taking orders, swiping badges)</td>
+          <td>Temporary workspace where data is cleaned and formatted</td>
+          <td>Long-term repository for analytics, reporting, and BI</td>
+        </tr>
+        <tr>
+          <td>Data Cleanliness</td>
+          <td>Raw, unpredictable, often inconsistent</td>
+          <td>Work-in-progress (undergoing validation)</td>
+          <td>Pristine, 100% standardized and verified</td>
+        </tr>
+        <tr>
+          <td>Data Structure</td>
+          <td>Multiple formats: SQL, CSV, JSON, logs</td>
+          <td>Flexible tables or files in transit</td>
+          <td>Strictly structured analytical tables (Star/Snowflake)</td>
+        </tr>
+        <tr>
+          <td>Lifespan</td>
+          <td>Permanent operational records</td>
+          <td>Temporary (erased or refreshed each ETL cycle)</td>
+          <td>Permanent historical archive over months and years</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 9. WHERE DOES THIS FIT IN THE STORY? ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">9. Where Does This Topic Fit in the Learning Story?</h2>
+    <div class="card">
+      <p>Connecting the puzzle pieces of the Big Data journey:</p>
+      <div class="life" style="--c: var(--c1)">
+        <strong>The Big Picture Journey:</strong><br>
+        Traditional Data &rarr; What is Big Data? (Lesson 1) &rarr; Big Data Storage: Warehouses & Lakes (Lesson 2) &rarr; <strong>ETL: Moving & Preparing Data (Lesson 3)</strong> &rarr; ELT: The Modern Cloud Shift (Lesson 4) &rarr; ETL vs. ELT (Lesson 5) &rarr; Analytics & Data Mining.
+      </div>
+      <div class="next-note">
+        <strong>Next up in Lesson 4:</strong> Traditional ETL cleans data <em>before</em> loading it into the warehouse. But modern cloud systems are so powerful that companies now often load raw data first and transform it later! That modern shift is called <strong>ELT (Extract, Load, Transform)</strong>.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 10. COMMON MISCONCEPTIONS ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">10. Common Beginner Misconceptions</h2>
+    <div class="card">
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 1: "ETL deletes or overwrites the original data in the source database."</strong><br>
+        <em>Correction:</em> Extraction is purely a read/copy operation. The original hospital or bank database remains untouched and continues running normally for daily users.
+      </div>
+
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 2: "Transformation happens directly inside the target Data Warehouse."</strong><br>
+        <em>Correction:</em> In traditional ETL, transformation happens on a separate middle staging server *before* data ever touches the Data Warehouse. (Doing transformation inside the warehouse after loading is called <em>ELT</em>, which we cover in Lesson 4).
+      </div>
+
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 3: "ETL is just copying and pasting files between folders."</strong><br>
+        <em>Correction:</em> Copy-pasting just duplicates errors. ETL checks data types, fixes null values, resolves character encodings, combines multiple tables, and enforces business rules.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 11. CLASSROOM QUESTIONS ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">11. Conceptual Classroom Questions</h2>
+    <div class="card">
+      <div class="qa-block">
+        <div class="qa-question">Q1: "Why don't companies run their monthly executive sales reports directly on their live retail checkout server?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> Complex analytical queries demand massive CPU and memory. Running heavy reports on a live operational database can slow down or freeze customer checkout registers during store hours.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q2: "What is the purpose of a 'Staging Area' in an ETL pipeline?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> It provides a temporary intermediate workspace where raw extracted data can be inspected, cleaned, standardized, and merged without risking corruption of either the source systems or the final Data Warehouse.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q3: "Give an example of a transformation rule for a phone number column collected from an online web form."</div>
+        <div class="qa-answer"><strong>Answer:</strong> Users might enter '+1 (555) 019-283', '555019283', or '555-019-283'. A transformation rule strips out brackets, spaces, and hyphens to convert all entries into a uniform international format like '+1555019283'.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q4: "What is the difference between a Full Load and an Incremental Load during the Load stage?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> A <em>Full Load</em> erases and reloads the entire warehouse table from scratch (used initially). An <em>Incremental Load</em> only reads and appends newly created or updated rows since the last ETL run (saving hours of processing time).</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q5: "If a company has 10 identical retail branches running the exact same database software, do they still need ETL?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> Yes! While the software is the same, the data is physically distributed across 10 different branch computers. ETL extracts the records from all 10 branches and unites them into one central company warehouse.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 12. SHORT CLASSROOM ACTIVITY ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">12. Quick Classroom Activity (8 Minutes): The Data Cleaning Inspector</h2>
+    <div class="card">
+      <p><strong>Pair Exercise:</strong> Below are 3 raw student records extracted from three different campus systems. Notice the formatting inconsistencies:</p>
+      
+      <table>
+        <tr>
+          <th>Raw Record</th>
+          <th>Student_ID</th>
+          <th>Gender</th>
+          <th>Date_Of_Birth</th>
+          <th>Exam_Mark</th>
+        </tr>
+        <tr>
+          <td>Record 1 (Online Form)</td>
+          <td>STU-101</td>
+          <td>male</td>
+          <td>14/05/2004</td>
+          <td>88</td>
+        </tr>
+        <tr>
+          <td>Record 2 (Excel Sheet)</td>
+          <td>102</td>
+          <td>F</td>
+          <td>May 18, 2004</td>
+          <td>null</td>
+        </tr>
+        <tr>
+          <td>Record 3 (Paper Scan)</td>
+          <td>STU-103</td>
+          <td>M</td>
+          <td>2004-06-21</td>
+          <td>-5</td>
+        </tr>
+      </table>
+
+      <p style="margin-top: 14px;"><strong>Your Task with Your Partner:</strong></p>
+      <ul class="recap-list">
+        <li>1. Write the standardized rule for <strong>Student_ID</strong> (e.g., prefix <code>STU-</code>).</li>
+        <li>2. Write the standardized rule for <strong>Gender</strong> (<code>Male</code> / <code>Female</code>).</li>
+        <li>3. Write the standard format for <strong>Date_Of_Birth</strong> (<code>YYYY-MM-DD</code>).</li>
+        <li>4. How should the transform engine handle Record 3's impossible exam mark of <code>-5</code>?</li>
+      </ul>
+      <div class="key-line">Time: 5 minutes to solve with your neighbor, 3 minutes to share answers!</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 13. UNDERSTANDING QUESTIONS ================= -->
+  <div class="quiz-section">
+    <h3>13. Understanding Questions & Model Answers</h3>
+
+    <p><strong>Core Concept Questions:</strong></p>
+    <div class="qa-block">
+      <div class="qa-question">1. In simple words, explain what ETL does and why it is like a factory assembly line.</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> ETL is a pipeline that moves data from where it is created to where it is analyzed. It acts like an assembly line: Extract collects raw parts from suppliers (source databases), Transform cleans, inspects, and solders them together into working parts (staging area), and Load packages the final product into the central warehouse showroom.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">2. Describe two specific things that happen during the "Transform" stage of ETL.</div>
+      <div class="qa-answer"><strong>Model Answer:</strong>
+        <br>&bull; <em>Standardization:</em> Converting inconsistent values into one uniform format (e.g., converting 'M', 'Male', and 'male' into 'Male'; or formatting all dates to 'YYYY-MM-DD').
+        <br>&bull; <em>Cleansing & Validation:</em> Detecting duplicate records and filtering out impossible values (such as an age of -10 or an exam mark of 999).
+      </div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">3. Why is it dangerous to run heavy analytical reports directly on live transactional databases?</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> Live transactional databases (like an ATM network or retail checkout) are optimized for quick row-level lookups. Complex analytical reports scan millions of rows and consume huge amounts of processor memory, which can cause the live system to lag, freeze, or crash during business hours.</div>
+    </div>
+
+    <p style="margin-top: 18px;"><strong>Applied Scenario Question:</strong></p>
+    <div class="qa-block">
+      <div class="qa-question">A multi-chain cinema company has 15 physical ticket counters, an online mobile booking app, and a popcorn concession stand. Explain how an ETL pipeline helps management discover their most profitable movie of the month.</div>
+      <div class="qa-answer"><strong>Model Answer Outline:</strong>
+        <br>&bull; <strong>Extract:</strong> The pipeline extracts ticket sales logs from the 15 branch counter machines, digital payment receipts from the mobile app, and snack sales from the concession register every night after closing.
+        <br>&bull; <strong>Transform:</strong> The staging server maps all movie titles to one standard name (e.g., matching "Avatar 2", "AVATAR: WAY OF WATER", and "Avatar-3D"), converts all currencies into a single currency, and aggregates popcorn revenue per screening.
+        <br>&bull; <strong>Load:</strong> The unified, clean records are loaded into the executive Data Warehouse, where business intelligence dashboards instantly calculate total combined earnings per film.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 14. SUMMARY & ONE-MINUTE EXPLANATION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">14. Lesson Summary & One-Minute Pitch</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>ETL</strong> stands for <strong>Extract</strong>, <strong>Transform</strong>, and <strong>Load</strong>.</li>
+        <li><strong>Extract:</strong> Safely reads data from operational databases, files, and APIs without interrupting live users.</li>
+        <li><strong>Transform:</strong> Cleans up errors, removes duplicates, and standardizes formats in a middle staging area.</li>
+        <li><strong>Load:</strong> Inserts the prepared, verified data into a centralized analytical Data Warehouse.</li>
+        <li><strong>Why ETL is needed:</strong> Data is scattered in disconnected silos, filled with format inconsistencies, and too heavy to analyze directly on live operational servers.</li>
+        <li><strong>Sequential Nature:</strong> In traditional ETL, transformation always occurs <em>before</em> data is loaded into the warehouse.</li>
+        <li><strong>Next Step:</strong> In Lesson 4, we will learn why modern cloud data platforms often load data first and transform later (ELT).</li>
+      </ul>
+
+      <div class="one-minute">
+        <strong>The 60-Second Student Elevator Pitch:</strong><br>
+        "ETL is the automated process of taking raw, scattered data from different places—like mobile apps, checkout registers, and spreadsheets—cleaning up all the errors and formatting mismatches in a middle staging kitchen, and then loading the polished, verified data into a central Data Warehouse so managers and analysts can run reports without crashing the live business."
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; margin-top: 25px; padding-top: 15px; border-top: 1px dashed #cfe1ea; font-size: 0.9rem;">
+    <a href="lesson-02-big-data-storage.html" style="color: var(--sky-deep); text-decoration: none; font-weight: 600;">&larr; Back to Lesson 2: Storage</a>
+    <span style="color: #6c8896;">Working with Data &bull; Lesson Series</span>
+    <a href="lesson-04-elt.html" style="color: var(--sky-deep); text-decoration: none; font-weight: 600;">Next: Lesson 4 (ELT &amp; Comparison) &rarr;</a>
+  </div>
+
+  <div class="footer-note">
+    Working with Data &bull; Week 2 Lesson Series
+  </div>
+
+</div>
+</body>
+</html>

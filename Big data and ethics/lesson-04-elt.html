@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4: ELT &amp; ETL vs. ELT (Beginner's Guide)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+  }
+
+  .print-badge {
+    font-size: 0.85rem;
+    color: #55707d;
+    font-weight: 600;
+  }
+
+  .btn-print {
+    background: var(--sky-deep);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 35px 20px 25px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.9rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .nav-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eaf3f8;
+    border: 1px solid #d0e2ec;
+    border-radius: 8px;
+    padding: 10px 16px;
+    margin: 20px 0 10px;
+    font-size: 0.88rem;
+  }
+
+  .nav-strip a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-strip a:hover {
+    text-decoration: underline;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.15rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .key-line, .life {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .figure svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .figure-caption {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  th {
+    font-family: 'Merriweather', serif;
+    background: var(--sky-deep);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+
+  td {
+    background: white;
+    padding: 10px 12px;
+    font-size: 0.89rem;
+    border-bottom: 1px solid #e2edf3;
+    vertical-align: top;
+  }
+
+  td:first-child { font-weight: 600; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.94rem;
+    margin: 0 0 6px;
+    color: var(--c);
+  }
+
+  .mini-card p {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  details.lecturer-note {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #64748b;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 0.88rem;
+  }
+
+  details.lecturer-note summary {
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+  }
+
+  details.lecturer-note[open] summary {
+    margin-bottom: 10px;
+    border-bottom: 1px dashed #cbd5e1;
+    padding-bottom: 6px;
+  }
+
+  .recap-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
+
+  .recap-list li {
+    margin-bottom: 8px;
+    font-size: 0.93rem;
+  }
+
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: #cfe1ea;
+    margin: 30px 0;
+  }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 22px 24px;
+    margin-top: 14px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--sky-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+
+  .qa-question {
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-bottom: 4px;
+    font-size: 0.92rem;
+  }
+
+  .qa-answer {
+    color: #334e5a;
+    font-size: 0.88rem;
+  }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px dashed #cfe1ea;
+    font-size: 0.9rem;
+  }
+
+  .nav-footer a {
+    color: var(--sky-deep);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .nav-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 0.85rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .print-bar, .nav-strip, .nav-footer { display: none !important; }
+    details.lecturer-note { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Printable Top Bar -->
+  <div class="print-bar">
+    <span class="print-badge">Module: Working with Data &bull; Lesson 4</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Breadcrumb Navigation Bar -->
+  <div class="nav-strip">
+    <a href="lesson-03-etl.html">&larr; Previous: Lesson 3 (ETL)</a>
+    <span><strong>Lesson 4: ELT &amp; ETL vs. ELT</strong></span>
+    <a href="lesson-05-big-data-analytics.html">Next: Lesson 5 (Analytics) &rarr;</a>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="hero">
+    <h1>Lesson 4: ELT (Extract, Load, Transform)</h1>
+    <p>In traditional ETL (Lesson 3), data is cleaned before storage. In modern ELT, data is stored first and transformed later. Here is why modern systems do this, and how the two approaches compare.</p>
+  </div>
+
+  <!-- Core Takeaway Box -->
+  <div class="life" style="--c: var(--c1)">
+    <strong>The Core Idea to Remember:</strong><br>
+    &bull; <strong>ETL:</strong> Extract &rarr; Transform &rarr; Load &nbsp;(<em>Clean first, then store</em>)<br>
+    &bull; <strong>ELT:</strong> Extract &rarr; Load &rarr; Transform &nbsp;(<em>Store first, clean later</em>)
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 1. WHAT IS ELT ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. What is ELT?</h2>
+    <div class="card">
+      <p><strong>ELT</strong> stands for <strong>Extract</strong>, <strong>Load</strong>, and <strong>Transform</strong>.</p>
+      <p>Just like ETL, it extracts data from different sources. But instead of cleaning and changing the data before saving it, ELT <strong>loads the raw data directly into storage first</strong>. The transformation happens later, only when someone needs to query or analyze the data.</p>
+
+      <!-- Simple Process SVG -->
+      <div class="figure">
+        <svg viewBox="0 0 540 85" xmlns="http://www.w3.org/2000/svg">
+          <!-- Step 1: Extract -->
+          <rect x="15" y="20" width="130" height="45" rx="6" fill="#2e6f8e"/>
+          <text x="80" y="42" text-anchor="middle" font-weight="700" font-size="11" fill="#ffffff">1. EXTRACT</text>
+          <text x="80" y="55" text-anchor="middle" font-size="8.5" fill="#d2e7f2">Collect raw data</text>
+
+          <line x1="145" y1="42" x2="195" y2="42" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="195,42 187,37 187,47" fill="#2e6f8e"/>
+
+          <!-- Step 2: Load -->
+          <rect x="195" y="20" width="145" height="45" rx="6" fill="#4a5a9e"/>
+          <text x="267" y="42" text-anchor="middle" font-weight="700" font-size="11" fill="#ffffff">2. LOAD (First!)</text>
+          <text x="267" y="55" text-anchor="middle" font-size="8.5" fill="#e0e7ff">Save raw into storage</text>
+
+          <line x1="340" y1="42" x2="390" y2="42" stroke="#4a5a9e" stroke-width="2"/>
+          <polygon points="390,42 382,37 382,47" fill="#4a5a9e"/>
+
+          <!-- Step 3: Transform -->
+          <rect x="390" y="20" width="135" height="45" rx="6" fill="#2f8f7a"/>
+          <text x="457" y="42" text-anchor="middle" font-weight="700" font-size="11" fill="#ffffff">3. TRANSFORM</text>
+          <text x="457" y="55" text-anchor="middle" font-size="8.5" fill="#dcfce7">Clean later when needed</text>
+        </svg>
+        <div class="figure-caption">Figure 4.1: In ELT, data is saved into storage immediately, and transformed afterwards.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 2. SIMPLE UNIVERSITY EXAMPLE ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. A Simple Example: University Student Data</h2>
+    <div class="card">
+      <p>Think about how a university handles data from thousands of students:</p>
+      
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>If using traditional ETL:</h4>
+          <p>The university must write code to check and clean every single student quiz score, attendance record, and library scan <em>before</em> putting it into the database. If a record has an unfamiliar format, the system stops or rejects it.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>If using modern ELT:</h4>
+          <p>The university immediately stores all incoming student activity logs as they arrive. Months later, when professors want to calculate final grades or analyze student attendance, they write a query to clean and format only the data they need.</p>
+        </div>
+      </div>
+
+      <div class="key-line">
+        <strong>Why this matters:</strong> Storing data first means nothing is lost. If your grading rules change next semester, your original raw data is still there!
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 3. WHY DID ELT BECOME POPULAR ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. Why Do Modern Companies Use ELT?</h2>
+    <div class="card">
+      <p>Years ago, computer hard drives were expensive and slow. Companies had to clean and shrink data before saving it so they didn't waste storage space.</p>
+      <p>Today, two big changes made ELT the preferred choice for many systems:</p>
+      
+      <ul class="recap-list">
+        <li><strong>1. Storage is cheap:</strong> Modern cloud storage costs pennies per gigabyte, so organizations can afford to save raw, uncleaned data.</li>
+        <li><strong>2. Cloud computers are powerful:</strong> Modern cloud platforms can process millions of rows in seconds, so transforming data inside storage is fast and easy.</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 4. ETL VS ELT COMPARISON ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">4. ETL vs. ELT: The Basic Comparison</h2>
+    <div class="card">
+      <p>Here is the simple head-to-head comparison every student should know:</p>
+
+      <table>
+        <tr>
+          <th style="width: 50%;">ETL (Extract &rarr; Transform &rarr; Load)</th>
+          <th style="width: 50%;">ELT (Extract &rarr; Load &rarr; Transform)</th>
+        </tr>
+        <tr>
+          <td><strong>Transforms first</strong>, then loads</td>
+          <td><strong>Loads first</strong>, transforms later</td>
+        </tr>
+        <tr>
+          <td>Traditional approach</td>
+          <td>Common in modern cloud environments</td>
+        </tr>
+        <tr>
+          <td>Data must be cleaned before storing</td>
+          <td>Raw data can be stored immediately</td>
+        </tr>
+        <tr>
+          <td>Takes longer to load incoming data</td>
+          <td>Very fast to load incoming data</td>
+        </tr>
+        <tr>
+          <td>Good when data privacy requires masking before storage</td>
+          <td>Good when huge volumes of data arrive very fast</td>
+        </tr>
+      </table>
+
+      <!-- Collapsible Advanced Reference Section -->
+      <details class="lecturer-note">
+        <summary>&#9654; Advanced Reference (Click to expand deeper technical context)</summary>
+        <p style="margin-top: 8px;"><strong>Architectural Context for Advanced Students:</strong></p>
+        <p>&bull; <em>Compute Engines:</em> In traditional ETL, transformation runs on a dedicated middle staging server before hitting target storage. In ELT, transformation executes inside massive distributed cloud data warehouses (e.g., Snowflake, Google BigQuery, Amazon Redshift) using SQL or dbt.</p>
+        <p>&bull; <em>Schema-on-Write vs. Schema-on-Read:</em> ETL enforces strict Schema-on-Write (tables must have predefined columns and data types before entry). ELT enables Schema-on-Read (semi-structured JSON, CSV, or parquet files land as-is in a Data Lake, and schema structure is applied at query time).</p>
+        <p>&bull; <em>Regulatory Compliance:</em> ETL remains essential in banking (PCI-DSS) and healthcare (HIPAA) where sensitive personal data (e.g., credit card CVV numbers) must be masked in transit before touching any persistent disk.</p>
+      </details>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 5. QUICK SUMMARY ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">5. Lesson Summary</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>ELT sequence:</strong> Extract raw data &rarr; Load into storage &rarr; Transform when needed.</li>
+        <li><strong>The core difference:</strong> In ETL, transformation happens <em>before</em> loading. In ELT, transformation happens <em>after</em> loading.</li>
+        <li><strong>Why ELT exists:</strong> Modern cloud platforms are cheap enough to store raw data and powerful enough to transform it quickly.</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 6. SELF-CHECK QUIZ ================= -->
+  <div class="quiz-section">
+    <h3>Check Your Understanding</h3>
+
+    <div class="qa-block">
+      <div class="qa-question">1. What is the main difference between ETL and ELT?</div>
+      <div class="qa-answer"><strong>Answer:</strong> In ETL, data is transformed (cleaned) before being loaded into storage. In ELT, data is loaded into storage first and transformed later.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">2. Why does ELT load data faster than ETL?</div>
+      <div class="qa-answer"><strong>Answer:</strong> Because ELT does not wait for cleaning or formatting. It simply takes the raw data and saves it directly into storage.</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">3. When might an organization still prefer traditional ETL?</div>
+      <div class="qa-answer"><strong>Answer:</strong> When handling sensitive data (like credit card numbers or passwords) that must be hidden or masked before being stored.</div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Strip -->
+  <div class="nav-footer">
+    <a href="lesson-03-etl.html">&larr; Back to Lesson 3: ETL</a>
+    <span style="color: #6c8896;">Working with Data &bull; Week 2</span>
+    <a href="lesson-05-big-data-analytics.html">Next: Lesson 5: Big Data Analytics &rarr;</a>
+  </div>
+
+  <div class="footer-note">
+    ST4004CMD &bull; Working with Data &bull; Lesson 4: ELT &amp; Comparison
+  </div>
+
+</div>
+</body>
+</html>

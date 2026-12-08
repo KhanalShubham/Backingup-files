@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valley Data Missions · Discover Machine Learning Visually</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #64748B;
+  --subtle: #94A3B8;
+  --line: #E2E8F0;
+  --line-strong: #CBD5E1;
+  --primary: #4F46E5;
+  --primary-light: #EEF2FF;
+  --primary-hover: #4338CA;
+  --accent: #E11D48;
+  --accent-light: #FFF1F2;
+  --emerald: #10B981;
+  --emerald-light: #ECFDF5;
+  --amber: #F59E0B;
+  --amber-light: #FFFBEB;
+  --sky: #0284C7;
+  --sky-light: #F0F9FF;
+  --purple: #8B5CF6;
+  --purple-light: #F5F3FF;
+  --c1: #4F46E5; --c2: #E11D48; --c3: #10B981; --c4: #F59E0B; --c5: #8B5CF6;
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.06);
+  --shadow-md: 0 4px 16px rgba(15,23,42,0.08);
+  --shadow-lg: 0 10px 30px rgba(15,23,42,0.1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* App Layout */
+.app-container { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Top Navigation Bar */
+.top-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand-group { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.brand-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), #7C3AED);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 20px; box-shadow: 0 4px 10px rgba(79,70,229,0.3);
+}
+.brand-text h1 { font-size: 17px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.brand-text span { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Progress Stepper Bar in Nav */
+.mission-stepper { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 4px 8px; }
+.step-chip {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border-radius: var(--radius-full); font-size: 12.5px; font-weight: 600;
+  text-decoration: none; color: var(--muted); background: var(--bg);
+  border: 1px solid var(--line); transition: all 0.2s ease; white-space: nowrap;
+}
+.step-chip:hover { border-color: var(--subtle); color: var(--ink); transform: translateY(-1px); }
+.step-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 10px rgba(79,70,229,0.25); }
+.step-chip.completed { background: var(--emerald-light); color: var(--emerald); border-color: rgba(16,185,129,0.3); }
+
+/* Teacher View Toggle */
+.teacher-toggle-btn {
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px;
+  border-radius: var(--radius-full); font-size: 12.5px; font-weight: 700;
+  background: var(--amber-light); color: #92400E; border: 1.5px solid #FCD34D;
+  transition: all 0.2s; flex-shrink: 0;
+}
+.teacher-toggle-btn:hover { background: #FEF3C7; transform: scale(1.02); }
+.teacher-toggle-btn.on { background: #F59E0B; color: #fff; border-color: #D97706; box-shadow: 0 3px 10px rgba(245,158,11,0.35); }
+
+/* Main Stage */
+.main-stage { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 24px 20px 80px; }
+
+/* Teacher Guidance Drawer */
+.teacher-drawer {
+  display: none; background: #FFFDF7; border: 2px solid #FDE68A;
+  border-radius: var(--radius-md); padding: 18px 22px; margin-bottom: 24px;
+  box-shadow: 0 6px 20px rgba(245,158,11,0.12); animation: fadeIn 0.3s ease;
+}
+.teacher-drawer.active { display: block; }
+.teacher-drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.teacher-drawer-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #92400E; }
+.teacher-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.teacher-card { background: #FFFFFF; border: 1px solid #FEF08A; border-radius: 10px; padding: 12px 14px; }
+.teacher-card h4 { font-size: 12px; font-family: var(--mono); color: #B45309; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.teacher-card p { font-size: 13.5px; color: #451A03; line-height: 1.45; }
+.teacher-say-quote { font-style: italic; border-left: 3px solid #F59E0B; padding-left: 10px; margin: 4px 0; }
+
+/* Mission Card Layout */
+.mission-hero {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 28px 32px;
+  box-shadow: var(--shadow-sm); margin-bottom: 20px;
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center;
+}
+.mission-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-radius: var(--radius-full); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
+  background: var(--primary-light); color: var(--primary);
+}
+.mission-hero h2 { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 10px; }
+.mission-story { font-size: 16px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+.task-callout {
+  background: var(--primary-light); border: 1.5px solid rgba(79,70,229,0.25);
+  border-radius: var(--radius-md); padding: 14px 18px; display: flex; align-items: flex-start; gap: 12px;
+}
+.task-callout-icon { font-size: 22px; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+.task-callout-text h3 { font-size: 14px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.task-callout-text p { font-size: 14px; color: var(--ink); font-weight: 600; line-height: 1.4; }
+
+/* Interactive Workbench */
+.workbench {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px;
+  align-items: start; margin-bottom: 24px;
+}
+.canvas-panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 14px;
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+}
+canvas.interactive-canvas {
+  width: 100%; height: auto; border-radius: var(--radius-md);
+  display: block; touch-action: none; background: #F8FAFC;
+}
+.canvas-legend {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 16px; font-size: 13px; font-weight: 600; color: var(--muted); padding: 6px 12px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* Control Sidebar */
+.control-sidebar {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 20px;
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 18px;
+}
+.widget-section h4 {
+  font-size: 12px; font-family: var(--mono); color: var(--subtle);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; font-weight: 700;
+}
+.stat-pill-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-pill {
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: var(--radius-md); padding: 10px 14px; text-align: center;
+}
+.stat-pill .stat-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+.stat-pill .stat-value { font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 2px; }
+
+/* Segmented Buttons */
+.seg-control {
+  display: flex; background: var(--bg); padding: 4px;
+  border-radius: var(--radius-md); border: 1px solid var(--line); gap: 4px;
+}
+.seg-btn {
+  flex: 1; padding: 8px 12px; border-radius: 8px; font-size: 13.5px;
+  font-weight: 700; color: var(--muted); text-align: center; transition: all 0.2s;
+}
+.seg-btn.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+/* Primary Action Buttons */
+.btn-primary {
+  width: 100%; padding: 13px 20px; border-radius: var(--radius-md);
+  background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 14px rgba(79,70,229,0.3); transition: all 0.2s ease;
+}
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,70,229,0.4); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-secondary {
+  width: 100%; padding: 11px 18px; border-radius: var(--radius-md);
+  background: var(--bg); color: var(--ink); border: 1.5px solid var(--line);
+  font-size: 13.5px; font-weight: 700; display: flex; align-items: center;
+  justify-content: center; gap: 8px; transition: all 0.2s;
+}
+.btn-secondary:hover { background: #EEF2F6; border-color: var(--line-strong); }
+
+/* Discovery Reveal Panel */
+.discovery-panel {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  border: 2px solid var(--primary); border-radius: var(--radius-lg);
+  padding: 32px; box-shadow: var(--shadow-lg); margin-top: 16px;
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.reveal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.reveal-title-wrap { display: flex; align-items: center; gap: 14px; }
+.reveal-icon-badge {
+  width: 52px; height: 52px; border-radius: 16px;
+  background: var(--primary-light); color: var(--primary);
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
+}
+.reveal-title-wrap h3 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+.reveal-title-wrap span { font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.concept-box {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm);
+}
+.concept-box h4 {
+  font-size: 12px; font-family: var(--mono); color: var(--subtle);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
+}
+.concept-box p { font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+
+/* Translation Comparison Table */
+.mapping-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-md); overflow: hidden; margin-bottom: 24px;
+}
+.mapping-row { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.mapping-row:first-child { border-top: none; background: var(--bg); }
+.mapping-cell { padding: 12px 18px; font-size: 14px; }
+.mapping-cell:first-child { border-right: 1px solid var(--line); }
+.mapping-cell.head { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+/* Understanding Check Card */
+.quiz-card {
+  background: var(--amber-light); border: 1.5px solid #FCD34D;
+  border-radius: var(--radius-md); padding: 20px; margin-bottom: 24px;
+}
+.quiz-card h4 { font-size: 13px; font-weight: 800; color: #92400E; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+.quiz-question { font-size: 15px; font-weight: 700; color: #451A03; margin-bottom: 14px; }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt-btn {
+  background: #FFFFFF; border: 1.5px solid #FDE68A; border-radius: 10px;
+  padding: 10px 16px; font-size: 14px; font-weight: 600; text-align: left;
+  transition: all 0.2s; color: #78350F;
+}
+.quiz-opt-btn:hover { background: #FEF3C7; border-color: #F59E0B; }
+.quiz-opt-btn.correct { background: var(--emerald-light); border-color: var(--emerald); color: var(--emerald); }
+.quiz-opt-btn.wrong { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.quiz-feedback { margin-top: 10px; font-size: 13.5px; font-weight: 700; padding: 10px 14px; border-radius: 8px; display: none; line-height: 1.5; }
+
+.quiz-level-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.quiz-level-1 { background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+.quiz-level-2 { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.quiz-level-3 { background: #FCE7F3; color: #9D174D; border: 1px solid #FBCFE8; }
+
+.math-primer-card {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-left: 5px solid var(--primary);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 22px;
+}
+.math-primer-card h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .mission-hero { grid-template-columns: 1fr; }
+  .workbench { grid-template-columns: 1fr; }
+  .concept-grid { grid-template-columns: 1fr; }
+  .mapping-row { grid-template-columns: 1fr; }
+  .mapping-cell:first-child { border-right: none; border-bottom: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+  <!-- Top Navigation Header -->
+  <header class="top-nav">
+    <a class="brand-group" href="#start">
+      <div class="brand-icon">🏔️</div>
+      <div class="brand-text">
+        <h1>Valley Data Missions</h1>
+        <span>ST4004CMD · Interactive AI Lab</span>
+      </div>
+    </a>
+
+    <!-- Mission Stepper Progress Chips -->
+    <nav class="mission-stepper" id="stepper-nav"></nav>
+
+    <!-- Teacher View Toggle Button -->
+    <button class="teacher-toggle-btn" id="teacher-switch" title="Toggle classroom guidance and spoken scripts">
+      <span>🧑‍🏫 Teacher View</span>
+    </button>
+  </header>
+
+  <!-- Main Dynamic Stage -->
+  <main class="main-stage" id="stage"></main>
+</div>
+
+<script>
+/* ==========================================================================
+   DATA STRUCTURES & APPLICATION STATE
+   ========================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+const COL = ['#4F46E5', '#E11D48', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4', '#EC4899', '#84CC16'];
+const INK = '#0F172A', MUTED = '#64748B', ACC = '#E11D48', BLUE = '#4F46E5';
+const FONT = '"Plus Jakarta Sans", system-ui, sans-serif';
+const MONO = '"JetBrains Mono", ui-monospace, monospace';
+
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function handleQuizClick(btn) {
+  const isCorrect = btn.getAttribute('data-correct') === '1';
+  const explain = btn.getAttribute('data-explain') || '';
+  checkQuiz(btn, isCorrect, explain);
+}
+
+function rng(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function gauss(r) {
+  let u = 0; while (!u) u = r();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r());
+}
+
+function setupCanvas(cv, W, H) {
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * d; cv.height = H * d;
+  const x = cv.getContext('2d');
+  x.setTransform(d, 0, 0, d, 0, 0);
+  return x;
+}
+
+function ptr(cv, e, W, H) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+
+function topo(W, H, seed) {
+  const c = document.createElement('canvas');
+  const x = setupCanvas(c, W, H);
+  const r = rng(seed);
+  x.fillStyle = '#F8FAFC';
+  x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(79, 70, 229, 0.05)';
+  x.lineWidth = 1;
+  for (let g = 0; g <= W; g += 40) {
+    x.beginPath(); x.moveTo(g + .5, 0); x.lineTo(g + .5, H); x.stroke();
+  }
+  for (let g = 0; g <= H; g += 40) {
+    x.beginPath(); x.moveTo(0, g + .5); x.lineTo(W, g + .5); x.stroke();
+  }
+  x.strokeStyle = 'rgba(15, 23, 42, 0.06)';
+  for (let k = 0; k < 3; k++) {
+    const cx = r() * W, cy = r() * H, p = r() * 6, m = 2 + Math.floor(r() * 3);
+    for (let i = 1; i < 10; i++) {
+      const R = i * 26; x.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.07) {
+        const rr = R * (1 + 0.17 * Math.sin(a * m + p + i * .35) + 0.07 * Math.sin(a * 5 + p));
+        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * .72;
+        a ? x.lineTo(px, py) : x.moveTo(px, py);
+      }
+      x.closePath(); x.stroke();
+    }
+  }
+  return c;
+}
+
+function label(ctx, t, x, y, opt = {}) {
+  ctx.save();
+  ctx.font = (opt.w || 600) + ' ' + (opt.s || 12) + 'px ' + FONT;
+  ctx.textAlign = opt.a || 'center';
+  ctx.textBaseline = opt.ba || 'middle';
+  if (opt.pill) {
+    const w = ctx.measureText(t).width + 14;
+    const lx = opt.a === 'left' ? x - 6 : x - w / 2;
+    ctx.fillStyle = opt.bg || 'rgba(255, 255, 255, 0.92)';
+    ctx.strokeStyle = opt.border || 'rgba(226, 232, 240, 0.9)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(lx, y - 10, w, 20, 10);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = opt.c || MUTED;
+  ctx.fillText(t, x, y);
+  ctx.restore();
+}
+
+function kmeans(pts, init, maxIt = 60) {
+  let c = init.map(p => ({ x: p.x, y: p.y }));
+  const lab = new Array(pts.length).fill(-1);
+  for (let it = 0; it < maxIt; it++) {
+    let ch = false;
+    pts.forEach((p, i) => {
+      let b = 0, bd = Infinity;
+      c.forEach((q, j) => {
+        const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+        if (d < bd) { bd = d; b = j; }
+      });
+      if (lab[i] !== b) { lab[i] = b; ch = true; }
+    });
+    if (!ch) break;
+    const s = c.map(() => ({ x: 0, y: 0, n: 0 }));
+    pts.forEach((p, i) => {
+      s[lab[i]].x += p.x;
+      s[lab[i]].y += p.y;
+      s[lab[i]].n++;
+    });
+    c = c.map((q, j) => s[j].n ? { x: s[j].x / s[j].n, y: s[j].y / s[j].n } : q);
+  }
+  let t = 0;
+  pts.forEach((p, i) => t += dist(p, c[lab[i]]));
+  return { c, lab, avg: t / pts.length };
+}
+
+const MISSIONS = [
+  { id: 'm1', num: '01', title: 'Delivery Hubs', icon: '🛵', algo: 'K-Means', family: 'Centroid-Based', tagline: 'Place momo delivery kitchens to minimize rider journey distances.' },
+  { id: 'm2', num: '02', title: 'Holiday Packages', icon: '🎒', algo: 'Hierarchical', family: 'Agglomerative Tree', tagline: 'Bundle mountain and safari destinations into cohesive tour packages.' },
+  { id: 'm3', num: '03', title: 'Smart Meters', icon: '⚡', algo: 'GMM', family: 'Distribution-Based', tagline: 'Sort homes vs shops with soft probabilities for ambiguous meters.' },
+  { id: 'm4', num: '04', title: 'Earthquake Rescue', icon: '🚨', algo: 'DBSCAN', family: 'Density-Based', tagline: 'Send helicopters to curved landslide clusters & ignore stray noise.' },
+  { id: 'm5', num: '05', title: 'Crowd Heatmap', icon: '🗺️', algo: 'STING', family: 'Grid-Based', tagline: 'Count 10,000 evening commuters in grid squares to place public toilets.' },
+  { id: 'm6', num: '06', title: 'Early Warning', icon: '🎓', algo: 'Decision Tree', family: 'Supervised Learning', tagline: 'Follow visual yes/no questions to flag students needing mentoring.' }
+];
+
+const APP_STATE = {
+  activeView: 'start',
+  teacherMode: false,
+  completed: {},
+  results: {},
+  answers: {}
+};
+
+try {
+  const cached = localStorage.getItem('vdm_v3_state');
+  if (cached) Object.assign(APP_STATE, JSON.parse(cached));
+} catch (e) {}
+
+function persist() {
+  try { localStorage.setItem('vdm_v3_state', JSON.stringify(APP_STATE)); } catch (e) {}
+}
+
+let activeCleanup = null;
+
+/* ==========================================================================
+   ROUTING & NAVIGATION
+   ========================================================================== */
+function updateNavigation(activeId) {
+  const stepper = $('#stepper-nav');
+  let html = `<a class="step-chip ${activeId==='start'?'active':''}" href="#start">🏠 Start</a>`;
+  html += `<a class="step-chip ${activeId==='intro'?'active':''}" href="#intro">📖 Story Intro</a>`;
+  
+  MISSIONS.forEach(m => {
+    const isDone = APP_STATE.completed[m.id];
+    const isCur = activeId === m.id;
+    html += `<a class="step-chip ${isCur?'active':''} ${isDone?'completed':''}" href="#${m.id}">
+      <span>${m.icon}</span> <span>${m.num}. ${m.title}</span> ${isDone?'✓':''}
+    </a>`;
+  });
+
+  html += `<a class="step-chip ${activeId==='debrief'?'active':''}" href="#debrief">🏆 Debrief</a>`;
+  stepper.innerHTML = html;
+
+  const tBtn = $('#teacher-switch');
+  tBtn.classList.toggle('on', APP_STATE.teacherMode);
+}
+
+$('#teacher-switch').addEventListener('click', () => {
+  APP_STATE.teacherMode = !APP_STATE.teacherMode;
+  persist();
+  updateNavigation(APP_STATE.activeView);
+  const drawer = $('.teacher-drawer');
+  if (drawer) drawer.classList.toggle('active', APP_STATE.teacherMode);
+});
+
+function navigate() {
+  const hash = (location.hash || '#start').slice(1);
+  const validRoutes = ['start', 'intro', 'debrief', ...MISSIONS.map(m => m.id)];
+  APP_STATE.activeView = validRoutes.includes(hash) ? hash : 'start';
+
+  if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+  updateNavigation(APP_STATE.activeView);
+
+  const stage = $('#stage');
+  stage.innerHTML = '';
+
+  const views = {
+    start: renderStartHub,
+    intro: renderVisualIntro,
+    debrief: renderDebriefVictory,
+    m1: renderMission1,
+    m2: renderMission2,
+    m3: renderMission3,
+    m4: renderMission4,
+    m5: renderMission5,
+    m6: renderMission6
+  };
+
+  views[APP_STATE.activeView](stage);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.addEventListener('hashchange', navigate);
+
+/* ==========================================================================
+   SHARED UI BUILDERS: TEACHER DRAWER & REVEAL CARDS
+   ========================================================================== */
+function buildTeacherDrawer(guide) {
+  return `
+  <div class="teacher-drawer ${APP_STATE.teacherMode ? 'active' : ''}">
+    <div class="teacher-drawer-head">
+      <div class="teacher-drawer-title">
+        <span>🧑‍🏫 Teacher Classroom Speaking Script</span>
+      </div>
+      <span style="font-size: 11px; font-weight: 700; color: #B45309; text-transform: uppercase;">Teacher View</span>
+    </div>
+    <div class="teacher-grid">
+      <div class="teacher-card">
+        <h4>🎙️ What to say to students:</h4>
+        <div class="teacher-say-quote">"${guide.say}"</div>
+      </div>
+      <div class="teacher-card">
+        <h4>💡 Simple concept explanation:</h4>
+        <p style="font-size: 13.5px; line-height: 1.5; color: #1E293B;">${guide.concept || guide.observe}</p>
+      </div>
+      <div class="teacher-card">
+        <h4>❓ Question to ask the class:</h4>
+        <p style="font-size: 13.5px; font-weight: 700; color: #451A03; margin-bottom: 6px;">"${guide.ask}"</p>
+        <p style="font-size: 12.5px; color: #15803D; margin-bottom: 4px;"><b>Expected Student Answer:</b> ${guide.expected || guide.answer}</p>
+        <p style="font-size: 12px; color: #64748B;"><b>Teacher's Technical Follow-up:</b> ${guide.technical || "Reinforce this intuition before introducing formulas."}</p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildRevealCard(data) {
+  const quizzes = data.quizzes || (data.quiz ? [data.quiz] : []);
+  return `
+  <section class="discovery-panel" id="reveal-card">
+    <div class="reveal-header">
+      <div class="reveal-title-wrap">
+        <div class="reveal-icon-badge">${data.icon}</div>
+        <div>
+          <span style="font-size: 11px; font-weight: 800; color: var(--emerald); text-transform: uppercase; letter-spacing: 0.05em;">Concept Discovered!</span>
+          <h3 style="font-size: 22px; font-weight: 800; margin: 2px 0;">${data.name}</h3>
+          <p style="font-size: 14px; font-weight: 700; color: var(--primary);">${data.family}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. What just happened in simple words -->
+    <div style="background: var(--bg); border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: var(--radius-sm); margin-bottom: 20px;">
+      <h4 style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--primary); margin-bottom: 4px;">What Just Happened:</h4>
+      <p style="font-size: 14.5px; color: var(--ink); line-height: 1.55;">${data.summary}</p>
+    </div>
+
+    <!-- 2. Mapping table: Everyday action to ML term -->
+    <div class="mapping-card" style="margin-bottom: 22px;">
+      <div class="mapping-row"><div class="mapping-cell head">Everyday Action You Took</div><div class="mapping-cell head">The Machine Learning Term</div></div>
+      ${data.mapping.map(m => `
+        <div class="mapping-row">
+          <div class="mapping-cell"><b>${m[0]}</b></div>
+          <div class="mapping-cell"><span style="color: var(--primary); font-weight: 800; font-size: 14.5px;">${m[1]}</span><br><span style="color: var(--muted); font-size: 12.5px;">${m[2]}</span></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- 3. Core Idea + Limitations in simple words -->
+    <div class="concept-grid" style="margin-bottom: 22px;">
+      <div class="concept-box">
+        <h4>💡 The Simple Core Idea</h4>
+        <p style="font-size: 13.5px; line-height: 1.5; color: var(--ink);">${data.idea}</p>
+      </div>
+      <div class="concept-box">
+        <h4>⚠️ Where It Struggles (Limitation)</h4>
+        <p style="font-size: 13.5px; line-height: 1.5; color: var(--ink);">${data.limits}</p>
+      </div>
+    </div>
+
+    <!-- 4. Simple Real-Life Application -->
+    ${data.realLife ? `
+    <div style="background: #F0FDF4; border: 1.5px solid #86EFAC; border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 22px;">
+      <h4 style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #166534; margin-bottom: 4px;">🌍 Simple Real-Life Application</h4>
+      <p style="font-size: 14px; color: #14532D; line-height: 1.5;">${data.realLife}</p>
+    </div>` : ''}
+
+    <!-- 5. Three Levels of Questions (Understand -> Apply -> Think) -->
+    <div style="margin-bottom: 24px;">
+      <h3 style="font-size: 17px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        <span>🧠 Check Your Understanding</span>
+        <span style="font-size: 12px; font-weight: 600; color: var(--muted);">(3 Quick Questions)</span>
+      </h3>
+      
+      ${quizzes.map((q, idx) => `
+        <div class="quiz-card" style="margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <span class="quiz-level-badge ${idx === 0 ? 'quiz-level-1' : idx === 1 ? 'quiz-level-2' : 'quiz-level-3'}">${q.level || `Question ${idx + 1}`}</span>
+            <span style="font-size: 11px; font-weight: 700; color: var(--muted);">Level ${idx + 1} of 3</span>
+          </div>
+          <div class="quiz-question" style="font-size: 14.5px; margin-bottom: 10px;">${q.q}</div>
+          <div class="quiz-options">
+            ${q.opts.map((opt, optIdx) => `
+              <button class="quiz-opt-btn" data-correct="${optIdx === q.correct ? '1' : '0'}" data-explain="${esc(q.explain || 'Great job!')}" onclick="handleQuizClick(this)">${opt}</button>
+            `).join('')}
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
+      ${data.nextId ? `<a class="btn-primary" style="width: auto; padding: 12px 24px;" href="#${data.nextId}">Next Mission →</a>` : `<a class="btn-primary" style="width: auto; padding: 12px 24px;" href="#debrief">Go to Debrief &amp; Trophy →</a>`}
+    </div>
+  </section>`;
+}
+
+function checkQuiz(btn, isCorrect, explain) {
+  const parent = btn.parentElement;
+  const card = parent.closest('.quiz-card');
+  const feedback = card.querySelector('.quiz-feedback');
+  $$('.quiz-opt-btn', parent).forEach(b => { b.disabled = true; });
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.style.display = 'block';
+    feedback.style.background = '#ECFDF5';
+    feedback.style.color = '#065F46';
+    feedback.style.border = '1.5px solid #10B981';
+    feedback.innerHTML = `<b>🎉 Correct!</b> ${explain}`;
+  } else {
+    btn.classList.add('wrong');
+    feedback.style.display = 'block';
+    feedback.style.background = '#FFFBEB';
+    feedback.style.color = '#92400E';
+    feedback.style.border = '1.5px solid #F59E0B';
+    feedback.innerHTML = `<b>💡 Not quite.</b> ${explain}`;
+  }
+}
+
+/* ==========================================================================
+   VIEW 0: START HUB
+   ========================================================================== */
+function renderStartHub(container) {
+  const completedCount = Object.keys(APP_STATE.completed).length;
+  container.innerHTML = `
+  <section class="mission-hero" style="grid-template-columns: 1fr;">
+    <div>
+      <div class="mission-badge">🏔️ ST4004CMD · Working with Data</div>
+      <h2 style="font-size: 38px;">Discover Machine Learning by <span>Playing with Real Data.</span></h2>
+      <p class="mission-story" style="font-size: 17px; max-width: 65ch;">
+        No boring formulas or scary textbooks. You're helping six real organizations across Kathmandu solve real-world logistical and data challenges. As you drag, click, and group items, you'll discover foundational AI algorithms naturally!
+      </p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a class="btn-primary" style="width: auto; padding: 12px 28px;" href="#intro">📖 Start the Visual Story (Recommended) →</a>
+        <a class="btn-secondary" style="width: auto;" href="#m1">Jump Straight to Mission 01</a>
+        ${completedCount ? `<span style="align-self: center; font-size: 13px; font-weight: 700; color: var(--emerald);">✓ ${completedCount} of 6 Missions Finished</span>` : ''}
+      </div>
+    </div>
+  </section>
+
+  <h3 style="font-size: 20px; font-weight: 800; margin: 30px 0 16px;">The 6 Valley Data Missions</h3>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+    ${MISSIONS.map(m => `
+      <a href="#${m.id}" style="text-decoration: none; color: inherit; background: var(--surface); border: 1.5px solid ${APP_STATE.completed[m.id] ? 'var(--emerald)' : 'var(--line)'}; border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 10px; transition: all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 24px;">${m.icon}</span>
+            <span style="font-size: 12px; font-family: var(--mono); font-weight: 700; color: var(--muted);">MISSION ${m.num}</span>
+          </div>
+          ${APP_STATE.completed[m.id] ? '<span style="font-size: 11.5px; font-weight: 800; color: var(--emerald); background: var(--emerald-light); padding: 2px 8px; border-radius: var(--radius-full);">COMPLETED ✓</span>' : '<span style="font-size: 12px; font-weight: 700; color: var(--primary);">START →</span>'}
+        </div>
+        <h4 style="font-size: 18px; font-weight: 800;">${m.title}</h4>
+        <p style="font-size: 14px; color: var(--muted);">${m.tagline}</p>
+        <div style="margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; font-family: var(--mono); color: var(--primary); font-weight: 700;">
+          ${m.algo} · ${m.family}
+        </div>
+      </a>
+    `).join('')}
+  </div>`;
+}
+
+/* ==========================================================================
+   VIEW 1: VISUAL INTRODUCTION (SUPERVISED VS UNSUPERVISED & CLUSTERING)
+   ========================================================================== */
+function renderVisualIntro(container) {
+  container.innerHTML = `
+  ${buildTeacherDrawer({
+    say: "Welcome students! Today we answer a simple question: How does YouTube know what you want to watch next? It is not magic. The computer studies past clicks to discover patterns. Then, we explore the difference between learning WITH answers (Supervised) and learning WITHOUT answers (Unsupervised Clustering).",
+    concept: "Machine learning finds patterns in data. In supervised learning, the computer is given the correct answers. In unsupervised clustering, the computer groups similar items without any answers.",
+    ask: "If we give a computer 1,000 photos of cats and dogs with NO labels, can it still separate them into two piles?",
+    expected: "Yes! By looking at ear shape, whiskers, and faces, it groups similar photos together!",
+    technical: "Clustering measures geometric distance between feature vectors without needing class labels."
+  })}
+
+  <section class="mission-hero" style="grid-template-columns: 1fr;">
+    <div>
+      <div class="mission-badge">Step 00 · Visual Concept Story</div>
+      <h2>How Does a Computer <span>Actually Learn?</span></h2>
+      <p class="mission-story" style="font-size: 17px; max-width: 65ch;">
+        Let's start with a familiar everyday experience. You don't need any math or programming knowledge. Just follow along!
+      </p>
+    </div>
+  </section>
+
+  <!-- Part 1: The YouTube Mystery -->
+  <section style="background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
+    <h3 style="font-size: 19px; font-weight: 800; margin-bottom: 6px;">Part 1: The YouTube Mystery</h3>
+    <p style="font-size: 15px; color: var(--muted); margin-bottom: 14px;">
+      <b>Have you ever wondered:</b> How does YouTube know what videos you might like?
+    </p>
+
+    <!-- Visual Sequence -->
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px;">
+      <div style="text-align: center; flex: 1; min-width: 100px;">
+        <span style="font-size: 22px;">📊</span><br>
+        <b style="font-size: 13px;">1. Past Data</b><br>
+        <small style="color: var(--muted); font-size: 11.5px;">Videos you clicked</small>
+      </div>
+      <span style="font-size: 18px; color: var(--muted);">→</span>
+      <div style="text-align: center; flex: 1; min-width: 100px;">
+        <span style="font-size: 22px;">🔍</span><br>
+        <b style="font-size: 13px;">2. Find Patterns</b><br>
+        <small style="color: var(--muted); font-size: 11.5px;">Topics you enjoy</small>
+      </div>
+      <span style="font-size: 18px; color: var(--muted);">→</span>
+      <div style="text-align: center; flex: 1; min-width: 100px;">
+        <span style="font-size: 22px;">🤖</span><br>
+        <b style="font-size: 13px;">3. The Model</b><br>
+        <small style="color: var(--muted); font-size: 11.5px;">Computer's learned rule</small>
+      </div>
+      <span style="font-size: 18px; color: var(--muted);">→</span>
+      <div style="text-align: center; flex: 1; min-width: 100px;">
+        <span style="font-size: 22px;">🎯</span><br>
+        <b style="font-size: 13px; color: var(--emerald);">4. Prediction</b><br>
+        <small style="color: var(--muted); font-size: 11.5px;">Video you will love</small>
+      </div>
+    </div>
+
+    <p style="font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 8px;">Try this: Pick a viewer profile below to see what the computer predicts:</p>
+    <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+      <button class="seg-btn on" id="yt-btn-tech" onclick="setYtProfile('tech')">💻 Tech Student Profile</button>
+      <button class="seg-btn" id="yt-btn-food" onclick="setYtProfile('food')">🍲 Momo Foodie Profile</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;" id="yt-display-cards">
+      <!-- Dynamic Profile Cards -->
+    </div>
+
+    <!-- Quick Question for Part 1 -->
+    <div class="quiz-card" style="margin-bottom: 0;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+        <span class="quiz-level-badge quiz-level-1">Quick Check</span>
+      </div>
+      <div class="quiz-question">Did a human programmer write a separate rule for each of YouTube's 2 billion users?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt-btn" data-correct="1" data-explain="YouTube has billions of users! It is impossible for humans to write rules by hand. Instead, a computer automatically studies past watch history to discover patterns. That is Machine Learning." onclick="handleQuizClick(this)">No! The computer automatically studies past clicks to find patterns.</button>
+        <button class="quiz-opt-btn" data-correct="0" data-explain="No human team could possibly write rules for billions of users. The computer learns automatically." onclick="handleQuizClick(this)">Yes, human workers manually type recommendations for each person.</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- Part 2: Two Ways a Computer Can Learn -->
+  <section style="background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+      <div>
+        <h3 style="font-size: 19px; font-weight: 800;">Part 2: Two Ways a Computer Can Learn</h3>
+        <p style="font-size: 14.5px; color: var(--muted);">Imagine a teacher gives a computer records for 6 students. Toggle the button below:</p>
+      </div>
+      <div class="seg-control">
+        <button class="seg-btn on" id="mode-sup-btn" onclick="setLearningMode('supervised')">🟢 With Answers (Supervised)</button>
+        <button class="seg-btn" id="mode-unsup-btn" onclick="setLearningMode('unsupervised')">🟣 Without Answers (Clustering)</button>
+      </div>
+    </div>
+
+    <div id="classroom-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 18px 0;">
+      <!-- Dynamic Student Cards -->
+    </div>
+
+    <div id="learning-explanation-box" style="background: var(--primary-light); border: 1.5px solid rgba(79,70,229,0.25); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;">
+      <!-- Dynamic explanation -->
+    </div>
+
+    <!-- Quick Question for Part 2 -->
+    <div class="quiz-card" style="margin-bottom: 0;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+        <span class="quiz-level-badge quiz-level-2">Quick Check</span>
+      </div>
+      <div class="quiz-question">If we remove the "Exam Pass / Fail" column completely, can the computer still group students?</div>
+      <div class="quiz-options">
+        <button class="quiz-opt-btn" data-correct="1" data-explain="Yes! Even without answers, the computer sees that some students study 4+ hours with 90% attendance, while others study 1 hour with 45% attendance. Grouping by similarity without answers is called Clustering." onclick="handleQuizClick(this)">Yes! It can group students who have similar study hours and attendance together.</button>
+        <button class="quiz-opt-btn" data-correct="0" data-explain="Actually, it can! Look at the student cards: the computer notices that high study hours naturally clump together, forming clusters." onclick="handleQuizClick(this)">No, a computer cannot do anything if we do not give it the answers.</button>
+      </div>
+      <div class="quiz-feedback"></div>
+    </div>
+  </section>
+
+  <!-- Part 3: What is Clustering? (The Fruit Table) -->
+  <section style="background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
+    <h3 style="font-size: 19px; font-weight: 800; margin-bottom: 6px;">Part 3: What is Clustering? (The Fruit Table)</h3>
+    <p style="font-size: 14.5px; color: var(--muted); margin-bottom: 14px;">
+      Imagine 6 fruits scattered on a table. Nobody tells the computer what an "apple" or "banana" is. Click the button below to see how it groups them:
+    </p>
+
+    <div style="background: #FDFBF7; border: 2px dashed #E2D9C8; border-radius: var(--radius-md); padding: 20px; text-align: center; min-height: 120px;" id="fruit-canvas">
+      <div id="fruit-items" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+        <span style="padding: 8px 14px; background: #FEE2E2; color: #991B1B; border-radius: var(--radius-full); font-weight: 700; font-size: 14px;">🍎 Red Apple (Round)</span>
+        <span style="padding: 8px 14px; background: #FEF3C7; color: #92400E; border-radius: var(--radius-full); font-weight: 700; font-size: 14px;">🍌 Yellow Banana (Long)</span>
+        <span style="padding: 8px 14px; background: #FFEDD5; color: #9A3412; border-radius: var(--radius-full); font-weight: 700; font-size: 14px;">🍊 Orange Mandarin (Small)</span>
+        <span style="padding: 8px 14px; background: #FEE2E2; color: #991B1B; border-radius: var(--radius-full); font-weight: 700; font-size: 14px;">🍎 Crisp Apple (Round)</span>
+        <span style="padding: 8px 14px; background: #FEF3C7; color: #92400E; border-radius: var(--radius-full); font-weight: 700; font-size: 14px;">🍌 Ripe Banana (Long)</span>
+        <span style="padding: 8px 14px; background: #FFEDD5; color: #9A3412; border-radius: var(--radius-full); font-weight: 700; font-size: 14px;">🍊 Sweet Orange (Small)</span>
+      </div>
+      <div style="margin-top: 18px;">
+        <button class="btn-primary" style="width: auto; margin: 0 auto;" id="fruit-sort-btn" onclick="animateFruitSort()">✨ Cluster Similar Fruits Together</button>
+      </div>
+    </div>
+    <div id="fruit-result-text" style="font-size: 14px; color: var(--muted); margin-top: 10px; font-weight: 600;"></div>
+  </section>
+
+  <div style="display: flex; justify-content: flex-end;">
+    <a class="btn-primary" style="width: auto; padding: 14px 32px; font-size: 16px;" href="#m1">I Understand! Launch Mission 01: Delivery Hubs →</a>
+  </div>`;
+
+  setYtProfile('tech');
+  setLearningMode('supervised');
+}
+
+function setYtProfile(type) {
+  $('#yt-btn-tech').classList.toggle('on', type === 'tech');
+  $('#yt-btn-food').classList.toggle('on', type === 'food');
+  const d = $('#yt-display-cards');
+  if (type === 'tech') {
+    d.innerHTML = `
+      <div style="background:var(--bg);padding:14px;border-radius:10px;border:1px solid var(--line);"><b>1. Past Watched:</b><br>🐍 Python Fast Tutorial<br>⚡ Laptop Hardware Review</div>
+      <div style="background:var(--primary-light);padding:14px;border-radius:10px;border:1px solid var(--primary);"><b>2. Pattern Discovered:</b><br>Learner watching coding videos in the evening.</div>
+      <div style="background:var(--emerald-light);padding:14px;border-radius:10px;border:1px solid var(--emerald);"><b>🎯 3. Computer Prediction:</b><br>🤖 Machine Learning Explained Simply (12m)</div>
+    `;
+  } else {
+    d.innerHTML = `
+      <div style="background:var(--bg);padding:14px;border-radius:10px;border:1px solid var(--line);"><b>1. Past Watched:</b><br>🥟 Authentic Momo Recipe<br>🌶️ Spicy Street Food Tour</div>
+      <div style="background:var(--primary-light);padding:14px;border-radius:10px;border:1px solid var(--primary);"><b>2. Pattern Discovered:</b><br>Foodie browsing restaurants before dinner.</div>
+      <div style="background:var(--emerald-light);padding:14px;border-radius:10px;border:1px solid var(--emerald);"><b>🎯 3. Computer Prediction:</b><br>🍲 Top 5 Momo Spots in Patan (8m)</div>
+    `;
+  }
+}
+
+const STUDENTS_SAMPLE = [
+  { name: 'Aarav 🎒', study: '5.0 hrs', att: '94%', pass: true },
+  { name: 'Sita 📚', study: '1.0 hr', att: '42%', pass: false },
+  { name: 'Priya 🎒', study: '4.0 hrs', att: '90%', pass: true },
+  { name: 'Bikash 📚', study: '0.8 hr', att: '48%', pass: false },
+  { name: 'Rohan 🎒', study: '4.5 hrs', att: '88%', pass: true },
+  { name: 'Anisha 📚', study: '1.2 hrs', att: '50%', pass: false }
+];
+
+function setLearningMode(mode) {
+  $('#mode-sup-btn').classList.toggle('on', mode === 'supervised');
+  $('#mode-unsup-btn').classList.toggle('on', mode === 'unsupervised');
+  const d = $('#classroom-cards');
+  const exp = $('#learning-explanation-box');
+
+  if (mode === 'supervised') {
+    d.innerHTML = STUDENTS_SAMPLE.map(s => `
+      <div style="background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; text-align: center;">
+        <div style="font-weight: 800; font-size: 15px;">${s.name}</div>
+        <div style="font-size: 12px; color: var(--muted); margin: 4px 0;">Study: ${s.study} · Att: ${s.att}</div>
+        <span style="font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-full); background: ${s.pass?'var(--emerald-light)':'var(--accent-light)'}; color: ${s.pass?'var(--emerald)':'var(--accent)'};">
+          ${s.pass ? 'EXAM PASS' : 'EXAM FAIL'}
+        </span>
+      </div>
+    `).join('');
+    exp.innerHTML = `
+      <h4 style="font-size: 14px; font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 4px;">Approach A: Learning WITH Answers (Supervised Learning)</h4>
+      <p style="font-size: 14px; color: var(--ink); line-height: 1.5;">
+        Every student record already has the correct answer attached: <b>Pass</b> or <b>Fail</b>.
+        In Machine Learning, this is called <b>Labelled Data</b>.
+        The computer learns the relationship between study hours and passing, so it can predict what will happen to a new student!
+      </p>
+    `;
+  } else {
+    d.innerHTML = STUDENTS_SAMPLE.map(s => `
+      <div style="background: #fff; border: 1.5px solid ${s.pass?'var(--primary)':'var(--amber)'}; border-radius: 12px; padding: 14px; text-align: center;">
+        <div style="font-weight: 800; font-size: 15px;">${s.name}</div>
+        <div style="font-size: 12px; color: var(--muted); margin: 4px 0;">Study: ${s.study} · Att: ${s.att}</div>
+        <span style="font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: var(--radius-full); background: ${s.pass?'var(--primary-light)':'var(--amber-light)'}; color: ${s.pass?'var(--primary)':'#92400E'};">
+          ${s.pass ? 'Group 1: High Study' : 'Group 2: Low Study'}
+        </span>
+      </div>
+    `).join('');
+    exp.innerHTML = `
+      <h4 style="font-size: 14px; font-weight: 800; color: #7C3AED; text-transform: uppercase; margin-bottom: 4px;">Approach B: Learning WITHOUT Answers (Unsupervised Learning / Clustering)</h4>
+      <p style="font-size: 14px; color: var(--ink); line-height: 1.5;">
+        Look closely: we removed the Pass and Fail answers! We did not tell the computer who is a good student.
+        Yet, the computer still discovered two natural groups based on similar study habits.
+        This is called <b>Clustering</b>: finding hidden patterns in data without being told the correct answers!
+      </p>
+    `;
+  }
+}
+
+function animateFruitSort() {
+  const c = $('#fruit-items');
+  c.innerHTML = `
+    <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+      <div style="background: #FFF5F5; border: 1.5px solid #FCA5A5; border-radius: 10px; padding: 12px;">
+        <b style="color: #991B1B;">Group 1: Apples 🍎</b><br>
+        <span style="display:block; margin-top: 4px; font-size: 13px;">Red Apple (Round)</span>
+        <span style="display:block; font-size: 13px;">Crisp Apple (Round)</span>
+      </div>
+      <div style="background: #FEFCE8; border: 1.5px solid #FDE047; border-radius: 10px; padding: 12px;">
+        <b style="color: #854D0E;">Group 2: Bananas 🍌</b><br>
+        <span style="display:block; margin-top: 4px; font-size: 13px;">Yellow Banana (Long)</span>
+        <span style="display:block; font-size: 13px;">Ripe Banana (Long)</span>
+      </div>
+      <div style="background: #FFF7ED; border: 1.5px solid #FDBA74; border-radius: 10px; padding: 12px;">
+        <b style="color: #9A3412;">Group 3: Citrus 🍊</b><br>
+        <span style="display:block; margin-top: 4px; font-size: 13px;">Orange Mandarin (Small)</span>
+        <span style="display:block; font-size: 13px;">Sweet Orange (Small)</span>
+      </div>
+    </div>
+  `;
+  $('#fruit-result-text').textContent = '✅ The computer grouped them purely by matching characteristics like color and shape. Nobody gave it labels. That is Clustering!';
+}
+
+/* ==========================================================================
+   MISSION 01: DELIVERY HUBS (K-MEANS)
+   ========================================================================== */
+const S1 = { pts: null, hubs: null, k: 3, rounds: 0, bestAvg: 2.8 };
+function renderMission1(container) {
+  const W = 720, H = 440, KM = 18 / W;
+  const HUBS_INIT = [{x: 180, y: 120}, {x: 340, y: 300}, {x: 580, y: 220}, {x: 120, y: 240}, {x: 480, y: 100}];
+  
+  if (!S1.pts) {
+    const r = rng(42); const pts = [];
+    const blob = (cx, cy, sd, n) => { for (let i = 0; i < n; i++) pts.push({ x: cx + gauss(r)*sd, y: cy + gauss(r)*sd*0.8 }); };
+    blob(200, 150, 46, 70); // Thamel
+    blob(330, 310, 48, 60); // Patan
+    blob(590, 210, 38, 50); // Bhaktapur
+    for (let i = 0; i < 22; i++) pts.push({ x: 40 + r()*640, y: 40 + r()*360 });
+    S1.pts = pts.map(p => ({ x: clamp(p.x, 15, W-15), y: clamp(p.y, 15, H-15) }));
+    S1.hubs = HUBS_INIT.slice(0, 3).map(h => ({ ...h }));
+    S1.rounds = 0;
+  }
+
+  container.innerHTML = `
+  ${buildTeacherDrawer({
+    say: "Imagine 200 students standing across a football field. We have budget for 3 water stations. Where should we put them? Each student walks to the nearest station. Then we move each station to the average center of its group! That exact loop is K-Means.",
+    concept: "K-Means finds group centers. It assigns each point to the closest center, then recalculates the center as the mathematical average (mean) of all points in that group.",
+    ask: "Why should we move the delivery kitchen towards the middle of its customers?",
+    expected: "So delivery riders travel shorter distances to drop off food!",
+    technical: "The arithmetic mean mathematically minimizes the sum of squared distances to all points in that cluster."
+  })}
+
+  <section class="mission-hero">
+    <div>
+      <div class="mission-badge">Mission 01 · Kathmandu Cloud Kitchen</div>
+      <h2>MoMo Express: <span>Delivery Hub Placement</span></h2>
+      <p class="mission-story">
+        MoMo Express prepares momos in kitchen hubs. Delivery riders carry food from the nearest kitchen to hungry customers. Your goal: place the 3 hubs so riders travel the shortest distance possible!
+      </p>
+      <div class="task-callout">
+        <div class="task-callout-icon">🎯</div>
+        <div class="task-callout-text">
+          <h3>Your Task</h3>
+          <p>Drag the 3 kitchen hubs 🍜 to the best spots on the map, or click the helper buttons to auto-center them!</p>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">How It Works:</h4>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 8px;">1. Every customer house 🏠 gets served by its <b>closest kitchen hub</b>.</p>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 8px;">2. Moving a hub to the <b>average middle of its customers</b> reduces rider distance.</p>
+      <p style="font-size: 13.5px; color: var(--muted);">3. Repeat until the hubs stop moving!</p>
+    </div>
+  </section>
+
+  <!-- Math Primer: Mean vs Median vs Centroid -->
+  <div class="math-primer-card">
+    <h4>📐 Quick Math Tool: What is an Average (Mean)?</h4>
+    <p style="font-size: 14px; color: var(--ink); margin-bottom: 8px;">
+      Before we move hubs, let's understand the math tool the computer uses: <b>The Mean</b>.
+    </p>
+    <div style="background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 8px;">
+      <b>Example:</b> Look at these 5 numbers: <code style="font-size: 14px; background: #EEF2FF; padding: 2px 6px; border-radius: 4px;">10, 20, 30, 40, 50</code><br>
+      <span style="font-size: 13.5px; color: var(--muted); margin-top: 6px; display: block; line-height: 1.5;">
+        • <b>Step 1 (Add them up):</b> 10 + 20 + 30 + 40 + 50 = <b>150</b><br>
+        • <b>Step 2 (Divide by count):</b> 150 ÷ 5 = <b>30</b>. This is the <b>Mean</b> (Average)!<br>
+        • <b>What about the Median?</b> Line up the numbers and pick the exact middle one: <b>30</b>. (If one customer ordered from 500 km away, the median stays 30, but the mean jumps to 120!).<br>
+        • <b>What is a Centroid?</b> On a 2D map, a centroid is simply the <b>average X</b> and <b>average Y</b> position of all customers in that group.
+      </span>
+    </div>
+    <p style="font-size: 12.5px; color: var(--primary); font-weight: 700; margin: 0;">
+      ⚠️ Important Rule: K-Means always uses the <u>Mean</u> (average position) to move its hubs. It never uses the median.
+    </p>
+  </div>
+
+  <!-- Ultra Clear 3-Item Picture Explainer -->
+  <div style="background: #EFF6FF; border: 2px solid #BFDBFE; border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px;">
+    <h3 style="font-size: 16px; font-weight: 800; color: #1E40AF; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+      <span>💡 What is on this screen? (Look at the map below)</span>
+    </h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px;">
+      <div style="background: #fff; border: 1.5px solid #DBEAFE; border-radius: 10px; padding: 12px;">
+        <b style="font-size: 14px; color: #1E3A8A;">1. 🔵 Colored Dots</b>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">Each dot is a <b>customer's house</b> waiting for momo delivery.</p>
+      </div>
+      <div style="background: #fff; border: 1.5px solid #DBEAFE; border-radius: 10px; padding: 12px;">
+        <b style="font-size: 14px; color: #1E3A8A;">2. 🍜 Numbered Squares</b>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">These are your <b>3 Delivery Kitchens</b>. <span style="color: var(--primary); font-weight: 800;">👉 You can click and DRAG these!</span></p>
+      </div>
+      <div style="background: #fff; border: 1.5px solid #DBEAFE; border-radius: 10px; padding: 12px;">
+        <b style="font-size: 14px; color: #1E3A8A;">3. 📏 Thin Connecting Lines</b>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 4px;">The delivery journey riders must drive. <b>Shorter lines = Faster food!</b></p>
+      </div>
+    </div>
+    
+    <div style="background: #FEF3C7; border: 1.5px solid #FCD34D; border-radius: 8px; padding: 10px 14px; font-size: 13.5px; color: #92400E; display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 20px;">👉</span>
+      <span><b>How to do this activity:</b> Kitchen #3 is currently placed in the middle of nowhere! <b>Click and drag Kitchen #3 🍜</b> to the right (into the group of houses in Bhaktapur). Watch the long messy lines instantly shrink! Then click the purple button: <b>"📍 Move Hubs to Average Center"</b>.</span>
+    </div>
+  </div>
+
+  <div class="workbench">
+    <div class="canvas-panel">
+      <canvas id="m1-canvas" class="interactive-canvas" style="aspect-ratio:${W}/${H}"></canvas>
+      <div class="canvas-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#4F46E5;"></span> Hub 1 Orders</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#E11D48;"></span> Hub 2 Orders</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#10B981;"></span> Hub 3 Orders</span>
+        <span class="legend-item">🍜 Drag numbered square to move hub</span>
+        <button class="btn-secondary" style="font-size: 11.5px; padding: 4px 10px; width: auto; margin-left: auto;" onclick="toggleM1Lines()">👁️ Toggle Lines</button>
+      </div>
+    </div>
+
+    <aside class="control-sidebar">
+      <div class="widget-section">
+        <h4>Kitchen Hubs Available (k)</h4>
+        <div class="seg-control" id="m1-k-ctrl">
+          <button class="seg-btn ${S1.k===2?'on':''}" onclick="setM1K(2)">2 Hubs</button>
+          <button class="seg-btn ${S1.k===3?'on':''}" onclick="setM1K(3)">3 Hubs</button>
+          <button class="seg-btn ${S1.k===4?'on':''}" onclick="setM1K(4)">4 Hubs</button>
+        </div>
+      </div>
+
+      <div class="stat-pill-group">
+        <div class="stat-pill">
+          <div class="stat-label">Average Delivery</div>
+          <div class="stat-value" id="m1-avg-val">-- km</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-label">Longest Trip</div>
+          <div class="stat-value" id="m1-max-val">-- km</div>
+        </div>
+      </div>
+
+      <div class="widget-section">
+        <h4>Orders Per Hub</h4>
+        <div id="m1-hub-breakdown" style="display: flex; flex-direction: column; gap: 6px;"></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn-primary" id="m1-center-btn" onclick="recenterM1()">📍 Move Hubs to Average Center</button>
+        <button class="btn-secondary" onclick="autoConvergeM1()">⚡ Auto-Loop Until Stations Settle</button>
+        <button class="btn-secondary" onclick="resetM1()">🔄 Reset Initial Positions</button>
+      </div>
+
+      <button class="btn-primary" style="background: var(--emerald);" onclick="submitM1()">✅ Lock In Delivery Plan &amp; Reveal Algorithm</button>
+    </aside>
+  </div>
+
+  <div id="m1-reveal-container"></div>`;
+
+  initM1Canvas(W, H, KM);
+}
+
+function initM1Canvas(W, H, KM) {
+  const cv = $('#m1-canvas');
+  const ctx = setupCanvas(cv, W, H);
+  const bg = topo(W, H, 101);
+  let dragIndex = -1;
+
+  function assign() {
+    return S1.pts.map(p => {
+      let b = 0, bd = Infinity;
+      S1.hubs.forEach((h, j) => {
+        const d = dist(p, h);
+        if (d < bd) { bd = d; b = j; }
+      });
+      return { b, d: bd };
+    });
+  }
+
+  function draw() {
+    const A = assign();
+    ctx.drawImage(bg, 0, 0, W, H);
+
+    // City Ring Road
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = 'rgba(79, 70, 229, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(300, 230, 215, 150, -0.08, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    label(ctx, 'Kathmandu Ring Road', 300, 75, { s: 10, c: '#818CF8' });
+
+    // Landmark labels
+    label(ctx, 'Thamel', 200, 95, { s: 12, c: INK, pill: true });
+    label(ctx, 'Patan', 330, 260, { s: 12, c: INK, pill: true });
+    label(ctx, 'Bhaktapur', 590, 165, { s: 12, c: INK, pill: true });
+
+    // Draw lines to nearest hub
+    if (S1.showLines !== false) {
+      S1.pts.forEach((p, i) => {
+        const h = S1.hubs[A[i].b];
+        ctx.strokeStyle = COL[A[i].b] + '35';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(h.x, h.y);
+        ctx.stroke();
+      });
+    }
+
+    // Draw customer houses
+    S1.pts.forEach((p, i) => {
+      ctx.fillStyle = COL[A[i].b];
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Draw kitchen hubs
+    S1.hubs.forEach((h, j) => {
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = COL[j];
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.roundRect(h.x - 18, h.y - 18, 36, 36, 10);
+      ctx.fill();
+      ctx.stroke();
+      label(ctx, `🍜${j+1}`, h.x, h.y, { s: 12, w: 800, c: COL[j] });
+      label(ctx, `Hub ${j+1} ✋`, h.x, h.y + 26, { s: 9.5, w: 700, c: COL[j], pill: true, bg: '#fff' });
+    });
+
+    // Stats calculation
+    const avg = (A.reduce((s, a) => s + a.d, 0) / A.length) * KM;
+    const max = Math.max(...A.map(a => a.d)) * KM;
+    S1.curAvg = avg;
+
+    const avgEl = $('#m1-avg-val');
+    const maxEl = $('#m1-max-val');
+    const breakdownEl = $('#m1-hub-breakdown');
+    if (avgEl) avgEl.textContent = avg.toFixed(2) + ' km';
+    if (maxEl) maxEl.textContent = max.toFixed(1) + ' km';
+
+    if (breakdownEl) {
+      breakdownEl.innerHTML = S1.hubs.map((h, j) => `
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+          <span style="width:10px;height:10px;border-radius:3px;background:${COL[j]};"></span>
+          <span>Kitchen Hub ${j+1}</span>
+          <b style="margin-left:auto;">${A.filter(a => a.b === j).length} orders</b>
+        </div>
+      `).join('');
+    }
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    const p = ptr(cv, e, W, H);
+    dragIndex = S1.hubs.findIndex(h => dist(h, p) < 22);
+    if (dragIndex >= 0) cv.setPointerCapture(e.pointerId);
+  });
+
+  cv.addEventListener('pointermove', e => {
+    const p = ptr(cv, e, W, H);
+    if (dragIndex >= 0) {
+      S1.hubs[dragIndex] = { x: clamp(p.x, 20, W-20), y: clamp(p.y, 20, H-20) };
+      draw();
+    } else {
+      cv.style.cursor = S1.hubs.some(h => dist(h, p) < 22) ? 'grab' : 'default';
+    }
+  });
+
+  cv.addEventListener('pointerup', () => { dragIndex = -1; });
+
+  window.setM1K = (k) => {
+    S1.k = k;
+    const INIT = [{x: 180, y: 120}, {x: 340, y: 300}, {x: 580, y: 220}, {x: 120, y: 240}];
+    S1.hubs = INIT.slice(0, k).map(h => ({ ...h }));
+    $$('#m1-k-ctrl .seg-btn').forEach(b => { b.classList.toggle('on', b.textContent.includes(k)); });
+    draw();
+  };
+
+  window.toggleM1Lines = () => {
+    S1.showLines = S1.showLines === false ? true : false;
+    draw();
+  };
+
+  window.recenterM1 = () => {
+    const A = assign();
+    const sums = S1.hubs.map(() => ({ x: 0, y: 0, n: 0 }));
+    S1.pts.forEach((p, i) => {
+      sums[A[i].b].x += p.x;
+      sums[A[i].b].y += p.y;
+      sums[A[i].b].n++;
+    });
+    S1.hubs = S1.hubs.map((h, j) => sums[j].n ? { x: sums[j].x / sums[j].n, y: sums[j].y / sums[j].n } : h);
+    S1.rounds++;
+    draw();
+  };
+
+  let convergeTimer = null;
+  activeCleanup = () => { if (convergeTimer) clearInterval(convergeTimer); };
+
+  window.autoConvergeM1 = () => {
+    let step = 0;
+    if (convergeTimer) clearInterval(convergeTimer);
+    convergeTimer = setInterval(() => {
+      if (!$('#m1-avg-val')) {
+        clearInterval(convergeTimer);
+        convergeTimer = null;
+        return;
+      }
+      recenterM1();
+      step++;
+      if (step >= 15) {
+        clearInterval(convergeTimer);
+        convergeTimer = null;
+      }
+    }, 120);
+  };
+
+  window.resetM1 = () => {
+    setM1K(S1.k);
+  };
+
+  window.submitM1 = () => {
+    APP_STATE.completed['m1'] = true;
+    persist();
+    updateNavigation('m1');
+    $('#m1-reveal-container').innerHTML = buildRevealCard({
+      icon: '🍜',
+      name: 'K-Means Clustering',
+      family: 'Centroid-Based Partitioning',
+      summary: `You just ran the world's most popular clustering algorithm! By placing ${S1.k} kitchen hubs, assigning each customer to the closest hub, and repeatedly sliding each hub to the average middle position (Mean) of its customers, you ran Lloyd's K-Means Algorithm!`,
+      mapping: [
+        ['Delivery Kitchen Hub', 'Centroid', 'The center point representing a cluster'],
+        ['House joins nearest kitchen', 'Assignment Step', 'Each data point is mapped to closest centroid'],
+        ['Move hub to middle of orders', 'Update Step', 'Centroid recalculated as the mathematical mean (average)'],
+        ['Hubs stop moving completely', 'Convergence', 'Algorithm finishes when assignments no longer change'],
+        ['Budget for 3 hubs', 'k Parameter', 'Number of clusters chosen before starting']
+      ],
+      idea: 'K-Means finds group centers. It divides data into k circular groups. It is fast and intuitive when groups have clear central points.',
+      limits: 'You MUST guess k before starting. It only finds round circular shapes and gets pulled off-course by extreme far-away points (outliers).',
+      realLife: 'Food delivery apps (Foodmandu, Bhoj) and ride apps (Pathao, inDrive) use K-Means to place driver hubs where customer orders are concentrated.',
+      quizzes: [
+        {
+          level: 'Level 1: Understand',
+          q: 'What does the "Mean" calculate in K-Means?',
+          opts: [
+            'The average position of all customer points in that cluster.',
+            'The highest coordinate number in the dataset.',
+            'The middle number when arranged in a line (the median).'
+          ],
+          correct: 0,
+          explain: 'The centroid is calculated as the arithmetic mean (average X and average Y position) of all points belonging to that cluster.'
+        },
+        {
+          level: 'Level 2: Apply',
+          q: 'If a hungry customer lives right next to Hub 1 and very far from Hub 2, which hub will deliver their food?',
+          opts: [
+            'Hub 1, because K-Means always assigns each point to the closest hub.',
+            'Hub 2, because the computer picks hubs randomly.',
+            'Neither, the customer must walk to the kitchen.'
+          ],
+          correct: 0,
+          explain: 'In the Assignment Step of K-Means, every data point joins the centroid that is nearest in distance.'
+        },
+        {
+          level: 'Level 3: Think',
+          q: 'Why should a delivery company move its kitchens towards the middle of its customers?',
+          opts: [
+            'Because moving to the average center shortens the travel distance for delivery riders.',
+            'Because kitchens can only cook food in the exact geographic center of a city.',
+            'Because customers like looking at kitchens from their windows.'
+          ],
+          correct: 0,
+          explain: 'Moving the centroid to the mathematical mean of its group minimizes the total travel distance to all customers in that group.'
+        }
+      ],
+      nextId: 'm2'
+    });
+    $('#reveal-card').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  draw();
+}
+
+/* ==========================================================================
+   MISSION 02: TRAVEL PACKAGES (HIERARCHICAL CLUSTERING)
+   ========================================================================== */
+const S2 = {
+  places: [
+    { n: 'Chitwan 🦏', h: 5, a: 415, desc: 'Jungle Safari' },
+    { n: 'Lumbini 🏛️', h: 8, a: 150, desc: 'Peace & Heritage' },
+    { n: 'Janakpur 🛕', h: 9, a: 75, desc: 'Cultural Temples' },
+    { n: 'Pokhara 🏔️', h: 7, a: 822, desc: 'Lakeside & Adventure' },
+    { n: 'Bandipur 🏰', h: 4, a: 1030, desc: 'Hilltop Village' },
+    { n: 'Dhulikhel 🌄', h: 1, a: 1550, desc: 'Himalayan Ridge' },
+    { n: 'Nagarkot 🌅', h: 1.5, a: 2175, desc: 'Sunrise Panorama' },
+    { n: 'Langtang 🥾', h: 10, a: 3430, desc: 'Alpine Trekking' },
+    { n: 'Namche ❄️', h: 30, a: 3440, desc: 'Everest Gateway' }
+  ],
+  step: 0,
+  sel: [],
+  cut: 3
+};
+
+function renderMission2(container) {
+  container.innerHTML = `
+  ${buildTeacherDrawer({
+    say: "Imagine building a family tree. First, you and your sister join together. Then your family joins with your cousins. Step by step, everyone connects into one big family tree! That is Hierarchical Clustering.",
+    concept: "Hierarchical clustering starts with every item in its own group. It repeatedly joins the two most similar items until all items form a single tree (Dendrogram).",
+    ask: "If you keep joining similar destinations, how many groups would you like to create?",
+    expected: "As many as we want, depending on where we slice the tree!",
+    technical: "Cutting the dendrogram horizontally at different heights allows the user to choose the number of clusters without deciding k in advance."
+  })}
+
+  <section class="mission-hero">
+    <div>
+      <div class="mission-badge">Mission 02 · Himalayan Trails Travel Agency</div>
+      <h2>Holiday Tours: <span>Grouping Destinations</span></h2>
+      <p class="mission-story">
+        Travelers want packages of similar trips. Two factors matter most: <b>Altitude (how high)</b> and <b>Travel Time from Kathmandu</b>. Group similar places together step-by-step!
+      </p>
+      <div class="task-callout">
+        <div class="task-callout-icon">🎒</div>
+        <div class="task-callout-text">
+          <h3>Your Task</h3>
+          <p>Click the two destinations that are most alike to merge them into a holiday tour package!</p>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">How It Works:</h4>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">1. Every destination starts as its own individual tour.</p>
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">2. Merge the two closest destinations repeatedly.</p>
+      <p style="font-size: 13px; color: var(--muted);">3. Slice the resulting tree to choose your final package packages.</p>
+    </div>
+  </section>
+
+  <div class="workbench">
+    <div class="canvas-panel">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div>
+          <h4 style="font-size: 12px; font-family: var(--mono); color: var(--subtle); margin-bottom: 6px;">1. Destination Map (Hours vs Altitude)</h4>
+          <canvas id="m2-scatter" class="interactive-canvas" style="aspect-ratio: 1/1;"></canvas>
+        </div>
+        <div>
+          <h4 style="font-size: 12px; font-family: var(--mono); color: var(--subtle); margin-bottom: 6px;">2. Growing Family Tree (Dendrogram)</h4>
+          <div id="m2-dendro" style="background:#fff; border: 1px solid var(--line); border-radius: var(--radius-md); height: 320px; overflow: hidden;"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="control-sidebar">
+      <div class="widget-section">
+        <h4>Available Destinations (Click 2 to Merge)</h4>
+        <div id="m2-chips" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+      </div>
+
+      <div id="m2-msg-box" style="font-size: 13.5px; font-weight: 600; padding: 10px; background: var(--bg); border-radius: 8px;">
+        Pick the two destinations that look closest to each other.
+      </div>
+
+      <div id="m2-cut-controls" style="display: none;">
+        <div class="widget-section">
+          <h4>Slice Tree into Packages</h4>
+          <div class="range">
+            <div class="row"><span>Packages Created:</span><span id="m2-cut-val">3</span></div>
+            <input type="range" id="m2-cut-slider" min="2" max="5" value="3" oninput="updateM2Cut(this.value)">
+          </div>
+        </div>
+        <div id="m2-packages-preview" style="font-size: 13px; display: flex; flex-direction: column; gap: 4px;"></div>
+      </div>
+
+      <button class="btn-secondary" id="m2-auto-btn" onclick="autoM2()">⚡ Finish All Joins For Me</button>
+      <button class="btn-primary" style="background: var(--emerald);" id="m2-submit-btn" disabled onclick="submitM2()">✅ Publish Packages &amp; Reveal Algorithm</button>
+    </aside>
+  </div>
+
+  <div id="m2-reveal-container"></div>`;
+
+  initM2();
+}
+
+function initM2() {
+  const norm = S2.places.map(p => ({ x: p.h / 30, y: p.a / 3500 }));
+  const pairDist = (a, b) => Math.hypot(norm[a].x - norm[b].x, norm[a].y - norm[b].y);
+  
+  // Calculate agglomerative merges
+  let groups = S2.places.map((_, i) => ({ id: i, items: [i] }));
+  const merges = [];
+  let nextId = S2.places.length;
+
+  while (groups.length > 1) {
+    let best = null;
+    for (let i = 0; i < groups.length; i++) {
+      for (let j = i + 1; j < groups.length; j++) {
+        let sum = 0;
+        groups[i].items.forEach(a => groups[j].items.forEach(b => sum += pairDist(a, b)));
+        const d = sum / (groups[i].items.length * groups[j].items.length);
+        if (!best || d < best.d) best = { i, j, d };
+      }
+    }
+    const A = groups[best.i], B = groups[best.j];
+    const parent = { id: nextId++, items: [...A.items, ...B.items], a: A.id, b: B.id, h: best.d };
+    merges.push(parent);
+    groups = groups.filter(g => g !== A && g !== B);
+    groups.push(parent);
+  }
+  S2.merges = merges;
+  S2.step = 0;
+  S2.sel = [];
+  drawM2();
+}
+
+function drawM2() {
+  const cv = $('#m2-scatter');
+  if (!cv) return;
+  const W = 320, H = 320;
+  const ctx = setupCanvas(cv, W, H);
+  const bg = topo(W, H, 202);
+  ctx.drawImage(bg, 0, 0, W, H);
+
+  // Axes
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.strokeRect(30, 20, 260, 260);
+  label(ctx, 'Hours →', 160, 305, { s: 11 });
+
+  // Draw current items
+  S2.places.forEach((p, i) => {
+    const px = 30 + (p.h / 30) * 260;
+    const py = 280 - (p.a / 3500) * 260;
+    const isSel = S2.sel.includes(i);
+
+    ctx.fillStyle = isSel ? ACC : INK;
+    ctx.beginPath();
+    ctx.arc(px, py, isSel ? 7 : 5, 0, Math.PI * 2);
+    ctx.fill();
+    label(ctx, p.n.split(' ')[0], px, py - 10, { s: 10, w: 700 });
+  });
+
+  // Render chips
+  const chipsBox = $('#m2-chips');
+  chipsBox.innerHTML = S2.places.map((p, i) => `
+    <button class="chip ${S2.sel.includes(i)?'sel':''}" onclick="pickM2(${i})">
+      ${p.n}
+    </button>
+  `).join('');
+
+  drawDendroSVG();
+}
+
+function drawDendroSVG() {
+  const box = $('#m2-dendro');
+  const w = 320, h = 320;
+  let svg = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;">`;
+  
+  // Base labels
+  S2.places.forEach((p, i) => {
+    const x = 20 + i * 32;
+    svg += `<circle cx="${x}" cy="280" r="4" fill="${INK}" />`;
+    svg += `<text x="${x}" y="295" font-size="9" text-anchor="middle" font-weight="700" fill="${MUTED}">${p.n.split(' ')[0]}</text>`;
+  });
+
+  // Render executed merges
+  const maxH = S2.merges[S2.merges.length - 1].h;
+  for (let s = 0; s < S2.step; s++) {
+    const m = S2.merges[s];
+    const y = 280 - (m.h / maxH) * 240;
+    svg += `<line x1="40" x2="280" y1="${y}" y2="${y}" stroke="${ACC}" stroke-width="2" stroke-dasharray="4 2"/>`;
+  }
+
+  svg += `</svg>`;
+  box.innerHTML = svg;
+}
+
+function pickM2(idx) {
+  if (S2.step >= S2.places.length - 1) return;
+  if (S2.sel.includes(idx)) {
+    S2.sel = S2.sel.filter(x => x !== idx);
+  } else {
+    S2.sel.push(idx);
+  }
+
+  if (S2.sel.length === 2) {
+    S2.step++;
+    S2.sel = [];
+    $('#m2-msg-box').textContent = `Nice merge! Step ${S2.step} of ${S2.places.length - 1} complete.`;
+    if (S2.step === S2.places.length - 1) {
+      $('#m2-cut-controls').style.display = 'block';
+      $('#m2-submit-btn').disabled = false;
+      $('#m2-msg-box').textContent = 'All places are joined! Now slice the tree into tour packages.';
+    }
+  }
+  drawM2();
+}
+
+function autoM2() {
+  S2.step = S2.places.length - 1;
+  S2.sel = [];
+  $('#m2-cut-controls').style.display = 'block';
+  $('#m2-submit-btn').disabled = false;
+  $('#m2-msg-box').textContent = 'All places merged into a dendrogram! Choose number of packages below.';
+  drawM2();
+}
+
+function updateM2Cut(val) {
+  S2.cut = val;
+  $('#m2-cut-val').textContent = val;
+}
+
+function submitM2() {
+  APP_STATE.completed['m2'] = true;
+  persist();
+  updateNavigation('m2');
+  $('#m2-reveal-container').innerHTML = buildRevealCard({
+    icon: '🎒',
+    name: 'Hierarchical Clustering',
+    family: 'Tree-Based Bottom-Up Linkage',
+    summary: 'You started with 9 separate places and repeatedly joined the two most similar destinations until all of them formed one big family tree! This vertical tree is called a Dendrogram. Cutting the tree at any level gives you the exact number of tour packages you want!',
+    mapping: [
+      ['Each destination starts alone', 'Singleton Cluster', 'Starting point of bottom-up clustering'],
+      ['Pair the closest places', 'Merge Step', 'Repeated step-by-step until all data unites'],
+      ['Family tree drawing', 'Dendrogram', 'Vertical tree recording distance at merge time'],
+      ['Slice tree into 3 packages', 'Cutting the Dendrogram', 'Determines final cluster count without picking k first'],
+      ['Scaling hours and meters', 'Feature Normalization', 'Ensures high altitude numbers do not overwhelm travel hours']
+    ],
+    idea: 'Hierarchical clustering joins the most similar things step by step. You do NOT have to choose k before starting. You can explore relationships at every level.',
+    limits: 'Because it compares every pair of items, it becomes very slow on massive Big Data (O(N²)). Once two items are merged early on, that merge can never be undone.',
+    realLife: 'Biologists use hierarchical clustering to build family trees of living species (phylogenetic trees) showing which animals evolved from common ancestors.',
+    quizzes: [
+      {
+        level: 'Level 1: Understand',
+        q: 'In bottom-up (agglomerative) clustering, how does the process start?',
+        opts: [
+          'Every destination starts alone in its own group of one.',
+          'All 9 destinations start inside one single big group.',
+          'The computer picks 3 random center points.'
+        ],
+        correct: 0,
+        explain: 'Bottom-up clustering starts at the individual items: each item is its own group, then the two closest items join together.'
+      },
+      {
+        level: 'Level 2: Apply',
+        q: 'If Pokhara (6 hrs, 822m) and Bandipur (4 hrs, 1030m) are closest to each other, what does the algorithm do first?',
+        opts: [
+          'It joins Pokhara and Bandipur into the very first merged group.',
+          'It deletes them from the dataset.',
+          'It forces them to join Namche Bazaar.'
+        ],
+        correct: 0,
+        explain: 'Hierarchical clustering always finds the pair of items with the smallest distance and merges them first.'
+      },
+      {
+        level: 'Level 3: Think',
+        q: 'Why did Namche Bazaar (3,440 m altitude) stay alone on its own branch until the very top of the tree?',
+        opts: [
+          'Because its high altitude and 30-hour travel time made it uniquely different from every other place.',
+          'Because the computer made an error.',
+          'Because Namche is located in a different country.'
+        ],
+        correct: 0,
+        explain: 'Unique or extreme data points have large distances to everything else, so they remain on their own branches until the final top joins.'
+      }
+    ],
+    nextId: 'm3'
+  });
+  $('#reveal-card').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ==========================================================================
+   MISSION 03: SMART METERS (GAUSSIAN MIXTURE MODELS - GMM)
+   ========================================================================== */
+function renderMission3(container) {
+  container.innerHTML = `
+  ${buildTeacherDrawer({
+    say: "In real life, things aren't always 100% black or white. If a student wears sports shoes, are they 100% an athlete or 100% a casual walker? They could be 60% athlete and 40% walker! That is what GMM does: it gives honest percentages.",
+    concept: "GMM models data using bell curves and gives soft probabilities (e.g. 70% Home, 30% Shop). Data points in the middle belong partly to both groups.",
+    ask: "Can one house partly belong to two different groups?",
+    expected: "Yes! If its electricity usage is in the middle, it could be 48% home and 52% shop.",
+    technical: "Soft clustering assigns responsibility weights (posterior probabilities) rather than making rigid binary 0/1 assignments."
+  })}
+
+  <section class="mission-hero">
+    <div>
+      <div class="mission-badge">Mission 03 · Lalitpur Electricity Utility</div>
+      <h2>Smart Meters: <span>Homes vs. Shops</span></h2>
+      <p class="mission-story">
+        The electricity office has 400 smart meters. Homes and shops consume different amounts of power during the day, but their usage overlaps in the middle. The office needs to know the <b>probability</b> that an ambiguous meter is a shop or a home.
+      </p>
+      <div class="task-callout">
+        <div class="task-callout-icon">⚡</div>
+        <div class="task-callout-text">
+          <h3>Your Task</h3>
+          <p>Slide the consumption meter along the bar to see how a computer calculates soft percentages for overlapping groups!</p>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">Hard vs. Soft Clustering:</h4>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 6px;"><b>K-Means (Hard):</b> Forces a 100% yes-or-no label (no room for uncertainty).</p>
+      <p style="font-size: 13.5px; color: var(--muted);"><b>GMM (Soft):</b> Gives honest percentages (e.g. 48% Home, 52% Shop).</p>
+    </div>
+  </section>
+
+  <!-- Math Primer: Percentage / Probability -->
+  <div class="math-primer-card">
+    <h4>📊 Quick Math Tool: What is a Percentage (Probability)?</h4>
+    <p style="font-size: 14px; color: var(--ink); margin-bottom: 8px;">
+      Before inspecting meters, let's understand <b>Probability</b>:
+    </p>
+    <div style="background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 8px;">
+      <span style="font-size: 13.5px; color: var(--muted); display: block; line-height: 1.5;">
+        • If the weather forecast says <b>70% chance of rain</b> and <b>30% chance of sunshine</b>, it means rain is more likely, but sunny weather is still completely possible!<br>
+        • Both percentages always add up to <b>100%</b>.<br>
+        • In real data, when an electricity meter reads 10.5 kWh, it sits right between homes and shops. Instead of forcing a fake 100% guess, the computer says: <b>48% chance of Home, 52% chance of Shop</b>!
+      </span>
+    </div>
+  </div>
+
+  <div class="workbench">
+    <div class="canvas-panel">
+      <canvas id="m3-canvas" class="interactive-canvas" style="aspect-ratio: 16/9;"></canvas>
+      <div class="canvas-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#4F46E5;"></span> Residential Homes (Lower kWh)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#E11D48;"></span> Commercial Shops (Higher kWh)</span>
+        <span class="legend-item">⚡ Dashed Needle: Inspected Meter</span>
+      </div>
+    </div>
+
+    <aside class="control-sidebar">
+      <div class="widget-section">
+        <h4>Test a Meter Reading (kWh/day)</h4>
+        <div class="range">
+          <div class="row"><span>Inspected Consumption:</span><span id="m3-kwh-val">10.5 kWh</span></div>
+          <input type="range" id="m3-slider" min="1" max="24" step="0.5" value="10.5" oninput="updateM3(this.value)">
+        </div>
+      </div>
+
+      <div class="widget-section">
+        <h4>Calculated Probability (Responsibility)</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>🏡 Residential Home:</span><span id="m3-home-prob">48%</span>
+            </div>
+            <div style="height:10px;background:#E2E8F0;border-radius:5px;overflow:hidden;margin-top:2px;">
+              <div id="m3-bar-home" style="width:48%;height:100%;background:#4F46E5;transition:width 0.15s;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>🏪 Commercial Shop:</span><span id="m3-shop-prob">52%</span>
+            </div>
+            <div style="height:10px;background:#E2E8F0;border-radius:5px;overflow:hidden;margin-top:2px;">
+              <div id="m3-bar-shop" style="width:52%;height:100%;background:#E11D48;transition:width 0.15s;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg);padding:12px;border-radius:10px;font-size:13px;" id="m3-verdict-box">
+        <b>Ambiguity Zone:</b> This meter consumes 10.5 kWh. It sits in the overlapping region. A hard model would falsely claim 100% certainty, but GMM honestly reveals it's a near 50/50 split!
+      </div>
+
+      <button class="btn-primary" style="background: var(--emerald);" onclick="submitM3()">✅ Lock In Estimates &amp; Reveal Algorithm</button>
+    </aside>
+  </div>
+
+  <div id="m3-reveal-container"></div>`;
+
+  initM3Canvas();
+}
+
+function initM3Canvas() {
+  const cv = $('#m3-canvas');
+  const W = 640, H = 360;
+  const ctx = setupCanvas(cv, W, H);
+  window.curM3Val = 10.5;
+
+  function draw() {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    // Axes
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(40, 310);
+    ctx.lineTo(600, 310);
+    ctx.stroke();
+
+    for (let x = 0; x <= 24; x += 4) {
+      const px = 40 + (x / 24) * 560;
+      label(ctx, x + ' kWh', px, 326, { s: 11, c: MUTED });
+    }
+
+    // Bell Curve Homes (Mean 6, SD 2.2)
+    const normPdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2);
+    ctx.fillStyle = 'rgba(79, 70, 229, 0.18)';
+    ctx.strokeStyle = '#4F46E5';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(40, 310);
+    for (let x = 0; x <= 24; x += 0.2) {
+      const px = 40 + (x / 24) * 560;
+      const py = 310 - normPdf(x, 6, 2.2) * 220;
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.lineTo(600, 310);
+    ctx.fill();
+    label(ctx, 'Homes (μ = 6 kWh)', 180, 70, { s: 13, w: 700, c: '#4F46E5' });
+
+    // Bell Curve Shops (Mean 15, SD 3.2)
+    ctx.fillStyle = 'rgba(225, 29, 72, 0.18)';
+    ctx.strokeStyle = '#E11D48';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(40, 310);
+    for (let x = 0; x <= 24; x += 0.2) {
+      const px = 40 + (x / 24) * 560;
+      const py = 310 - normPdf(x, 15, 3.2) * 190;
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.lineTo(600, 310);
+    ctx.fill();
+    label(ctx, 'Shops (μ = 15 kWh)', 420, 95, { s: 13, w: 700, c: '#E11D48' });
+
+    // Inspected meter indicator
+    const kx = 40 + (window.curM3Val / 24) * 560;
+    ctx.strokeStyle = INK;
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(kx, 30);
+    ctx.lineTo(kx, 310);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.arc(kx, 310, 6, 0, Math.PI * 2);
+    ctx.fill();
+    label(ctx, `Meter: ${window.curM3Val} kWh`, kx, 20, { s: 12, w: 800, pill: true });
+  }
+
+  window.updateM3 = (val) => {
+    window.curM3Val = parseFloat(val);
+    $('#m3-kwh-val').textContent = val + ' kWh';
+
+    // Compute responsibilities
+    const normPdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / s;
+    const pHome = normPdf(window.curM3Val, 6, 2.2);
+    const pShop = normPdf(window.curM3Val, 15, 3.2);
+    const total = pHome + pShop;
+    const rHome = Math.round((pHome / total) * 100);
+    const rShop = 100 - rHome;
+
+    $('#m3-home-prob').textContent = rHome + '%';
+    $('#m3-shop-prob').textContent = rShop + '%';
+    $('#m3-bar-home').style.width = rHome + '%';
+    $('#m3-bar-shop').style.width = rShop + '%';
+
+    const vBox = $('#m3-verdict-box');
+    if (rHome > 85) {
+      vBox.innerHTML = `<b>Strongly Residential:</b> ${rHome}% probability this is a domestic home. Very low commercial risk.`;
+    } else if (rShop > 85) {
+      vBox.innerHTML = `<b>Strongly Commercial:</b> ${rShop}% probability this is a retail shop. Safe to assign commercial tariff.`;
+    } else {
+      vBox.innerHTML = `<b>Overlapping Ambiguity Zone!</b> Meter is ${rHome}% Home vs ${rShop}% Shop. GMM accurately alerts the team not to guess with false certainty!`;
+    }
+
+    draw();
+  };
+
+  window.toggleM1Lines = () => {
+    S1.showLines = S1.showLines === false ? true : false;
+    draw();
+  };
+
+  window.submitM3 = () => {
+    APP_STATE.completed['m3'] = true;
+    persist();
+    updateNavigation('m3');
+    $('#m3-reveal-container').innerHTML = buildRevealCard({
+      icon: '⚡',
+      name: 'Gaussian Mixture Model (GMM)',
+      family: 'Distribution-Based Probabilistic Clustering',
+      summary: 'You modeled data as overlapping bell curves. Instead of forcing every point into a rigid box with false 100% certainty, GMM outputs honest percentages (soft probabilities)!',
+      mapping: [
+        ['Overlapping consumption hills', 'Gaussian (Bell Curve) Distribution', 'Underlying probability curve representing a group'],
+        ['Center of each curve', 'Mean (μ)', 'Expected average value of that group'],
+        ['Spread or width of curve', 'Standard Deviation (σ)', 'How wide or narrow the cluster spread is'],
+        ['Percentage chance of being a shop', 'Soft Assignment (Probability)', 'Honest probability of belonging to each cluster'],
+        ['Adjusting curves to fit data', 'Expectation-Maximization (EM)', 'Step-by-step algorithm that tunes curve positions']
+      ],
+      idea: 'Something can partly belong to more than one group. Real-world data often overlaps, so giving honest probabilities is much safer than making a blind guess.',
+      limits: 'Assumes clusters follow bell-shaped curves. You still need to choose how many bell curves (k) to fit.',
+      realLife: 'Hospitals use Gaussian Mixture Models to assess health risks (e.g. 85% low risk, 15% high risk) instead of forcing rigid yes/no labels.',
+      quizzes: [
+        {
+          level: 'Level 1: Understand',
+          q: 'What does a 70% probability mean for a smart electricity meter?',
+          opts: [
+            'There is a 70% chance it is a shop, and a 30% chance it is a home.',
+            'The meter is 100% definitely a shop with zero doubt.',
+            'The meter is broken 70% of the days.'
+          ],
+          correct: 0,
+          explain: 'GMM outputs probabilities that add up to 100%, expressing how likely the data belongs to each group.'
+        },
+        {
+          level: 'Level 2: Apply',
+          q: 'If a smart meter consumes 22 kWh of power every single day, what will GMM predict?',
+          opts: [
+            'Almost 100% probability of being a commercial shop, because 22 kWh is far into the shop curve.',
+            'Exactly 50% home and 50% shop.',
+            '0% probability for all categories.'
+          ],
+          correct: 0,
+          explain: 'When data is far away from the overlapping middle zone, the probability becomes almost 100% certain.'
+        },
+        {
+          level: 'Level 3: Think',
+          q: 'Why is giving a percentage safer than making a rigid 100% guess for a meter in the middle?',
+          opts: [
+            'Because it warns the utility company that the meter is borderline, so a human can inspect it before sending an unfair fine.',
+            'Because percentages make electricity bills cheaper.',
+            'Because the computer uses less electricity.'
+          ],
+          correct: 0,
+          explain: 'Borderline data has real uncertainty. Soft probabilities prevent making costly, overconfident mistakes.'
+        }
+      ],
+      nextId: 'm4'
+    });
+    $('#reveal-card').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  draw();
+  window.updateM3(10.5);
+}
+
+/* ==========================================================================
+   MISSION 04: EARTHQUAKE REPORTS (DBSCAN)
+   ========================================================================== */
+const S4 = { pts: null, eps: 24, minPts: 5, teams: [] };
+function renderMission4(container) {
+  const W = 720, H = 440;
+  if (!S4.pts) {
+    const r = rng(77); const pts = [];
+    const bz = (t, a, b, c) => (1-t)**2 * a + 2*(1-t)*t * b + t*t * c;
+    // Curved river road
+    for (let i = 0; i < 110; i++) {
+      const t = r();
+      pts.push({ x: bz(t, 70, 200, 390) + gauss(r)*8, y: bz(t, 370, 110, 175) + gauss(r)*8, trueLabel: 0 });
+    }
+    // Hillside bazaar town
+    for (let i = 0; i < 90; i++) {
+      const a = Math.PI * (1.05 + r()*0.9);
+      pts.push({ x: 560 + Math.cos(a)*85 + gauss(r)*7, y: 320 + Math.sin(a)*85 + gauss(r)*7, trueLabel: 1 });
+    }
+    // Isolated false alarms (noise)
+    for (let i = 0; i < 35; i++) {
+      pts.push({ x: 30 + r()*660, y: 30 + r()*380, trueLabel: -1 });
+    }
+    S4.pts = pts;
+  }
+
+  container.innerHTML = `
+  ${buildTeacherDrawer({
+    say: "Imagine you want to find busy crowds at a concert. You look for spots where people are standing shoulder-to-shoulder. If someone is standing all alone in an empty parking lot, are they part of the crowd? No, they are isolated noise! That is DBSCAN.",
+    concept: "DBSCAN finds groups where many points are packed close together (high density). It traces clusters of any curved shape and ignores lone false alarms as noise.",
+    ask: "Which earthquake locations are too far away from the other groups?",
+    expected: "The isolated single points in the forest that have no neighbors!",
+    technical: "Points with fewer than MinPts neighbors within search radius Epsilon are classified as noise (-1)."
+  })}
+
+  <section class="mission-hero">
+    <div>
+      <div class="mission-badge">Mission 04 · Emergency Operations Center</div>
+      <h2>Disaster Response: <span>Finding Damage Hotspots</span></h2>
+      <p class="mission-story">
+        An earthquake struck the district. Hundreds of GPS damage reports are flooding in. Some reports follow a winding curved river road; others form a village town; others are lonely false alarms in the forest. You have 6 rescue helicopters 🚁.
+      </p>
+      <div class="task-callout">
+        <div class="task-callout-icon">🚁</div>
+        <div class="task-callout-text">
+          <h3>Your Task</h3>
+          <p>Click the map to place rescue helicopters on real damage hotspots, then run the DBSCAN Density Scan!</p>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">Density Concepts:</h4>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 4px;">🟢 <b>Core Point:</b> Heart of a crowded hotspot.</p>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 4px;">🟡 <b>Border Point:</b> Outer edge of a crowd.</p>
+      <p style="font-size: 13.5px; color: var(--muted);">❌ <b>Noise:</b> Isolated false alarm (ignored by rescue teams!).</p>
+    </div>
+  </section>
+
+  <div class="workbench">
+    <div class="canvas-panel">
+      <canvas id="m4-canvas" class="interactive-canvas" style="aspect-ratio:${W}/${H}"></canvas>
+      <div class="canvas-legend" id="m4-legend">
+        <span>Click map to place rescue teams (max 6).</span>
+      </div>
+    </div>
+
+    <aside class="control-sidebar">
+      <div class="stat-pill-group">
+        <div class="stat-pill">
+          <div class="stat-label">Teams Placed</div>
+          <div class="stat-value" id="m4-team-count">0 / 6</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-label">Total Reports</div>
+          <div class="stat-value">${S4.pts.length}</div>
+        </div>
+      </div>
+
+      <div class="widget-section">
+        <h4>Compare Algorithms</h4>
+        <div class="seg-control" id="m4-mode-ctrl">
+          <button class="seg-btn on" onclick="setM4Mode('user')">Your Plan</button>
+          <button class="seg-btn" onclick="setM4Mode('kmeans')">K-Means (Round)</button>
+          <button class="seg-btn" onclick="setM4Mode('dbscan')">DBSCAN (Density)</button>
+        </div>
+      </div>
+
+      <div id="m4-explanation" style="background:var(--bg);padding:12px;border-radius:10px;font-size:13px;">
+        Click on the map where damage reports are clustered together to place your rescue teams!
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn-secondary" onclick="clearM4Teams()">Clear Teams</button>
+        <button class="btn-primary" style="background: var(--emerald);" onclick="submitM4()">✅ Close Incident &amp; Reveal</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="m4-reveal-container"></div>`;
+
+  initM4Canvas(W, H);
+}
+
+function initM4Canvas(W, H) {
+  const cv = $('#m4-canvas');
+  const ctx = setupCanvas(cv, W, H);
+  const bg = topo(W, H, 303);
+  window.m4Mode = 'user';
+
+  function draw() {
+    ctx.drawImage(bg, 0, 0, W, H);
+
+    // River road outline
+    ctx.strokeStyle = 'rgba(79, 70, 229, 0.35)';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(50, 395);
+    ctx.quadraticCurveTo(195, 95, 400, 160);
+    ctx.stroke();
+    label(ctx, 'Trishuli River Road', 120, 240, { s: 11, c: '#4F46E5' });
+
+    let labels = null;
+    let coreFlags = null;
+
+    if (window.m4Mode === 'kmeans') {
+      const initC = S4.teams.length ? S4.teams : [{x:200,y:200},{x:400,y:200},{x:550,y:300}];
+      const km = kmeans(S4.pts, initC);
+      labels = km.lab;
+    } else if (window.m4Mode === 'dbscan') {
+      const db = dbscan(S4.pts, S4.eps, S4.minPts);
+      labels = db.lab;
+      coreFlags = db.core;
+    }
+
+    // Draw reports
+    S4.pts.forEach((p, i) => {
+      if (labels) {
+        const l = labels[i];
+        if (l < 0) {
+          // Noise
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(p.x - 3, p.y - 3); ctx.lineTo(p.x + 3, p.y + 3);
+          ctx.moveTo(p.x + 3, p.y - 3); ctx.lineTo(p.x - 3, p.y + 3);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = COL[l % COL.length];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, (coreFlags && !coreFlags[i]) ? 3 : 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+
+    // Draw user helicopters
+    S4.teams.forEach((t, i) => {
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = ACC;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(t.x - 14, t.y - 14, 28, 28, 8);
+      ctx.fill();
+      ctx.stroke();
+      label(ctx, '🚁', t.x, t.y + 1, { s: 13 });
+    });
+
+    $('#m4-team-count').textContent = `${S4.teams.length} / 6`;
+  }
+
+  cv.addEventListener('click', e => {
+    if (window.m4Mode !== 'user') return;
+    const p = ptr(cv, e, W, H);
+    const hit = S4.teams.findIndex(t => dist(t, p) < 20);
+    if (hit >= 0) {
+      S4.teams.splice(hit, 1);
+    } else if (S4.teams.length < 6) {
+      S4.teams.push(p);
+    }
+    draw();
+  });
+
+  window.setM4Mode = (mode) => {
+    window.m4Mode = mode;
+    $$('#m4-mode-ctrl .seg-btn').forEach(b => {
+      b.classList.toggle('on', (mode === 'user' && b.textContent.includes('Your')) ||
+                              (mode === 'kmeans' && b.textContent.includes('K-Means')) ||
+                              (mode === 'dbscan' && b.textContent.includes('DBSCAN')));
+    });
+
+    const exp = $('#m4-explanation');
+    if (mode === 'kmeans') {
+      exp.innerHTML = '<b>K-Means Flaw:</b> Notice how K-Means fractures the curved river road into pieces, and drags hubs into empty forest to cover false alarms!';
+    } else if (mode === 'dbscan') {
+      exp.innerHTML = '<b>DBSCAN Triumph:</b> It followed the dense curve of the river road perfectly, identified the town, and tagged lone reports as ❌ Noise!';
+    } else {
+      exp.innerHTML = 'Place up to 6 helicopter rescue teams on the clusters you observe!';
+    }
+    draw();
+  };
+
+  window.toggleM1Lines = () => {
+    S1.showLines = S1.showLines === false ? true : false;
+    draw();
+  };
+
+  window.clearM4Teams = () => {
+    S4.teams = [];
+    draw();
+  };
+
+  window.toggleM1Lines = () => {
+    S1.showLines = S1.showLines === false ? true : false;
+    draw();
+  };
+
+  window.submitM4 = () => {
+    APP_STATE.completed['m4'] = true;
+    persist();
+    updateNavigation('m4');
+    $('#m4-reveal-container').innerHTML = buildRevealCard({
+      icon: '🚨',
+      name: 'DBSCAN',
+      family: 'Density-Based Spatial Clustering with Noise',
+      summary: 'You discovered hotspots by looking for areas where reports were packed densely together, while ignoring lone false alarms! It did not care that the river road was a winding snake—it traced the exact shape!',
+      mapping: [
+        ['Search radius circle', 'Epsilon (ε)', 'The distance boundary defining a neighborhood around each point'],
+        ['Min reports required in circle', 'MinPts', 'Minimum number of neighbors needed to qualify as a cluster'],
+        ['Report in middle of crowd', 'Core Point', 'Point with at least MinPts neighbors inside ε'],
+        ['Report on the outer fringe', 'Border Point', 'Neighbor of a core point, but not crowded itself'],
+        ['Stray false alarm in forest', 'Noise / Outlier (-1)', 'Assigned to no cluster! Completely ignored']
+      ],
+      idea: 'Find groups where many things are close together. DBSCAN discovers clusters of ANY shape (curves, snakes, rings) and explicitly throws away isolated noise points.',
+      limits: 'Struggles if one cluster is super dense and another cluster is sparse, because a single search radius (ε) cannot fit both.',
+      realLife: 'Astronomers use DBSCAN to discover new galaxies and star clusters in telescope images by finding dense groups of stars while ignoring random cosmic background noise.',
+      quizzes: [
+        {
+          level: 'Level 1: Understand',
+          q: 'In DBSCAN, what is a single isolated point with no neighbors called?',
+          opts: [
+            'Noise (an outlier).',
+            'A centroid.',
+            'A root node.'
+          ],
+          correct: 0,
+          explain: 'DBSCAN explicitly finds points that are too far away from any crowded cluster and labels them as noise (-1).'
+        },
+        {
+          level: 'Level 2: Apply',
+          q: 'If 40 landslide reports are connected tightly along a curved river road, how does DBSCAN group them?',
+          opts: [
+            'As one single continuous curved cluster.',
+            'It cuts the road into 3 separate round balls.',
+            'It ignores them all as noise.'
+          ],
+          correct: 0,
+          explain: 'Because DBSCAN follows density chains, it can discover clusters of any arbitrary shape, including long snakes and curves.'
+        },
+        {
+          level: 'Level 3: Think',
+          q: 'Why did circular grouping (K-Means) fail to group the reports along the winding river road?',
+          opts: [
+            'Because K-Means can only find round circular blobs, so it broke the curved road into fragments.',
+            'Because K-Means only works on numbers above 100.',
+            'Because the river washed away the computer.'
+          ],
+          correct: 0,
+          explain: 'K-Means assumes spherical clusters around a center point. It cannot follow winding, curved, or non-round shapes.'
+        }
+      ],
+      nextId: 'm5'
+    });
+    $('#reveal-card').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  draw();
+}
+
+/* ==========================================================================
+   MISSION 05: CROWD HEATMAP (STING GRID-BASED CLUSTERING)
+   ========================================================================== */
+const S5 = { pts: null, gridOn: false, cellSize: 40 };
+function renderMission5(container) {
+  const W = 720, H = 440, NP = 10000;
+  if (!S5.pts) {
+    const r = rng(55); const pts = [];
+    const hotspots = [[300, 220, 32, 2400], [250, 130, 24, 1500], [350, 330, 28, 1500], [530, 270, 28, 1200], [560, 120, 22, 900]];
+    hotspots.forEach(h => { for (let i = 0; i < h[3]; i++) pts.push({ x: h[0] + gauss(r)*h[2], y: h[1] + gauss(r)*h[2]*0.85 }); });
+    while (pts.length < NP) pts.push({ x: r()*W, y: r()*H });
+    S5.pts = pts.map(p => ({ x: clamp(p.x, 2, W-2), y: clamp(p.y, 2, H-2) }));
+  }
+
+  container.innerHTML = `
+  ${buildTeacherDrawer({
+    say: "If you want to count coins on a table, do you compare coin 1 to coin 10,000? No! You draw a grid of boxes, count who is in each box, and find the full boxes. That is STING Grid-Based Clustering.",
+    concept: "STING divides the map into grid boxes and counts data inside each box. It groups busy neighbor boxes together in O(K) time, regardless of how many millions of people are in the data.",
+    ask: "If the crowd increases from 10,000 people to 1,000,000 people, does the number of grid boxes change?",
+    expected: "No! The boxes stay the same, so checking them takes the same fast speed.",
+    technical: "STING query complexity is O(K), where K is the number of cells. It is completely independent of the number of points N."
+  })}
+
+  <section class="mission-hero">
+    <div>
+      <div class="mission-badge">Mission 05 · Kathmandu City Planning Office</div>
+      <h2>Public Facilities: <span>10,000 Pedestrian Pings</span></h2>
+      <p class="mission-story">
+        The city wants to place public facilities where evening commuters gather at 6 PM. A telecom network provided 10,000 GPS pings. Comparing every person pairwise would require <b>50,000,000 distance checks</b>. There is a much faster way!
+      </p>
+      <div class="task-callout">
+        <div class="task-callout-icon">🗺️</div>
+        <div class="task-callout-text">
+          <h3>Your Task</h3>
+          <p>Drop a spatial grid over the city to count people inside cells and discover busy zones instantly!</p>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">The Grid Speedup:</h4>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 6px;">1. Continuous city map is divided into square boxes (cells).</p>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 6px;">2. Summary counts are calculated once for each box.</p>
+      <p style="font-size: 13.5px; color: var(--muted);">3. Touching busy boxes combine into crowd zones.</p>
+    </div>
+  </section>
+
+  <!-- Math Primer: Why Boxes are 1,000x Faster -->
+  <div class="math-primer-card">
+    <h4>🔲 Quick Math Tool: Why Boxes are 1,000x Faster</h4>
+    <p style="font-size: 14px; color: var(--ink); margin-bottom: 8px;">
+      Before turning on the grid, let's understand why computers love boxes:
+    </p>
+    <div style="background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 8px;">
+      <span style="font-size: 13.5px; color: var(--muted); display: block; line-height: 1.5;">
+        • If you have <b>10,000 people</b>, comparing every person to every other person takes <b>50,000,000 calculations</b>! A computer slows down.<br>
+        • But if you divide the city into <b>24 square boxes</b>, you count how many people are in each box once. Then you only check 24 boxes!<br>
+        • Any box with many people is a busy hotspot. Neighboring busy boxes join together into a facility zone.
+      </span>
+    </div>
+  </div>
+
+  <div class="workbench">
+    <div class="canvas-panel">
+      <canvas id="m5-canvas" class="interactive-canvas" style="aspect-ratio:${W}/${H}"></canvas>
+      <div class="canvas-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#E11D48;"></span> High Density Cell (Busy)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#CBD5E1;"></span> Low Density (Quiet)</span>
+        <span class="legend-item">Black border: Merged facility zones</span>
+      </div>
+    </div>
+
+    <aside class="control-sidebar">
+      <div class="widget-section">
+        <h4>Grid Controls</h4>
+        <button class="btn-primary" id="m5-grid-toggle" onclick="toggleM5Grid()">🔲 Toggle City Grid</button>
+      </div>
+
+      <div class="widget-section" id="m5-cell-ctrl" style="display:none;">
+        <h4>Cell Resolution</h4>
+        <div class="seg-control">
+          <button class="seg-btn ${S5.cellSize===80?'on':''}" onclick="setM5Cell(80)">2 km (Coarse)</button>
+          <button class="seg-btn ${S5.cellSize===40?'on':''}" onclick="setM5Cell(40)">1 km (Balanced)</button>
+          <button class="seg-btn ${S5.cellSize===20?'on':''}" onclick="setM5Cell(20)">500m (Fine)</button>
+        </div>
+      </div>
+
+      <div class="stat-pill-group">
+        <div class="stat-pill">
+          <div class="stat-label">Grid Cells</div>
+          <div class="stat-value" id="m5-cell-count">--</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-label">Busy Zones</div>
+          <div class="stat-value" id="m5-zone-count">--</div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg);padding:12px;border-radius:10px;font-size:13px;" id="m5-speed-stat">
+        With 10,000 people, standard clustering requires <b>50,000,000 calculations</b>. The grid accomplishes this by checking just a handful of cells!
+      </div>
+
+      <button class="btn-primary" style="background: var(--emerald);" onclick="submitM5()">✅ Send Plan to City &amp; Reveal</button>
+    </aside>
+  </div>
+
+  <div id="m5-reveal-container"></div>`;
+
+  initM5Canvas(W, H);
+}
+
+function initM5Canvas(W, H) {
+  const cv = $('#m5-canvas');
+  const ctx = setupCanvas(cv, W, H);
+  const bg = topo(W, H, 505);
+
+  function draw() {
+    ctx.drawImage(bg, 0, 0, W, H);
+
+    // Draw people as micro-dots
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
+    S5.pts.forEach(p => {
+      ctx.fillRect(p.x, p.y, 1.4, 1.4);
+    });
+
+    if (S5.gridOn) {
+      const cs = S5.cellSize;
+      const C = Math.floor(W / cs), R = Math.floor(H / cs);
+      const counts = new Array(C * R).fill(0);
+      S5.pts.forEach(p => {
+        const cx = Math.floor(p.x / cs), cy = Math.floor(p.y / cs);
+        if (cx < C && cy < R) counts[cy * C + cx]++;
+      });
+
+      const avg = S5.pts.length / (C * R);
+      const thr = Math.ceil(avg * 2.8);
+      const busy = counts.map(c => c >= thr);
+
+      // Render cells
+      counts.forEach((c, i) => {
+        const x = (i % C) * cs, y = Math.floor(i / C) * cs;
+        if (busy[i]) {
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.45)';
+          ctx.fillRect(x, y, cs, cs);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.strokeRect(x, y, cs, cs);
+
+        if (cs >= 40) {
+          ctx.font = '700 11px ' + MONO;
+          ctx.fillStyle = busy[i] ? '#fff' : MUTED;
+          ctx.textAlign = 'center';
+          ctx.fillText(c, x + cs/2, y + cs/2 + 4);
+        }
+      });
+
+      // Count busy zones
+      const zone = new Array(C * R).fill(-1);
+      let zCount = 0;
+      for (let i = 0; i < C * R; i++) {
+        if (!busy[i] || zone[i] >= 0) continue;
+        const q = [i]; zone[i] = zCount;
+        while (q.length) {
+          const k = q.pop(), kx = k % C, ky = Math.floor(k / C);
+          [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+            const nx = kx + dx, ny = ky + dy;
+            if (nx >= 0 && ny >= 0 && nx < C && ny < R) {
+              const j = ny * C + nx;
+              if (busy[j] && zone[j] < 0) { zone[j] = zCount; q.push(j); }
+            }
+          });
+        }
+        zCount++;
+      }
+
+      $('#m5-cell-count').textContent = C * R;
+      $('#m5-zone-count').textContent = zCount;
+    }
+  }
+
+  window.toggleM5Grid = () => {
+    S5.gridOn = !S5.gridOn;
+    $('#m5-cell-ctrl').style.display = S5.gridOn ? 'block' : 'none';
+    $('#m5-grid-toggle').textContent = S5.gridOn ? 'Hide Grid' : '🔲 Toggle City Grid';
+    draw();
+  };
+
+  window.toggleM1Lines = () => {
+    S1.showLines = S1.showLines === false ? true : false;
+    draw();
+  };
+
+  window.setM5Cell = (size) => {
+    S5.cellSize = size;
+    draw();
+  };
+
+  window.toggleM1Lines = () => {
+    S1.showLines = S1.showLines === false ? true : false;
+    draw();
+  };
+
+  window.submitM5 = () => {
+    APP_STATE.completed['m5'] = true;
+    persist();
+    updateNavigation('m5');
+    $('#m5-reveal-container').innerHTML = buildRevealCard({
+      icon: '🗺️',
+      name: 'STING Grid-Based Clustering',
+      family: 'Statistical Information Grid',
+      summary: 'You divided the continuous map into square boxes (cells), counted the occupants in each box once, and joined touching busy boxes! The calculation speed depends on the number of grid boxes, NOT the number of people!',
+      mapping: [
+        ['Dividing city into boxes', 'Quantization into Grid Cells', 'Continuous feature space split into discrete cells'],
+        ['Counting people in each box', 'Cell Summary Statistics', 'Stores count, mean, min, and max for each cell'],
+        ['Box is busy if count meets threshold', 'Density Threshold', 'Filters out low-density background cells'],
+        ['Touching busy boxes merged into zone', 'Connected Components', 'Forms clusters from dense neighboring cells'],
+        ['Checked 24 boxes instead of 50M pairs', 'O(K) vs O(N²) Complexity', 'Execution speed decoupled from point count!']
+      ],
+      idea: 'Divide an area into boxes and count what is inside. Grid-based clustering operates on cells, not raw points. Once counts are recorded, querying hotspots is ultra-fast.',
+      limits: 'Cluster borders look blocky and square because they follow grid box lines. Choosing the box size (cell resolution) requires care.',
+      realLife: 'Global weather radar systems use grid-based clustering to track rain and hurricane storm cells across satellite grid squares.',
+      quizzes: [
+        {
+          level: 'Level 1: Understand',
+          q: 'In grid-based clustering (STING), what does the computer group together?',
+          opts: [
+            'The square grid boxes (cells) that have many points inside them.',
+            'Every individual person by checking all pair-by-pair distances.',
+            'Only points that form circular balls.'
+          ],
+          correct: 0,
+          explain: 'STING divides the map into a grid of cells, calculates counts for each box, and clusters the busy cells together.'
+        },
+        {
+          level: 'Level 2: Apply',
+          q: 'If Box A has 300 people and Box B right next to it has 250 people, how does the city treat them?',
+          opts: [
+            'They merge together into one big connected busy crowd zone.',
+            'The computer deletes both boxes.',
+            'Only the box with more people survives.'
+          ],
+          correct: 0,
+          explain: 'Neighboring cells that both meet the density threshold are merged into a continuous cluster.'
+        },
+        {
+          level: 'Level 3: Think',
+          q: 'Why do telecom networks (Ncell, Nepal Telecom) use grid clustering for Big Data?',
+          opts: [
+            'Because once the grid boxes are counted, finding busy zones takes less than a millisecond even with millions of phone users.',
+            'Because cell phones can only make phone calls inside square boxes.',
+            'Because grid clustering uses zero computer memory.'
+          ],
+          correct: 0,
+          explain: 'Big Data has millions of pings. Grid clustering queries take O(K) time based on the grid resolution, not the huge data size N.'
+        }
+      ],
+      nextId: 'm6'
+    });
+    $('#reveal-card').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  draw();
+}
+
+/* ==========================================================================
+   MISSION 06: EARLY WARNING (DECISION TREES)
+   ========================================================================== */
+function renderMission6(container) {
+  container.innerHTML = `
+  ${buildTeacherDrawer({
+    say: "Have you ever played '20 Questions' where you guess an animal by asking Yes/No questions? 'Can it fly? No. Does it live in water? Yes.' That is exactly how a Decision Tree works! It asks the best question first, then follows the branch to reach an answer.",
+    concept: "A Decision Tree is a transparent flowchart. It uses past data with known answers (Supervised Learning) to build question paths that predict outcomes for new students.",
+    ask: "Why do teachers and managers love Decision Trees more than complex mathematical formulas?",
+    expected: "Because anyone can read the questions and see exactly why it reached that answer!",
+    technical: "Decision Trees are transparent white-box models that convert directly into interpretable IF-THEN rules."
+  })}
+
+  <section class="mission-hero">
+    <div>
+      <div class="mission-badge">Mission 06 · College Academic Support</div>
+      <h2>Student Success: <span>Early Warning Predictor</span></h2>
+      <p class="mission-story">
+        The academic office wants to spot students needing extra tutoring before exams. You have records for 16 past students with their known final results. Build a visual flowchart of Yes/No questions!
+      </p>
+      <div class="task-callout">
+        <div class="task-callout-icon">🎓</div>
+        <div class="task-callout-text">
+          <h3>Your Task</h3>
+          <p>Follow the interactive decision questions to predict outcomes for incoming students!</p>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">Tree Anatomy (Figure 4.1):</h4>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 4px;">🌳 <b>Root Node:</b> The very first question at the top.</p>
+      <p style="font-size: 13.5px; color: var(--muted); margin-bottom: 4px;">🌿 <b>Branches:</b> Yes / No paths leading downwards.</p>
+      <p style="font-size: 13.5px; color: var(--muted);">🍃 <b>Leaf Node:</b> The final prediction outcome (Pass or Warning).</p>
+    </div>
+  </section>
+
+  <div class="workbench">
+    <div class="canvas-panel" style="background:#fff; padding:24px;">
+      <h4 style="font-size: 13px; font-family: var(--mono); color: var(--subtle); margin-bottom: 14px;">Figure 4.1: Academic Early Warning Tree</h4>
+      
+      <!-- Interactive SVG Flowchart -->
+      <div style="background:var(--bg); border-radius:12px; padding:16px; overflow-x:auto;">
+        <svg viewBox="0 0 600 240" style="width:100%; min-width:500px; display:block; margin:0 auto;">
+          <!-- Root -->
+          <rect x="220" y="10" width="160" height="42" rx="8" fill="#4F46E5" />
+          <text x="300" y="36" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">Attendance ≥ 75%?</text>
+
+          <!-- Branches -->
+          <path d="M250 52 L150 90" stroke="#94A3B8" stroke-width="2" fill="none" />
+          <text x="180" y="72" font-size="11" font-weight="700" fill="#10B981">YES</text>
+
+          <path d="M350 52 L450 90" stroke="#94A3B8" stroke-width="2" fill="none" />
+          <text x="410" y="72" font-size="11" font-weight="700" fill="#E11D48">NO</text>
+
+          <!-- Decision Node 2 Left -->
+          <rect x="70" y="90" width="160" height="42" rx="8" fill="#fff" stroke="#4F46E5" stroke-width="2"/>
+          <text x="150" y="116" font-size="12" font-weight="800" fill="#0F172A" text-anchor="middle">Coursework ≥ 50%?</text>
+
+          <!-- Decision Node 2 Right -->
+          <rect x="370" y="90" width="160" height="42" rx="8" fill="#fff" stroke="#4F46E5" stroke-width="2"/>
+          <text x="450" y="116" font-size="12" font-weight="800" fill="#0F172A" text-anchor="middle">Midterm ≥ 60%?</text>
+
+          <!-- Terminal Leaves -->
+          <path d="M110 132 L70 170" stroke="#94A3B8" stroke-width="2" fill="none"/>
+          <rect x="10" y="170" width="120" height="38" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+          <text x="70" y="194" font-size="11" font-weight="800" fill="#065F46" text-anchor="middle">PASS (Good) 🎓</text>
+
+          <path d="M190 132 L230 170" stroke="#94A3B8" stroke-width="2" fill="none"/>
+          <rect x="170" y="170" width="120" height="38" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+          <text x="230" y="194" font-size="11" font-weight="800" fill="#92400E" text-anchor="middle">BORDERLINE ⚠️</text>
+
+          <path d="M410 132 L370 170" stroke="#94A3B8" stroke-width="2" fill="none"/>
+          <rect x="310" y="170" width="120" height="38" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+          <text x="370" y="194" font-size="10.5" font-weight="800" fill="#92400E" text-anchor="middle">WARNING ⚠️</text>
+
+          <path d="M490 132 L530 170" stroke="#94A3B8" stroke-width="2" fill="none"/>
+          <rect x="470" y="170" width="120" height="38" rx="6" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+          <text x="530" y="194" font-size="11" font-weight="800" fill="#9F1239" text-anchor="middle">HIGH RISK 🚨</text>
+        </svg>
+      </div>
+    </div>
+
+    <aside class="control-sidebar">
+      <div class="widget-section">
+        <h4>Test a New Student</h4>
+        <div style="background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px;">
+          <b style="font-size:14px;">Bikash (New Student)</b><br>
+          <span style="font-size:12.5px; color:var(--muted);">Attendance: 84% · Coursework: 65%</span>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-primary" onclick="simulateTree()">🔍 Run Bikash Through Tree</button>
+      </div>
+
+      <div id="m6-result-box" style="display:none; background:var(--emerald-light); border:1.5px solid var(--emerald); border-radius:10px; padding:12px;">
+        <b style="color:var(--emerald);">Prediction: PASS (Good) 🎓</b>
+        <p style="font-size:12.5px; color:#065F46; margin-top:4px;">
+          Path: Attendance (84% ≥ 75% → YES) → Coursework (65% ≥ 50% → YES) → Pass!
+        </p>
+      </div>
+
+      <button class="btn-primary" style="background: var(--emerald);" onclick="submitM6()">✅ Lock In Tree &amp; Complete Lab</button>
+    </aside>
+  </div>
+
+  <div id="m6-reveal-container"></div>`;
+
+  window.simulateTree = () => {
+    $('#m6-result-box').style.display = 'block';
+  };
+
+  window.submitM6 = () => {
+    APP_STATE.completed['m6'] = true;
+    persist();
+    updateNavigation('m6');
+    $('#m6-reveal-container').innerHTML = buildRevealCard({
+      icon: '🎓',
+      name: 'Decision Tree Classifier',
+      family: 'Supervised Learning · Transparent Flowchart Rules',
+      summary: 'You used past student records with known answers to build a flowchart of questions. Every path turns directly into a simple human-readable rule: "IF Attendance ≥ 75% AND Coursework ≥ 50% THEN Pass". It is transparent and explainable!',
+      mapping: [
+        ['16 students with known results', 'Labelled Training Data', 'Past examples paired with correct answers'],
+        ['First question: Attendance ≥ 75%?', 'Root Node', 'The best starting question that splits the data most cleanly'],
+        ['Yes / No paths', 'Branches', 'Outcomes of the question test leading downwards'],
+        ['Follow-up questions', 'Internal Decision Nodes', 'Questions that narrow down the prediction'],
+        ['Final Pass / Warning badges', 'Leaf Nodes', 'The final prediction outcome at the end of the branch']
+      ],
+      idea: 'Ask questions and follow the answers. Decision Trees build an intuitive flowchart from labelled data. Unlike black-box formulas, you can trace every step of why a decision was reached.',
+      limits: 'Deep trees with too many questions can memorize random quirks of training data (overfitting). Pruning or keeping trees shallow prevents this.',
+      realLife: 'Hospital emergency rooms use Decision Trees for triage: "Is the patient breathing? Is there heavy bleeding?" to decide who needs emergency doctors first.',
+      quizzes: [
+        {
+          level: 'Level 1: Understand',
+          q: 'What is the very first question at the top of a Decision Tree called?',
+          opts: [
+            'The Root Node.',
+            'The Leaf Node.',
+            'The Branch.'
+          ],
+          correct: 0,
+          explain: 'The top starting question is called the Root Node. It tests the feature that separates the data most cleanly.'
+        },
+        {
+          level: 'Level 2: Apply',
+          q: 'A new student has 80% attendance and 40% in coursework. What does Figure 4.1 predict?',
+          opts: [
+            'BORDERLINE (Attendance >= 75% -> Coursework < 50%).',
+            'PASS (Good).',
+            'HIGH RISK / FAIL.'
+          ],
+          correct: 0,
+          explain: 'Follow the flowchart: Attendance >= 75% is YES (left branch). Then Coursework >= 50% is NO (40% < 50%) -> points directly to BORDERLINE.'
+        },
+        {
+          level: 'Level 3: Think',
+          q: 'Why do hospitals and banks love using Decision Trees for medical diagnoses and loan applications?',
+          opts: [
+            'Because every decision is clear and explainable, so doctors and applicants can see the exact reasons.',
+            'Because Decision Trees never make mistakes.',
+            'Because computers can only understand trees.'
+          ],
+          correct: 0,
+          explain: 'In healthcare, law, and banking, explainability is essential. Decision Trees are transparent white-box models with clear IF-THEN rules.'
+        }
+      ],
+      nextId: 'debrief'
+    });
+    $('#reveal-card').scrollIntoView({ behavior: 'smooth' });
+  };
+}
+
+/* ==========================================================================
+   VIEW DEBRIEF: SUMMARY COMPARISONS & TROPHY CELEBRATION
+   ========================================================================== */
+function renderDebriefVictory(container) {
+  const completedCount = Object.keys(APP_STATE.completed).length;
+  container.innerHTML = `
+  <section class="mission-hero" style="grid-template-columns: 1fr; text-align: center;">
+    <div>
+      <div style="font-size: 50px; margin-bottom: 8px;">🏆</div>
+      <h2 style="font-size: 34px;">Congratulations! You Mastered <span>The 5 Clustering Families.</span></h2>
+      <p class="mission-story" style="margin: 0 auto 16px; max-width: 60ch;">
+        You solved real-world problems in Kathmandu by seeing, dragging, and discovering patterns. You now understand how machines learn both with answers (Supervised) and without answers (Unsupervised)!
+      </p>
+    </div>
+  </section>
+
+  <!-- Complete Comparison Matrix -->
+  <section style="background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px;">
+    <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 14px;">The 5 Clustering Families Side-by-Side</h3>
+    
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 13.5px;">
+        <thead>
+          <tr style="background: var(--bg); border-bottom: 1.5px solid var(--line);">
+            <th style="padding: 10px; text-align: left;">Family</th>
+            <th style="padding: 10px; text-align: left;">Mission</th>
+            <th style="padding: 10px; text-align: left;">Cluster Concept</th>
+            <th style="padding: 10px; text-align: left;">Pick k First?</th>
+            <th style="padding: 10px; text-align: left;">Cluster Shape</th>
+            <th style="padding: 10px; text-align: left;">Noise / Outliers</th>
+            <th style="padding: 10px; text-align: left;">Big Data Scaling</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom: 1px solid var(--line);">
+            <td style="padding: 10px; font-weight: 800; color: var(--primary);">K-Means</td>
+            <td style="padding: 10px;">🛵 Delivery Hubs</td>
+            <td style="padding: 10px;">Nearest mean centroid</td>
+            <td style="padding: 10px;"><b>Yes (k)</b></td>
+            <td style="padding: 10px;">Spherical blobs</td>
+            <td style="padding: 10px; color: var(--accent);">Vulnerable (distorts mean)</td>
+            <td style="padding: 10px; color: var(--emerald);">Fast O(N)</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--line);">
+            <td style="padding: 10px; font-weight: 800; color: #7C3AED;">Hierarchical</td>
+            <td style="padding: 10px;">🎒 Holiday Tours</td>
+            <td style="padding: 10px;">Branch of dendrogram tree</td>
+            <td style="padding: 10px;"><b>No (cut later)</b></td>
+            <td style="padding: 10px;">Depends on linkage</td>
+            <td style="padding: 10px; color: var(--accent);">Trapped in tree</td>
+            <td style="padding: 10px; color: var(--accent);">Slow O(N²)</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--line);">
+            <td style="padding: 10px; font-weight: 800; color: var(--amber);">GMM</td>
+            <td style="padding: 10px;">⚡ Smart Meters</td>
+            <td style="padding: 10px;">Gaussian bell curve probability</td>
+            <td style="padding: 10px;"><b>Yes (k)</b></td>
+            <td style="padding: 10px;">Elliptical clouds</td>
+            <td style="padding: 10px; color: var(--emerald);">Soft probabilities</td>
+            <td style="padding: 10px;">Medium (EM)</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--line);">
+            <td style="padding: 10px; font-weight: 800; color: var(--emerald);">DBSCAN</td>
+            <td style="padding: 10px;">🚨 Earthquake Rescue</td>
+            <td style="padding: 10px;">Connected dense points</td>
+            <td style="padding: 10px;"><b>No (ε, MinPts)</b></td>
+            <td style="padding: 10px;"><b>Arbitrary curves &amp; rings</b></td>
+            <td style="padding: 10px; color: var(--emerald);"><b>Explicitly flags -1 noise</b></td>
+            <td style="padding: 10px;">Medium O(N log N)</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px; font-weight: 800; color: var(--accent);">STING</td>
+            <td style="padding: 10px;">🗺️ Crowd Heatmap</td>
+            <td style="padding: 10px;">Connected high-density grid cells</td>
+            <td style="padding: 10px;"><b>No (cell size)</b></td>
+            <td style="padding: 10px;">Blocky grid cells</td>
+            <td style="padding: 10px; color: var(--emerald);">Filters quiet cells</td>
+            <td style="padding: 10px; color: var(--emerald);"><b>Ultra Fast O(K)</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Two Meanings of Clustering -->
+  <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+    <div style="background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 15px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">🖥️ Server Clustering (Hardware)</h4>
+      <p style="font-size: 13.5px; color: var(--ink); line-height: 1.5;">Linking multiple physical computers together with network cables so they act as one single super-reliable computer system.</p>
+    </div>
+    <div style="background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-md); padding: 18px;">
+      <h4 style="font-size: 15px; font-weight: 800; color: #7C3AED; margin-bottom: 6px;">📊 Data Mining Clustering (Algorithms)</h4>
+      <p style="font-size: 13.5px; color: var(--ink); line-height: 1.5;">Grouping similar pieces of unlabelled data together based on their features to discover hidden natural patterns.</p>
+    </div>
+  </section>
+
+  <div style="text-align: center; margin-top: 20px;">
+    <a class="btn-primary" style="width: auto; padding: 12px 32px; display: inline-flex;" href="#start">Restart All Missions ↺</a>
+  </div>`;
+}
+
+/* ==========================================================================
+   INITIAL BOOTSTRAP
+   ========================================================================== */
+navigate();
+</script>
+</body>
+</html>

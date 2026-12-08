@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Big Data Storage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --c5: #6b5b95;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .wrap {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 20px 90px;
+  }
+
+  .print-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+  }
+
+  .print-badge {
+    font-size: 0.85rem;
+    color: #55707d;
+    font-weight: 600;
+  }
+
+  .btn-print {
+    background: var(--sky-deep);
+    color: #ffffff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(46, 111, 142, 0.25);
+    transition: background 0.2s;
+  }
+
+  .btn-print:hover {
+    background: #235872;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 40px 20px 30px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 2rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.18rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 22px 26px 18px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .key-line, .life {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  }
+
+  .figure svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .figure img {
+    max-width: 480px;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(30, 60, 80, 0.15);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .figure-caption {
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  th {
+    font-family: 'Merriweather', serif;
+    background: var(--sky-deep);
+    color: white;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+
+  td {
+    background: white;
+    padding: 10px 12px;
+    font-size: 0.89rem;
+    border-bottom: 1px solid #e2edf3;
+    vertical-align: top;
+  }
+
+  td:first-child { font-weight: 600; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .five-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.94rem;
+    margin: 0 0 6px;
+    color: var(--c);
+  }
+
+  .mini-card p {
+    margin: 0 0 4px;
+    font-size: 0.88rem;
+  }
+
+  .mini-card .tiny-note {
+    font-size: 0.79rem;
+    color: #6c8896;
+    margin-top: 4px;
+  }
+
+  .recap-list {
+    margin: 10px 0 0;
+    padding-left: 20px;
+  }
+
+  .recap-list li {
+    margin-bottom: 8px;
+    font-size: 0.93rem;
+  }
+
+  hr.divider {
+    border: none;
+    height: 1px;
+    background: #cfe1ea;
+    margin: 34px 0;
+  }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 26px 26px;
+    margin-top: 14px;
+  }
+
+  .quiz-section h3 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.15rem;
+    color: var(--sky-deep);
+  }
+
+  .quiz-section ol { padding-left: 22px; }
+  .quiz-section li { margin-bottom: 14px; font-size: 0.94rem; }
+
+  .qa-block {
+    background: #ffffff;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--sky-deep);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  .qa-question {
+    font-weight: 700;
+    color: var(--sky-deep);
+    margin-bottom: 4px;
+    font-size: 0.93rem;
+  }
+
+  .qa-answer {
+    color: #334e5a;
+    font-size: 0.89rem;
+  }
+
+  .next-note {
+    background: #fff8e6;
+    border: 1px solid #f0d9a8;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 0.92rem;
+    margin-top: 16px;
+    color: #6b5620;
+  }
+
+  .one-minute {
+    background: #edf7f6;
+    border: 1px solid #bce1dc;
+    border-left: 5px solid var(--c2);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 14px;
+    font-size: 0.95rem;
+    color: #1e3d38;
+    font-style: italic;
+  }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.88rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.5rem; }
+    .grid2, .five-grid { grid-template-columns: 1fr; }
+    .figure img { max-width: 100%; }
+  }
+
+  @media print {
+    .print-bar { display: none !important; }
+    body { background: #ffffff !important; }
+    .wrap { max-width: 100% !important; padding: 0 !important; }
+    .card, .mini-card, .quiz-section, .figure { page-break-inside: avoid; }
+    @page { size: A4; margin: 15mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Printable Top Bar -->
+  <div class="print-bar">
+    <span class="print-badge">Module: Working with Data &bull; Week 2: Big Data Ecosystem</span>
+    <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- Hero Header -->
+  <div class="hero">
+    <h1>Lesson 2: Big Data Storage</h1>
+    <p>Now that we know Big Data is huge, fast, and diverse, the immediate question arises: <em>Where on earth do we store all of it?</em> This lesson explores distributed storage, data warehouses, data lakes, and NoSQL databases.</p>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 1. LEARNING OBJECTIVES ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">1. Learning Objectives</h2>
+    <div class="card">
+      <p>By the end of this lesson, you will be able to explain the core concepts in your own words:</p>
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Identify Storage Limits</h4>
+          <p>Explain why traditional single-server SQL databases fail when storing petabyte-scale data.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Distributed Storage</h4>
+          <p>Describe how files are partitioned across multiple connected computer nodes.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. Warehouse vs. Lake</h4>
+          <p>Clearly distinguish between a structured Data Warehouse and an unorganized Data Lake.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>4. Fault Tolerance</h4>
+          <p>Explain how replication protects distributed data against hardware crashes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 2. REAL-LIFE SITUATION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">2. A Real-Life Situation: Where Does Spotify Put Everything?</h2>
+    <div class="card">
+      <p>Consider Spotify operating worldwide with over 600 million active listeners:</p>
+      
+      <div class="life" style="--c: var(--c2)">
+        <strong>Every single day, Spotify must store:</strong>
+        <ul style="margin: 6px 0 0; padding-left: 20px;">
+          <li><strong>Over 100 million songs and podcasts:</strong> Huge raw audio files.</li>
+          <li><strong>Billions of streaming click events:</strong> When did you pause? Which song did you skip after 3 seconds?</li>
+          <li><strong>User profile information:</strong> Usernames, payment subscriptions, passwords, and billing addresses.</li>
+          <li><strong>Social interactions:</strong> Shared playlist links, follower counts, and artist album covers.</li>
+        </ul>
+      </div>
+
+      <p>There is no single computer or hard drive in the world big enough to store all of this. Furthermore, if that single computer broke down, Spotify would go offline globally. To survive, Spotify must split and store this data across thousands of collaborating servers around the globe.</p>
+      <div class="key-line">This leads directly to the core principle of Big Data: <strong>Distributed Storage</strong>.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 3. WHAT IS THE TOPIC? ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">3. What is Big Data Storage?</h2>
+    <div class="card">
+      <p><strong>Big Data Storage</strong> refers to systems and architectures designed to store massive, rapidly expanding volumes of structured, semi-structured, and unstructured data across a network of connected computers (clusters).</p>
+      
+      <p>In simple words: Instead of buying one impossibly giant and expensive hard drive, Big Data storage connects hundreds of ordinary computers together so they act like <strong>one single, massive, shared storage system</strong>.</p>
+
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>Traditional Storage Mindset</h4>
+          <p>One powerful server with attached hard drives. If data outgrows the drive, you must buy a bigger drive (Scale-Up).</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Big Data Storage Mindset</h4>
+          <p>A cluster of standard computers working together. If data grows, you simply plug in 5 more computers (Scale-Out).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 4. WHY DO WE NEED IT? ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">4. Problems with Traditional Storage Systems</h2>
+    <div class="card">
+      <p>Why can't organizations just stick with standard files or traditional SQL databases (like MySQL, PostgreSQL, or Oracle)?</p>
+
+      <div class="five-grid">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Hardware Ceilings</h4>
+          <p>A single computer has physical limits on how many terabytes of RAM and disk space can fit on one motherboard.</p>
+        </div>
+
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Rigid Schemas</h4>
+          <p>SQL databases require fixed rows and columns. They reject raw video clips, sensor signals, and messy unformatted JSON.</p>
+        </div>
+
+        <div class="mini-card" style="--c: var(--c3)">
+          <h4>3. Single Point of Failure</h4>
+          <p>If your entire company's data lives on one centralized server and its power supply burns out, your whole company halts.</p>
+        </div>
+
+        <div class="mini-card" style="--c: var(--c4)">
+          <h4>4. Extreme Financial Cost</h4>
+          <p>Building specialized supercomputers with massive storage is exponentially more expensive than using clusters of standard machines.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 5. HOW DISTRIBUTED STORAGE WORKS ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">5. How Distributed Storage Works: Partitioning & Replication</h2>
+    <div class="card">
+      <p>Distributed storage relies on two fundamental concepts that every student must understand:</p>
+
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Partitioning (Sharding)</h4>
+          <p>A giant 600 GB file is sliced into smaller manageable chunks (e.g., 128 MB blocks) and distributed across different worker computers in the network.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Replication (Fault Tolerance)</h4>
+          <p>Every chunk is automatically copied and saved onto at least three different worker nodes. If one machine catches fire, your data is completely safe!</p>
+        </div>
+      </div>
+
+      <div class="figure">
+        <svg viewBox="0 0 540 180" xmlns="http://www.w3.org/2000/svg">
+          <!-- Master Node -->
+          <rect x="200" y="10" width="140" height="42" rx="6" fill="#2e6f8e" stroke="#1f4b61" stroke-width="2"/>
+          <text x="270" y="28" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#ffffff">Master / Name Node</text>
+          <text x="270" y="42" text-anchor="middle" font-size="9" font-family="Source Sans 3" fill="#d2e7f2">Keeps directory map of chunks</text>
+
+          <!-- Connector lines -->
+          <line x1="230" y1="52" x2="80" y2="95" stroke="#2e6f8e" stroke-width="2"/>
+          <line x1="270" y1="52" x2="270" y2="95" stroke="#2e6f8e" stroke-width="2"/>
+          <line x1="310" y1="52" x2="460" y2="95" stroke="#2e6f8e" stroke-width="2"/>
+
+          <!-- Worker Node 1 -->
+          <rect x="20" y="95" width="120" height="65" rx="6" fill="#eef6fb" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="80" y="115" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#2f8f7a">Worker Node 1</text>
+          <rect x="35" y="125" width="40" height="20" rx="3" fill="#2f8f7a"/>
+          <text x="55" y="139" text-anchor="middle" font-size="9" fill="#fff" font-family="Source Sans 3">Chunk A</text>
+          <rect x="85" y="125" width="40" height="20" rx="3" fill="#2f8f7a"/>
+          <text x="105" y="139" text-anchor="middle" font-size="9" fill="#fff" font-family="Source Sans 3">Chunk B</text>
+
+          <!-- Worker Node 2 -->
+          <rect x="210" y="95" width="120" height="65" rx="6" fill="#eef6fb" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="270" y="115" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#2f8f7a">Worker Node 2</text>
+          <rect x="225" y="125" width="40" height="20" rx="3" fill="#2f8f7a"/>
+          <text x="245" y="139" text-anchor="middle" font-size="9" fill="#fff" font-family="Source Sans 3">Chunk B</text>
+          <rect x="275" y="125" width="40" height="20" rx="3" fill="#2f8f7a"/>
+          <text x="295" y="139" text-anchor="middle" font-size="9" fill="#fff" font-family="Source Sans 3">Chunk C</text>
+
+          <!-- Worker Node 3 -->
+          <rect x="400" y="95" width="120" height="65" rx="6" fill="#eef6fb" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="460" y="115" text-anchor="middle" font-size="11" font-weight="700" font-family="Source Sans 3" fill="#2f8f7a">Worker Node 3</text>
+          <rect x="415" y="125" width="40" height="20" rx="3" fill="#2f8f7a"/>
+          <text x="435" y="139" text-anchor="middle" font-size="9" fill="#fff" font-family="Source Sans 3">Chunk A</text>
+          <rect x="465" y="125" width="40" height="20" rx="3" fill="#2f8f7a"/>
+          <text x="485" y="139" text-anchor="middle" font-size="9" fill="#fff" font-family="Source Sans 3">Chunk C</text>
+        </svg>
+        <div class="figure-caption">Figure 2.1: Distributed storage architecture. Data chunks are replicated across worker nodes so no single machine failure loses data.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 6. DATA WAREHOUSE VS DATA LAKE ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">6. Data Warehouse vs. Data Lake: An Essential Distinction</h2>
+    <div class="card">
+      <p>Modern organizations store data in two primary specialized repositories: <strong>Data Warehouses</strong> and <strong>Data Lakes</strong>. Students must understand they serve completely different purposes:</p>
+
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>Data Warehouse (Clean & Organized)</h4>
+          <p>Stores data that has already been cleaned, filtered, and organized into structured tables. Ideal for business managers running financial sales reports.</p>
+          <div class="tiny-note">Analogy: Bottled drinking water from a clean store shelf.</div>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Data Lake (Raw & Flexible)</h4>
+          <p>A massive central pool that holds raw data in its native format—whether structured, JSON, audio, or logs. Nothing is thrown away.</p>
+          <div class="tiny-note">Analogy: A natural freshwater lake where water flows in directly from rain and rivers.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 7. REAL-WORLD EXAMPLES ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">7. Three Realistic Industry Storage Examples</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>1. Global E-Commerce (Daraz / Amazon)</h4>
+          <p>Raw click streams, browser cookies, and search terms pour into a <strong>Data Lake</strong> in real time. Simultaneously, verified payment receipts and inventory numbers are stored in a <strong>Data Warehouse</strong> for accounting.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>2. Smart Healthcare & Hospitals</h4>
+          <p>Patient blood pressures and appointment dates sit in relational SQL tables, while high-resolution CT scans and raw genetic DNA sequences are saved in <strong>distributed cloud object storage</strong>.</p>
+        </div>
+      </div>
+      <div class="mini-card" style="--c: var(--c3); margin-top: 12px;">
+        <h4>3. Social Media Platforms (Instagram & TikTok)</h4>
+        <p>User credentials and billing use relational SQL; uploaded MP4 video files sit on distributed cloud storage; and user interaction event logs are saved into scalable <strong>Data Lakes</strong> for algorithm training.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 8. COMPARISON TABLES ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">8. Comparison: Traditional Database vs. Data Warehouse vs. Data Lake</h2>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Feature</th>
+          <th>Traditional Database (RDBMS)</th>
+          <th>Data Warehouse</th>
+          <th>Data Lake</th>
+        </tr>
+        <tr>
+          <td>Primary Purpose</td>
+          <td>Handling day-to-day live transactions (OLTP)</td>
+          <td>Historical reporting & business intelligence (OLAP)</td>
+          <td>Storing massive raw data for future exploration & AI</td>
+        </tr>
+        <tr>
+          <td>Data State</td>
+          <td>Clean, structured tables</td>
+          <td>Cleaned, transformed, highly structured</td>
+          <td>Completely raw, unprocessed (as-is)</td>
+        </tr>
+        <tr>
+          <td>Data Types</td>
+          <td>Strictly structured rows & columns</td>
+          <td>Relational structured tables</td>
+          <td>Structured, semi-structured, audio, video, logs</td>
+        </tr>
+        <tr>
+          <td>Schema Rule</td>
+          <td><strong>Schema-on-Write</strong> (Defined before saving)</td>
+          <td><strong>Schema-on-Write</strong> (Carefully planned schema)</td>
+          <td><strong>Schema-on-Read</strong> (Organized only when needed)</td>
+        </tr>
+        <tr>
+          <td>Primary Users</td>
+          <td>App developers, cashiers, bank clerks</td>
+          <td>Business analysts, executives, managers</td>
+          <td>Data scientists, Big Data engineers, ML researchers</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 9. RELATIONSHIP WITH PREVIOUS & NEXT TOPICS ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">9. Where Does This Topic Fit in the Story?</h2>
+    <div class="card">
+      <p>Connecting the puzzle pieces of the Big Data journey:</p>
+      <div class="life" style="--c: var(--c2)">
+        <strong>The Big Picture Journey:</strong><br>
+        Traditional Data &rarr; What is Big Data? (Lesson 1) &rarr; <strong>How is Big Data Stored? (Lesson 2)</strong> &rarr; How do we extract & prepare this data? (Lesson 3: ETL & Lesson 4: ELT) &rarr; Big Data Analytics &rarr; Data Mining.
+      </div>
+      <div class="next-note">
+        <strong>Next up in Lesson 3:</strong> Now that our raw data is safely stored across distributed disks and lakes, how do we clean, transform, and move it into systems where analysts can use it? That brings us to <strong>ETL (Extract, Transform, Load)</strong>!
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 10. COMMON MISCONCEPTIONS ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">10. Common Beginner Misconceptions</h2>
+    <div class="card">
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 1: "A Data Warehouse and a Data Lake are just two names for the same storage."</strong><br>
+        <em>Correction:</em> A Data Warehouse stores carefully cleaned, structured data for business reporting (Schema-on-Write). A Data Lake stores raw, untouched data in all formats for data science (Schema-on-Read).
+      </div>
+
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 2: "A Data Lake is just an unorganized messy folder where data is dumped."</strong><br>
+        <em>Correction:</em> While it holds raw data, a properly managed Data Lake has metadata catalogs, access security, and indexing. If left unmanaged, it becomes a useless "Data Swamp".
+      </div>
+
+      <div class="life" style="--c: #d9534f; background: #fff5f5; border-left-color: #d9534f;">
+        <strong>Misconception 3: "Distributed storage requires expensive supercomputers."</strong><br>
+        <em>Correction:</em> Distributed architectures are deliberately designed to run on standard, low-cost commercial computers connected over a normal local network.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 11. CLASSROOM QUESTIONS ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">11. Conceptual Classroom Questions</h2>
+    <div class="card">
+      <div class="qa-block">
+        <div class="qa-question">Q1: "Why would a bank keep customer balances in a traditional relational database, but keep website click logs in a Data Lake?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> Bank balances require absolute accuracy, strict column rules, and zero transactional errors (ACID compliance in SQL). Website clicks arrive in billions of loose events that would overwhelm an SQL table and don't need strict schemas.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q2: "What is the difference between Schema-on-Write and Schema-on-Read?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> <em>Schema-on-Write</em> (Data Warehouse/SQL) forces data to fit strict predefined columns before saving it. <em>Schema-on-Read</em> (Data Lake) saves the raw data immediately as-is, and applies structure only when a query reads it.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q3: "If one worker node in a 50-node distributed cluster suffers a hardware crash, does the user lose their files?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> No. Because of automatic replication (typically 3 copies), the master node immediately directs traffic to the remaining healthy copies on other nodes.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q4: "Why can't we use a Data Lake to run the live checkout counter at a grocery store?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> A checkout register needs immediate, millisecond, row-level updates to update inventory and card balances. Data Lakes are designed for massive batch storage and analytical queries, not instantaneous point-of-sale transactions.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question">Q5: "Why do modern organizations use Cloud Object Storage (like AWS S3 or Google Cloud Storage) as their underlying Data Lake?"</div>
+        <div class="qa-answer"><strong>Answer:</strong> Cloud Object Storage provides virtually infinite storage capacity, automatically handles hardware replication across data centers, and allows companies to pay only for the exact storage they consume.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 12. SHORT CLASSROOM ACTIVITY ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">12. Quick Classroom Activity (8 Minutes)</h2>
+    <div class="card">
+      <p><strong>Storage Architect Challenge (Pair Exercise):</strong></p>
+      <p>You have been hired as the storage architect for a smart hospital. You must decide where to store each of the following 3 datasets:</p>
+      <ul class="recap-list">
+        <li><strong>Dataset A:</strong> Patient billing and insurance payment transactions.</li>
+        <li><strong>Dataset B:</strong> High-resolution MRI and X-ray brain scan images.</li>
+        <li><strong>Dataset C:</strong> Quarterly financial summary reports for hospital executives.</li>
+      </ul>
+      <p>For each dataset, choose between <strong>Traditional RDBMS</strong>, <strong>Data Warehouse</strong>, or <strong>Data Lake</strong>, and give a 1-sentence reason why!</p>
+      <div class="key-line">Time: 5 minutes to discuss with your neighbor, 3 minutes to share!</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 13. UNDERSTANDING QUESTIONS ================= -->
+  <div class="quiz-section">
+    <h3>13. Understanding Questions & Model Answers</h3>
+
+    <p><strong>Core Concept Questions:</strong></p>
+    <div class="qa-block">
+      <div class="qa-question">1. Explain the concept of "Distributed Storage" using a simple analogy.</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> Instead of asking one single student to carry a massive 500-kg crate of books (which is impossible), we divide the books into 50 smaller boxes and have 50 students carry one box each over a network. In computing, a large dataset is split into chunks and stored across many networked computers (nodes).</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">2. What are the key differences between a Data Warehouse and a Data Lake?</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> A Data Warehouse stores cleaned, structured, and pre-modeled data for historical business reporting (Schema-on-Write). A Data Lake stores raw, unprocessed data in its original format (structured, semi-structured, audio, video) for exploratory data science and machine learning (Schema-on-Read).</div>
+    </div>
+
+    <div class="qa-block">
+      <div class="qa-question">3. What does "Replication" mean in distributed storage and why is it essential?</div>
+      <div class="qa-answer"><strong>Model Answer:</strong> Replication means creating multiple copies (usually 3) of every data chunk and saving them on different physical computers in the cluster. It ensures fault tolerance: if one machine crashes, the data remains accessible from the remaining copies.</div>
+    </div>
+
+    <p style="margin-top: 18px;"><strong>Applied Scenario Question:</strong></p>
+    <div class="qa-block">
+      <div class="qa-question">A ride-hailing company (like Uber) collects driver GPS locations, passenger credit card payments, and annual business revenue summaries. Explain which storage approach is most appropriate for each of these three data types.</div>
+      <div class="qa-answer"><strong>Model Answer Outline:</strong>
+        <br>&bull; <strong>Passenger credit card payments:</strong> Traditional Relational Database (SQL), because transactions require strict consistency, ACID guarantees, and zero tolerance for balance errors.
+        <br>&bull; <strong>Streaming driver GPS coordinates:</strong> Data Lake (or distributed streaming storage), because millions of location points arrive per second and need high-speed ingestion without fixed table schemas.
+        <br>&bull; <strong>Annual business revenue summaries:</strong> Data Warehouse, because finance managers need curated, structured, and pre-calculated historical reports to make strategic business decisions.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= 14. SUMMARY & ONE-MINUTE EXPLANATION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">14. Lesson Summary & One-Minute Pitch</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>Big Data Storage</strong> uses clusters of networked computers rather than a single expensive machine.</li>
+        <li><strong>Partitioning:</strong> Slicing large files into smaller chunks distributed across nodes.</li>
+        <li><strong>Replication:</strong> Keeping multiple copies of every chunk to guarantee fault tolerance when hardware fails.</li>
+        <li><strong>Data Warehouse:</strong> Organized, cleaned, structured repository designed for business reporting (Schema-on-Write).</li>
+        <li><strong>Data Lake:</strong> Vast central pool holding raw, unprocessed data in all formats (Schema-on-Read).</li>
+        <li><strong>Storage Harmony:</strong> Organizations don't pick just one; they use transactional databases for live apps, Data Warehouses for clean reports, and Data Lakes for raw big data.</li>
+      </ul>
+
+      <div class="one-minute">
+        <strong>The 60-Second Student Elevator Pitch:</strong><br>
+        "When data gets too big for a single computer, we use distributed storage to slice the data into chunks and spread them across a network of normal computers, keeping multiple copies so nothing is lost if a machine crashes. For structured business reports, we organize data into a clean Data Warehouse. And for raw, diverse data like logs, video, and streaming events, we store it in a flexible Data Lake."
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Working with Data &bull; Week 2 Lesson Series
+  </div>
+
+</div>
+</body>
+</html>

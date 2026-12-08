@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Working With Data — Week 4, Lesson 5: Temporary Tables &amp; Integrated Capstone.">
+<title>Lesson 5: Temporary Tables &amp; Integrated Capstone</title>
+<style>
+:root{--blue:#285fc5;--navy:#172b4d;--ink:#253247;--muted:#607087;--line:#dce4ef;--paper:#fff;--wash:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.7}
+.page{width:min(940px,calc(100% - 32px));margin:32px auto}
+.sheet{background:var(--paper);padding:clamp(22px,5vw,58px);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 35px rgba(25,45,75,.07)}
+h1{margin:28px 0;padding:22px 26px;border-radius:8px;background:var(--blue);color:white;font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.2}
+h2{margin:34px 0 16px;padding:12px 18px;border-radius:7px;background:var(--blue);color:white;font-size:1.22rem;line-height:1.35}
+h3{margin:22px 0 10px;color:var(--navy);font-size:1.05rem}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfe;border:1px solid var(--line);border-radius:6px;padding:15px 18px;margin:14px 0 20px;color:#172b4d;font:.92rem/1.65 Consolas,"Courier New",monospace}
+code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid #e1e5eb;border-radius:3px;padding:1px 4px;font-size:.92em}
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f4f7fb;color:var(--navy);font-weight:700}
+tbody tr:nth-child(even){background:#fbfcfe}
+figure{margin:22px auto 28px;text-align:center}
+figure img{display:block;max-width:100%;max-height:450px;width:auto;height:auto;margin:0 auto;border:1px solid var(--line);border-radius:6px;object-fit:contain}
+figcaption{margin-top:9px;color:var(--muted);font-size:.88rem;font-style:italic}
+.callout{margin:18px 0;padding:14px 18px;background:#f1f6ff;border-left:4px solid var(--blue);border-radius:0 7px 7px 0}
+@media(max-width:620px){.page{width:calc(100% - 16px);margin:8px auto}.sheet{padding:20px 15px}table{font-size:.84rem}th,td{padding:7px}pre{font-size:.82rem;padding:12px}}
+@media print{body{background:#fff}.page{width:100%;margin:0}.sheet{border:0;box-shadow:none;padding:12mm}h1,h2,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}figure,pre,h2,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="page"><article class="sheet">
+<h1>Lesson 5: Temporary Tables &amp; Integrated Capstone</h1>
+
+<p>During complex analytical procedures, you often need to store intermediate query results, calculate multi-pass averages, or filter subsets of records without cluttering the permanent database schema. For this purpose, MySQL provides <strong>Temporary Tables</strong>.</p>
+
+<h2>1. What is a Temporary Table?</h2>
+<p>A temporary table is a table created on-the-fly that exists only within the lifetime of your active connection session:</p>
+<ul>
+  <li>It is visible exclusively to the client session that created it (other concurrent users cannot see or query your temp table).</li>
+  <li>When you close your database connection or exit MySQL Workbench, MySQL automatically drops the temporary table and frees up server memory.</li>
+  <li>It can even share the same name as a permanent table; while open, the temp table temporarily “shadows” (overrides) the permanent table for your session.</li>
+</ul>
+
+<h2>2. Creating and Using Temporary Tables</h2>
+<p>You can create a temporary table explicitly with columns, or populate it directly from a <code>SELECT</code> query:</p>
+
+<pre><code>-- 1. Create a temporary table containing departmental summary metrics:
+CREATE TEMPORARY TABLE temp_dept_stats AS
+SELECT department,
+       COUNT(*) AS total_students,
+       ROUND(AVG(gpa), 2) AS dept_avg_gpa
+FROM students
+GROUP BY department;
+
+-- 2. Query the temporary table just like a regular table:
+SELECT * FROM temp_dept_stats
+WHERE dept_avg_gpa >= 3.20;
+
+-- 3. You can join the temporary table with permanent tables:
+SELECT s.full_name, s.department, s.gpa, t.dept_avg_gpa
+FROM students s
+INNER JOIN temp_dept_stats t ON s.department = t.department
+WHERE s.gpa > t.dept_avg_gpa;</code></pre>
+
+<h2>3. Using Temporary Tables Inside Stored Procedures</h2>
+<p>Temporary tables are heavily utilized inside stored procedures to stage data during multi-step ETL or reporting jobs:</p>
+
+<pre><code>DELIMITER //
+CREATE PROCEDURE ProcessDepartmentAudit()
+BEGIN
+    -- Create temp table to stage high-achieving records:
+    CREATE TEMPORARY TABLE IF NOT EXISTS temp_honors_students AS
+    SELECT student_id, full_name, department, gpa
+    FROM students
+    WHERE gpa >= 3.50;
+    
+    -- Return the staged report:
+    SELECT * FROM temp_honors_students ORDER BY gpa DESC;
+    
+    -- Clean up explicitly (or let session disconnect handle it):
+    DROP TEMPORARY TABLE IF EXISTS temp_honors_students;
+END //
+DELIMITER ;
+
+-- Execute procedure:
+CALL ProcessDepartmentAudit();</code></pre>
+
+<h2>4. The Four-Week Integrated Capstone</h2>
+<p>You have now mastered the complete foundational curriculum for <strong>ST4004CMD – Working with Data</strong>:</p>
+
+<ol>
+  <li><strong>Week 1:</strong> MySQL Architecture, Data Types, <code>SELECT</code>, and single-condition <code>WHERE</code> filtering.</li>
+  <li><strong>Week 2:</strong> Multi-condition logic (<code>AND</code>, <code>OR</code>, <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>), sorting with <code>ORDER BY</code>, pagination with <code>LIMIT/OFFSET</code>, and group aggregations with <code>GROUP BY</code> and <code>HAVING</code>.</li>
+  <li><strong>Week 3:</strong> Relational schema design, Primary and Foreign Keys, referential integrity with <code>ON DELETE CASCADE</code>, <code>INNER JOIN</code>, <code>LEFT JOIN</code>, and introductory Subqueries.</li>
+  <li><strong>Week 4:</strong> ACID Transaction Management (<code>START TRANSACTION</code>, <code>COMMIT</code>, <code>ROLLBACK</code>), partial recovery with <code>SAVEPOINT</code>, and database programmability with Stored Procedures, Functions, and Temporary Tables.</li>
+</ol>
+
+</article></main>
+</body>
+</html>

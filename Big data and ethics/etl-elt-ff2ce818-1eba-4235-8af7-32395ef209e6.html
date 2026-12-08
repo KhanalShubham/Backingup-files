@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETL and ELT in Big Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --sky: #eef6fb;
+    --sky-deep: #2e6f8e;
+    --ink: #1f2f38;
+    --c1: #2e6f8e;
+    --c2: #2f8f7a;
+    --c3: #4a5a9e;
+    --c4: #1d7d80;
+    --card-bg: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background: #f4f9fc;
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    line-height: 1.7;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 90px; }
+
+  .hero {
+    text-align: center;
+    padding: 55px 20px 35px;
+    border-bottom: 3px solid var(--sky-deep);
+  }
+  .hero h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.95rem;
+    color: var(--sky-deep);
+    margin: 0 0 10px;
+  }
+  .hero p {
+    font-size: 1.02rem;
+    color: #45606d;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  h2.section-title {
+    font-family: 'Merriweather', serif;
+    font-size: 1.2rem;
+    margin-top: 10px;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 20px 24px 16px;
+    margin: 0 0 20px;
+    box-shadow: 0 2px 10px rgba(30,60,80,0.06);
+    border: 1px solid #dbe8ef;
+    border-left: 5px solid var(--c);
+  }
+  .card p { margin: 8px 0; }
+  .card strong { color: var(--c); }
+
+  .icebreaker, .life, .key-line {
+    background: #f3f8fb;
+    border-left: 3px solid var(--c, var(--sky-deep));
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 0.95rem;
+  }
+
+  .figure {
+    background: #f7fbfd;
+    border: 1px solid #cfe1ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .figure svg { max-width: 100%; height: auto; }
+  .figure-caption {
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: #55707d;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th {
+    font-family: 'Merriweather', serif;
+    background: var(--sky-deep);
+    color: white;
+    padding: 9px 12px;
+    text-align: left;
+    font-size: 0.89rem;
+    font-weight: 400;
+  }
+  td {
+    background: white;
+    padding: 9px 12px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid #e2edf3;
+    vertical-align: top;
+  }
+  td:first-child { font-weight: 600; }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .mini-card {
+    background: white;
+    border: 1px solid #dbe8ef;
+    border-left: 4px solid var(--c);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .mini-card h4 {
+    font-family: 'Merriweather', serif;
+    font-size: 0.95rem;
+    margin: 0 0 6px;
+    color: var(--c);
+  }
+  .mini-card p { margin: 0; font-size: 0.88rem; }
+  .mini-card .step-mini { margin: 6px 0 0; font-size: 0.8rem; color: #55707d; }
+
+  .code-box {
+    background: #1f2f38;
+    color: #e8f4fb;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin: 10px 0;
+    display: inline-block;
+    text-align: left;
+  }
+
+  .recap-list { margin: 10px 0 0; padding-left: 20px; }
+  .recap-list li { margin-bottom: 8px; font-size: 0.93rem; }
+
+  hr.divider { border: none; height: 1px; background: #cfe1ea; margin: 34px 0; }
+
+  .quiz-section {
+    background: #eaf3f8;
+    border: 1px solid #cfe1ea;
+    border-radius: 10px;
+    padding: 26px 26px;
+    margin-top: 10px;
+  }
+  .quiz-section h2 {
+    font-family: 'Merriweather', serif;
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: var(--sky-deep);
+  }
+  .quiz-section ol { padding-left: 22px; }
+  .quiz-section li { margin-bottom: 12px; font-size: 0.95rem; }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 40px;
+    font-size: 0.88rem;
+    color: #6c8896;
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.45rem; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>ETL and ELT in Big Data</h1>
+    <p>Raw data is rarely ready to use straight away. This lesson covers the two common patterns for cleaning and moving data before it's analyzed.</p>
+  </div>
+
+  <div class="icebreaker" style="border-left-color:#2e6f8e;">
+    <b>Core Principle:</b> Raw data from disparate operational systems is inherently fragmented and unstandardized. Integration pipelines (ETL and ELT) extract, clean, and structure scattered datasets into centralized storage suitable for reliable analytical processing.
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHY NEEDED ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">Why Do We Need This?</h2>
+    <div class="card">
+      <p>Data collected from different sources often contains errors, duplicates, inconsistent formats, or unnecessary information. Before it can be analyzed properly, it usually needs to be <strong>cleaned, organized, and transformed</strong>. This is what ETL and ELT are for.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHAT IS ETL ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">1. What is ETL?</h2>
+    <div class="card">
+      <p><strong>ETL</strong> stands for <strong>Extract, Transform, Load</strong> — data is collected from different sources, cleaned and reshaped, and then loaded into a target system.</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 500 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="100" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="60" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Data Sources</text>
+
+          <line x1="110" y1="50" x2="145" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="145,50 135,44 135,56" fill="#2f8f7a"/>
+
+          <rect x="145" y="30" width="95" height="40" rx="6" fill="#2f8f7a"/>
+          <text x="192" y="53" text-anchor="middle" fill="white" font-size="10" font-family="Source Sans 3">Extract</text>
+
+          <line x1="240" y1="50" x2="275" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="275,50 265,44 265,56" fill="#2f8f7a"/>
+
+          <rect x="275" y="30" width="95" height="40" rx="6" fill="#2f8f7a"/>
+          <text x="322" y="53" text-anchor="middle" fill="white" font-size="10" font-family="Source Sans 3">Transform</text>
+
+          <line x1="370" y1="50" x2="405" y2="50" stroke="#2f8f7a" stroke-width="2"/>
+          <polygon points="405,50 395,44 395,56" fill="#2f8f7a"/>
+
+          <rect x="405" y="30" width="85" height="40" rx="6" fill="none" stroke="#2f8f7a" stroke-width="2"/>
+          <text x="447" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Load</text>
+        </svg>
+        <div class="figure-caption">ETL: data is cleaned and shaped BEFORE it reaches the target system</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= THREE STEPS ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">2. The Three Steps of ETL</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>Extract</h4>
+          <p>Collect data from different sources — databases, spreadsheets, websites, applications, APIs, or sensors.</p>
+          <p class="step-mini">A university might extract from its Student Database, Excel files, Attendance System, and Exam System.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>Transform</h4>
+          <p>Clean, organize, and reshape the data into a useful, consistent format.</p>
+          <p class="step-mini">"ktm", "KTM", " Kathmandu " all become simply "Kathmandu". "ram", " RAM " become "Ram".</p>
+        </div>
+      </div>
+      <div class="mini-card" style="--c: var(--c3); margin-top:12px;">
+        <h4>Load</h4>
+        <p>Put the prepared data into a target system — a data warehouse, database, data mart, or analytics system.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= COMPLETE ETL EXAMPLE ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">3. A Complete ETL Example</h2>
+    <div class="card">
+      <p>A university wants to analyze student performance, drawing from its Student, Attendance, Exam, and Course systems.</p>
+      <div class="key-line">Names are standardized, duplicate records removed, and attendance and exam data organized — all before the data is loaded into the data warehouse for analysis.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHAT IS ELT ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">4. What is ELT?</h2>
+    <div class="card">
+      <p><strong>ELT</strong> stands for <strong>Extract, Load, Transform</strong> — the same three steps as ETL, but in a different order. Data is loaded first, and transformed later, when needed.</p>
+
+      <div class="figure">
+        <svg viewBox="0 0 500 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="100" height="40" rx="6" fill="none" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="60" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Data Sources</text>
+
+          <line x1="110" y1="50" x2="145" y2="50" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="145,50 135,44 135,56" fill="#2e6f8e"/>
+
+          <rect x="145" y="30" width="95" height="40" rx="6" fill="#2e6f8e"/>
+          <text x="192" y="53" text-anchor="middle" fill="white" font-size="10" font-family="Source Sans 3">Extract</text>
+
+          <line x1="240" y1="50" x2="275" y2="50" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="275,50 265,44 265,56" fill="#2e6f8e"/>
+
+          <rect x="275" y="30" width="95" height="40" rx="6" fill="#2e6f8e"/>
+          <text x="322" y="53" text-anchor="middle" fill="white" font-size="10" font-family="Source Sans 3">Load</text>
+
+          <line x1="370" y1="50" x2="405" y2="50" stroke="#2e6f8e" stroke-width="2"/>
+          <polygon points="405,50 395,44 395,56" fill="#2e6f8e"/>
+
+          <rect x="405" y="30" width="85" height="40" rx="6" fill="none" stroke="#2e6f8e" stroke-width="2"/>
+          <text x="447" y="53" text-anchor="middle" font-size="10" font-family="Source Sans 3">Transform</text>
+        </svg>
+        <div class="figure-caption">ELT: data is loaded first, into a data lake or cloud platform, and shaped AFTER — when needed</div>
+      </div>
+
+      <p>Modern cloud platforms can store and process very large amounts of data, so an organization may extract raw data, load it into a data lake or cloud platform, and transform it later for a specific analysis.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= ETL VS ELT ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">5. ETL vs ELT</h2>
+    <div class="card">
+      <p>The key difference is <strong>when transformation happens</strong>.</p>
+      <table>
+        <tr><th>ETL</th><th>ELT</th></tr>
+        <tr><td>Extract &rarr; Transform &rarr; Load</td><td>Extract &rarr; Load &rarr; Transform</td></tr>
+        <tr><td>Transform before loading</td><td>Transform after loading</td></tr>
+        <tr><td>Prepared data is loaded</td><td>Raw or less-transformed data can be loaded first</td></tr>
+        <tr><td>Common in traditional data warehouse workflows</td><td>Common in modern cloud platforms and data lakes</td></tr>
+      </table>
+      <div class="key-line"><strong>Memory trick:</strong> just track where the T sits. ETL — T comes before L. ELT — T comes after L.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= VEGETABLE ANALOGY ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">6. A Simple Analogy</h2>
+    <div class="card">
+      <p>Think about washing vegetables after a trip to the market.</p>
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>ETL</h4>
+          <p>Bring vegetables home &rarr; wash them &rarr; put them in the refrigerator.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>ELT</h4>
+          <p>Bring vegetables home &rarr; put them in the refrigerator &rarr; wash them when you're ready to use them.</p>
+        </div>
+      </div>
+      <div class="key-line" style="margin-top:12px;">This is only an analogy for remembering the order — not a technical description.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= WHEN TO USE WHICH ================= -->
+  <div style="--c: var(--c4)">
+    <h2 class="section-title" style="background:var(--c)">7. When to Use Which</h2>
+    <div class="card">
+      <div class="grid2">
+        <div class="mini-card" style="--c: var(--c1)">
+          <h4>ETL is useful when...</h4>
+          <p>Data needs significant cleaning before storage, or the target system expects data in a specific, prepared structure.</p>
+          <p class="step-mini">Example: a bank carefully validates and transforms transaction data before loading it into an analytical system.</p>
+        </div>
+        <div class="mini-card" style="--c: var(--c2)">
+          <h4>ELT is useful when...</h4>
+          <p>Large amounts of raw data need storing quickly, and a cloud platform can handle transformation later, possibly in different ways for different analyses.</p>
+          <p class="step-mini">Example: a company stores millions of raw website logs first, then transforms them later for different types of analysis.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= NOT A STORAGE SYSTEM ================= -->
+  <div style="--c: var(--c1)">
+    <h2 class="section-title" style="background:var(--c)">8. ETL and ELT Are Not Storage Systems</h2>
+    <div class="card">
+      <p>ETL and ELT are <strong>processes for moving and transforming data</strong> — they are not database types, and not storage technologies themselves.</p>
+      <div class="code-box">Database / Files / Applications
+      ↓
+   ETL / ELT
+      ↓
+Data Warehouse / Data Lake
+      ↓
+   Analytics
+      ↓
+      AI</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= AI CONNECTION ================= -->
+  <div style="--c: var(--c2)">
+    <h2 class="section-title" style="background:var(--c)">9. ETL, ELT and AI</h2>
+    <div class="card">
+      <p>Suppose a university wants to build an AI system to predict which students may need academic support, using attendance, exam, assignment, and course data.</p>
+      <div class="key-line">That data is processed using ETL or ELT to clean and prepare it, before it can be used by analytics or a machine learning model to make a prediction. AI systems are only as good as the prepared data behind them.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= SUMMARY ================= -->
+  <div style="--c: var(--c3)">
+    <h2 class="section-title" style="background:var(--c)">Summary</h2>
+    <div class="card">
+      <ul class="recap-list">
+        <li><strong>Extract</strong> — collect data from sources</li>
+        <li><strong>Transform</strong> — clean, organize, or change data</li>
+        <li><strong>Load</strong> — put data into a target system</li>
+        <li><strong>ETL</strong> — transform before loading (Get &rarr; Clean &rarr; Store)</li>
+        <li><strong>ELT</strong> — transform after loading (Get &rarr; Store &rarr; Clean)</li>
+      </ul>
+      <div class="key-line"><strong>Key takeaway:</strong> ETL transforms data before loading it, while ELT loads data first and transforms it later. Both help organizations move and prepare data for analysis and AI.</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ================= QUIZ ================= -->
+  <div class="quiz-section">
+    <h2>Check Your Understanding</h2>
+    <ol>
+      <li>What do the letters in ETL and ELT stand for?</li>
+      <li>What is the main difference between ETL and ELT?</li>
+      <li>Using the vegetable analogy, explain ETL and ELT in your own words.</li>
+      <li>Is ETL a type of database or storage technology? Explain your answer.</li>
+      <li><strong>Extended question:</strong> A bank needs carefully validated transaction data, while a company just wants to quickly store millions of raw website logs. Which approach (ETL or ELT) fits each case better, and why?</li>
+    </ol>
+  </div>
+
+  <div class="footer-note">
+    ST4004CMD — Working with Data — ETL and ELT in Big Data
+  </div>
+
+</div>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"f68081eec08b4f8bab849349d561a87c","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

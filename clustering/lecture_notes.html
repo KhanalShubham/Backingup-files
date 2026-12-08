@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ST4004CMD: WORKING WITH DATA — Lesson 4: Data Mining (Clustering &amp; Decision Trees)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&display=swap');
+
+:root {
+  --primary: #1D4E89;
+  --primary-dark: #0f2d52;
+  --accent: #C8323A;
+  --ink: #192531;
+  --muted: #536473;
+  --line: #CFD8DF;
+  --bg-subtle: #F5F7F9;
+  --card-bg: #FFFFFF;
+  --code-bg: #EBF0F5;
+  --green: #0E6A48;
+  --green-bg: #E8F5EF;
+  --amber: #B45309;
+  --amber-bg: #FEF3C7;
+  --red-bg: #FEE2E2;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 13mm 14mm 13mm;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 10pt;
+  line-height: 1.52;
+  color: var(--ink);
+  background: #FFFFFF;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.doc-container {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+/* Header */
+.doc-header {
+  border-bottom: 2.5px double var(--primary);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.institution-bar {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+h1.doc-title {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 22pt;
+  font-weight: 700;
+  color: var(--primary-dark);
+  line-height: 1.15;
+  margin: 2px 0 6px 0;
+}
+.doc-subtitle {
+  font-size: 12pt;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.meta-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 8.5pt;
+  color: var(--muted);
+}
+.meta-ribbon b { color: var(--ink); }
+
+/* Typography */
+h2 {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 15pt;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 3px;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 14px;
+  margin-bottom: 6px;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 8px 0;
+  text-align: justify;
+}
+
+ul, ol {
+  margin: 0 0 10px 0;
+  padding-left: 20px;
+}
+
+li {
+  margin-bottom: 3px;
+}
+
+/* Callout Boxes */
+.callout {
+  background: var(--bg-subtle);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 6px 6px 0;
+  padding: 8px 12px;
+  margin: 10px 0;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+.callout.accent {
+  border-left-color: var(--accent);
+  background: #FFF5F5;
+}
+.callout.green {
+  border-left-color: var(--green);
+  background: var(--green-bg);
+}
+.callout-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.callout.accent .callout-title { color: var(--accent); }
+.callout.green .callout-title { color: var(--green); }
+
+/* Tables */
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 10px 0 14px 0;
+  page-break-inside: avoid;
+}
+table.data-table th, table.data-table td {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+table.data-table th {
+  background: var(--bg-subtle);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+table.data-table tr:nth-child(even) td {
+  background: #FAFCFD;
+}
+
+/* Grid & Cards */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 10px 0;
+  page-break-inside: avoid;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--card-bg);
+}
+.card-header {
+  font-weight: 700;
+  font-size: 10pt;
+  color: var(--primary);
+  margin-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+
+/* Diagram Container */
+.diagram-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+  margin: 10px 0;
+  page-break-inside: avoid;
+}
+.diagram-box svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.diagram-caption {
+  font-size: 8pt;
+  color: var(--muted);
+  font-weight: 600;
+  margin-top: 5px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+code, .mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5pt;
+  background: var(--code-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--primary-dark);
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+.pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 12px;
+  font-size: 8pt;
+  font-weight: 700;
+}
+.pill.good { background: var(--green-bg); color: var(--green); }
+.pill.warn { background: var(--amber-bg); color: var(--amber); }
+.pill.danger { background: var(--red-bg); color: var(--accent); }
+
+@media print {
+  .no-print { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="doc-container">
+
+  <!-- Document Header -->
+  <header class="doc-header">
+    <div class="institution-bar">
+      <span>University Degree Programme · Computer Science / Artificial Intelligence</span>
+      <span>Course Code: ST4004CMD</span>
+    </div>
+    <h1 class="doc-title">Working with Data</h1>
+    <div class="doc-subtitle">Lesson 4: Data Mining — Clustering &amp; Decision Trees</div>
+    <div class="meta-ribbon">
+      <div><b>Module:</b> ST4004CMD: Working with Data</div>
+      <div><b>Core Focus:</b> Unsupervised Clustering &amp; Supervised Classification</div>
+      <div><b>Target Level:</b> Undergraduate BSc (Hons) AI &amp; Computing</div>
+      <div><b>Pedagogy:</b> Intuitive Real-World Scenarios &amp; Algorithmic Foundations</div>
+    </div>
+  </header>
+
+  <!-- Overview -->
+  <div class="callout green">
+    <div class="callout-title">Lesson Overview &amp; Learning Objectives</div>
+    Once Big Data is stored and processed across distributed infrastructure, organizations apply <b>Data Mining</b> to extract non-trivial, hidden, previously unknown, and actionable knowledge. In this lesson, we examine two foundational machine learning paradigms:
+    <ol style="margin: 4px 0 2px 0;">
+      <li><b>Clustering (Unsupervised Learning):</b> Discovering natural groupings without ground-truth labels.</li>
+      <li><b>Decision Trees (Supervised Learning):</b> Constructing transparent, rule-based classification models from labelled examples.</li>
+    </ol>
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2>1. Foundational Concepts &amp; The Two Meanings of "Clustering"</h2>
+  
+  <p>
+    In computing and data science, terminology can sometimes create confusion. A prime example is the word <b>“clustering”</b>, which bears two fundamentally distinct meanings depending on whether you are discussing hardware architecture or algorithmic machine learning:
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">1. Server Clustering (Hardware / Infrastructure)</div>
+      <p style="font-size: 9pt; margin-bottom: 5px;"><b>Origin:</b> Lesson 2 (Distributed Systems &amp; Big Data Storage)</p>
+      <p style="font-size: 9pt;">
+        A physical or virtual network of interconnected computers (nodes) configured to work as a unified computing system. Server clusters provide <b>high availability</b>, <b>load balancing</b>, <b>fault tolerance</b>, and parallel compute power (e.g., Apache Hadoop/Spark clusters). If one node fails, the cluster continues operating seamlessly.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-header">2. Data Mining Clustering (Machine Learning / Software)</div>
+      <p style="font-size: 9pt; margin-bottom: 5px;"><b>Origin:</b> Lesson 4 (Pattern Discovery &amp; Unsupervised Learning)</p>
+      <p style="font-size: 9pt;">
+        An algorithmic machine learning technique of partitioning an <b>unlabelled dataset</b> into subsets (clusters) such that objects within the same cluster share high similarity (high intra-cluster cohesion) while objects across different clusters are distinct (low inter-cluster coupling).
+      </p>
+    </div>
+  </div>
+
+  <h3>Supervised vs. Unsupervised Learning</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:20%">Dimension</th>
+        <th style="width:40%">Unsupervised Learning (Clustering)</th>
+        <th style="width:40%">Supervised Learning (Decision Trees)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Training Data</b></td>
+        <td>Unlabelled: $\{x_1, x_2, \dots, x_n\}$. No ground-truth outcomes provided.</td>
+        <td>Labelled: $\{(x_1, y_1), \dots, (x_n, y_n)\}$. Each input has a target label $y$.</td>
+      </tr>
+      <tr>
+        <td><b>Primary Objective</b></td>
+        <td>Discover intrinsic structure, natural groupings, and data anomalies.</td>
+        <td>Learn a predictive mapping function $f: X \to Y$ for novel, unseen data.</td>
+      </tr>
+      <tr>
+        <td><b>Evaluation</b></td>
+        <td>Internal metrics (Silhouette coefficient, Inertia) &amp; practical utility.</td>
+        <td>Ground-truth accuracy, precision, recall, F1-score, confusion matrix.</td>
+      </tr>
+      <tr>
+        <td><b>Course Analogy</b></td>
+        <td>Grouping customer shopping baskets or delivery zones with zero guidance.</td>
+        <td>A triage clinician categorizing patient severity from past medical records.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 2 -->
+  <div class="page-break"></div>
+  <h2>2. The Five Families of Data Mining Clustering</h2>
+  <p>
+    Different data types, geometric distributions, noise levels, and computational constraints demand different mathematical definitions of what constitutes a "cluster". In modern data mining, clustering algorithms are categorized into five core families:
+  </p>
+
+  <!-- 1. Centroid-based -->
+  <h3>I. Centroid-Based Clustering (K-Means &amp; K-Modes)</h3>
+  <p>
+    <b>The Core Intuition:</b> A cluster is represented by a central reference point called a <b>centroid</b>. Every data point belongs to the cluster whose centroid is closest.
+  </p>
+  <ul>
+    <li><b>Everyday Analogy:</b> Placing delivery kitchens or water supply tanks across Kathmandu so that the average distance travelled by delivery riders or villagers is minimized.</li>
+    <li><b>Algorithmic Loop (Lloyd's Algorithm):</b>
+      <ol>
+        <li><i>Initialization:</i> Select $k$ initial centroids (randomly or via K-Means++).</li>
+        <li><i>Assignment Step:</i> Assign each data point $x_i$ to the nearest centroid $c_j$ by Euclidean distance: $\arg\min_j \|x_i - c_j\|^2$.</li>
+        <li><i>Update Step:</i> Recompute each centroid as the arithmetic mean of all points assigned to it: $c_j = \frac{1}{|S_j|} \sum_{x \in S_j} x$.</li>
+        <li><i>Convergence:</i> Repeat steps 2 and 3 until assignments stabilize and centroids stop moving.</li>
+      </ol>
+    </li>
+    <li><b>Determining $k$ (The Elbow Method):</b> Plotting within-cluster sum of squares (Inertia) against $k$. The "elbow" marks the point where adding more clusters yields diminishing returns.</li>
+    <li><b>K-Modes for Categorical Data:</b> When working with non-numeric categories (e.g., student departments, blood groups) where averaging is mathematically impossible, <b>K-Modes</b> replaces the mean with the modal category and uses matching dissimilarity.</li>
+    <li><b>Limitations:</b> Requires choosing $k$ in advance; assumes spherical, equal-sized clusters; sensitive to initialization; highly vulnerable to outliers pulling the mean.</li>
+  </ul>
+
+  <!-- 2. Hierarchical -->
+  <h3>II. Hierarchical Clustering (Dendrograms &amp; Linkage)</h3>
+  <p>
+    <b>The Core Intuition:</b> Building a nested tree of clusters without needing to pre-specify $k$ upfront.
+  </p>
+  <ul>
+    <li><b>Everyday Analogy:</b> Grouping travel destinations (e.g., Chitwan, Nagarkot, Namche) into holiday packages by progressively joining the two most similar spots.</li>
+    <li><b>Agglomerative (Bottom-Up) vs. Divisive (Top-Down):</b> Agglomerative begins with every point as an individual singleton cluster and iteratively merges the closest pairs ($n-1$ merges). Divisive begins with all points in one master cluster and recursively splits them.</li>
+    <li><b>Linkage Criteria:</b>
+      <ul>
+        <li><i>Single Linkage:</i> Distance between closest pair ($\min \{d(a,b)\}$). Prone to chaining elongated strings.</li>
+        <li><i>Complete Linkage:</i> Distance between furthest pair ($\max \{d(a,b)\}$). Produces compact, tight clusters.</li>
+        <li><i>Average Linkage:</i> Average pairwise distance between all member points. Robust and balanced.</li>
+        <li><i>Ward's Method:</i> Minimizes total within-cluster variance increase upon merging.</li>
+      </ul>
+    </li>
+    <li><b>The Dendrogram:</b> A 2D tree diagram where the vertical height of each horizontal join reflects the distance/dissimilarity at merge time. Slicing the dendrogram with a horizontal cut determines the final cluster count.</li>
+    <li><b>Crucial Prerequisite — Feature Scaling:</b> Because distance formulas use numerical values, features on larger scales (e.g., altitude in thousands of meters) completely drown out features on smaller scales (e.g., travel time in hours) unless normalized beforehand.</li>
+  </ul>
+
+  <!-- 3. Distribution-based -->
+  <h3>III. Distribution-Based Clustering (Gaussian Mixture Models - GMM)</h3>
+  <p>
+    <b>The Core Intuition:</b> Data points are assumed to originate from a combination of several underlying probability distributions (typically Gaussian / bell curves $\mathcal{N}(\mu, \sigma^2)$).
+  </p>
+  <ul>
+    <li><b>Everyday Analogy:</b> Analyzing smart electricity meters across a municipal grid where domestic homes and commercial shops overlap in daytime kilowatt-hour consumption. Rather than arbitrarily forcing an ambiguous meter into a rigid category, we assign a probability.</li>
+    <li><b>Soft Assignment vs. Hard Assignment:</b> While K-Means enforces hard partitioning (a point is 100% in cluster A), GMM computes <i>posterior probabilities</i> (e.g., 72% likelihood of being a retail shop, 28% likelihood of being a home). This transparently communicates real-world uncertainty.</li>
+    <li><b>The Expectation-Maximization (EM) Algorithm:</b>
+      <ul>
+        <li><i>E-Step (Expectation):</i> Using current parameters (mean $\mu$, variance $\sigma^2$, weight $\pi$), compute the responsibility (probability) that each cluster generated each point.</li>
+        <li><i>M-Step (Maximization):</i> Re-estimate distribution parameters to maximize data likelihood based on current responsibilities.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <!-- 4. Density-based -->
+  <div class="page-break"></div>
+  <h3>IV. Density-Based Clustering (DBSCAN)</h3>
+  <p>
+    <b>The Core Intuition:</b> A cluster is defined as a contiguous high-density region separated by regions of low point density.
+  </p>
+  <ul>
+    <li><b>Everyday Analogy:</b> Emergency rescue coordinators identifying earthquake casualty hotspots along winding river valleys from thousands of mobile reports, while discarding isolated accidental reports as noise.</li>
+    <li><b>Core Parameters:</b>
+      <ul>
+        <li><code>Epsilon (ε)</code>: The maximum radius around a point defining its spatial neighborhood.</li>
+        <li><code>MinPts</code>: The minimum threshold of points required within the $\varepsilon$-neighborhood to qualify as a dense region.</li>
+      </ul>
+    </li>
+    <li><b>Point Classifications:</b>
+      <ul>
+        <li><b>Core Point:</b> Contains at least <code>MinPts</code> within its $\varepsilon$-radius.</li>
+        <li><b>Border Point:</b> Not a core point itself, but falls within the $\varepsilon$-radius of an established core point.</li>
+        <li><b>Noise / Outlier:</b> Neither core nor border; assigned cluster label $-1$.</li>
+      </ul>
+    </li>
+    <li><b>Key Strengths:</b> Discovers clusters of arbitrary geometric shape (curves, spirals, rings, rivers); automatically filters noise; does <i>not</i> require specifying $k$ in advance.</li>
+    <li><b>Limitations:</b> Struggles when clusters have widely divergent densities (a single $\varepsilon$ cannot capture both dense and sparse groups).</li>
+  </ul>
+
+  <!-- 5. Grid-based -->
+  <h3>V. Grid-Based Clustering (STING: Statistical Information Grid)</h3>
+  <p>
+    <b>The Core Intuition:</b> The continuous data space is quantized into a finite grid structure. Clustering operations are executed on the <b>cells</b> of the grid rather than individual data points.
+  </p>
+  <ul>
+    <li><b>Everyday Analogy:</b> Municipal planners finding where 10,000 evening pedestrians congregate in Kathmandu to build public facilities. Instead of running 50 million point-to-point comparisons, they divide the satellite map into a grid of 1 km squares and count occupants.</li>
+    <li><b>Algorithmic Mechanism:</b>
+      <ol>
+        <li>Overlay a hierarchical multi-resolution grid over the attribute space.</li>
+        <li>In a single pass over the data, precompute summary statistics for each cell: count ($n$), mean ($m$), standard deviation ($s$), minimum, maximum, and distribution type.</li>
+        <li>Filter cells whose density exceeds a specified threshold. Adjacent dense cells are merged into clusters.</li>
+      </ol>
+    </li>
+    <li><b>Computational Supremacy ($O(K)$ vs. $O(N^2)$):</b> In standard pairwise clustering, processing $N = 10,000$ points requires $\approx \frac{N(N-1)}{2} \approx 50,000,000$ distance checks. In STING, once the one-time data pass is complete, clustering time depends strictly on the number of grid cells ($K$), completely independent of whether there are 10,000 or 100,000,000 data points!</li>
+    <li><b>Limitations:</b> Cluster boundaries are constrained to rectilinear cell edges (blocky borders); cluster quality is sensitive to cell size resolution.</li>
+  </ul>
+
+  <!-- Comparison Table -->
+  <h3>Comprehensive Comparison Matrix: The 5 Clustering Families</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Clustering Family</th>
+        <th>Definition of a Cluster</th>
+        <th>Pre-set $k$?</th>
+        <th>Cluster Geometry</th>
+        <th>Noise Handling</th>
+        <th>Big Data Scaling</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Centroid (K-Means)</b></td>
+        <td>Points closest to a central mean</td>
+        <td>Yes</td>
+        <td>Spherical / round blobs</td>
+        <td>Poor (pulls centroid)</td>
+        <td>Fast: $O(t \cdot k \cdot N)$</td>
+      </tr>
+      <tr>
+        <td><b>Hierarchical</b></td>
+        <td>Branch of a nested dendrogram</td>
+        <td>No (cut later)</td>
+        <td>Depends on linkage</td>
+        <td>Poor (absorbed in tree)</td>
+        <td>Slow: $O(N^2)$ to $O(N^3)$</td>
+      </tr>
+      <tr>
+        <td><b>Distribution (GMM)</b></td>
+        <td>Sample from a probability bell curve</td>
+        <td>Yes</td>
+        <td>Elliptical / oval shapes</td>
+        <td>Moderate (low probs)</td>
+        <td>Medium: EM iterations</td>
+      </tr>
+      <tr>
+        <td><b>Density (DBSCAN)</b></td>
+        <td>Connected dense neighborhood</td>
+        <td>No ($\varepsilon$, MinPts)</td>
+        <td>Arbitrary (curves, rings)</td>
+        <td>Superior (labels noise)</td>
+        <td>Medium: $O(N \log N)$ w/ spatial index</td>
+      </tr>
+      <tr>
+        <td><b>Grid (STING)</b></td>
+        <td>Connected high-density grid cells</td>
+        <td>No (cell size, thr)</td>
+        <td>Blocky / quantized</td>
+        <td>Superior (omits cells)</td>
+        <td>Blazing: $O(K)$, $K \ll N$</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 3 -->
+  <div class="page-break"></div>
+  <h2>3. Supervised Learning: Decision Tree Classifiers</h2>
+  
+  <p>
+    Unlike clustering, <b>Decision Tree learning</b> is a <b>supervised</b> technique. It constructs a visual, flowchart-like tree structure where each internal node tests an attribute, each branch represents an outcome of the test, and each leaf node holds a final class label.
+  </p>
+
+  <div class="callout">
+    <div class="callout-title">The Medical Triage Analogy</div>
+    When an injured patient enters an emergency room, the triage clinician does not order every medical test simultaneously. Instead, they ask a hierarchical series of prioritized questions:
+    <i>1. Is the airway clear?</i> $\to$ <i>2. Is the heart beating?</i> $\to$ <i>3. Is there severe bleeding?</i>
+    Each sequential question rapidly narrows the diagnosis. A Decision Tree models this exact human reasoning protocol.
+  </div>
+
+  <h3>Structural Anatomy of a Decision Tree</h3>
+  <ul>
+    <li><b>Root Node:</b> The topmost node containing the entire dataset. It tests the single feature that provides the greatest statistical separation of classes.</li>
+    <li><b>Branches:</b> Direct paths representing the outcome of a decision test (e.g., "Yes" vs. "No", or value thresholds like $\ge 75\%$).</li>
+    <li><b>Internal Decision Nodes:</b> Intermediate decision points that further partition subsets of data.</li>
+    <li><b>Leaf Nodes (Terminal Nodes):</b> Endpoints that output the final predictive classification (no further splits).</li>
+  </ul>
+
+  <h3>Figure 4.1: Student Academic Early-Warning Decision Tree</h3>
+  <p>
+    Below is the complete academic performance prediction tree modeled in Lesson 4, designed to assist university advisors in flagging undergraduate students who require timely intervention:
+  </p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 680 290" width="680" height="290">
+      <!-- Root Node -->
+      <rect x="250" y="10" width="180" height="48" rx="8" fill="#1D4E89" stroke="#0F2D52" stroke-width="2"/>
+      <text x="340" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF" font-family="'Instrument Sans', sans-serif">Attendance ≥ 75%?</text>
+      <text x="340" y="47" text-anchor="middle" font-size="9" fill="#D0D9E0" font-family="'JetBrains Mono', monospace">Root Node · Splitting Factor</text>
+
+      <!-- Branches from Root -->
+      <path d="M290 58 L180 100" fill="none" stroke="#536473" stroke-width="2"/>
+      <text x="215" y="80" font-size="11" font-weight="700" fill="#0E6A48" font-family="'Instrument Sans', sans-serif">YES (≥75%)</text>
+
+      <path d="M390 58 L500 100" fill="none" stroke="#536473" stroke-width="2"/>
+      <text x="465" y="80" font-size="11" font-weight="700" fill="#C8323A" font-family="'Instrument Sans', sans-serif">NO (&lt;75%)</text>
+
+      <!-- Level 2 Left Decision Node -->
+      <rect x="90" y="100" width="180" height="48" rx="8" fill="#FFFFFF" stroke="#1D4E89" stroke-width="2"/>
+      <text x="180" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#192531" font-family="'Instrument Sans', sans-serif">Coursework ≥ 50%?</text>
+      <text x="180" y="137" text-anchor="middle" font-size="9" fill="#536473" font-family="'JetBrains Mono', monospace">Internal Decision Node</text>
+
+      <!-- Level 2 Right Decision Node -->
+      <rect x="410" y="100" width="180" height="48" rx="8" fill="#FFFFFF" stroke="#1D4E89" stroke-width="2"/>
+      <text x="500" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#192531" font-family="'Instrument Sans', sans-serif">Midterm ≥ 60%?</text>
+      <text x="500" y="137" text-anchor="middle" font-size="9" fill="#536473" font-family="'JetBrains Mono', monospace">Internal Decision Node</text>
+
+      <!-- Branches from Left Node -->
+      <path d="M140 148 L90 195" fill="none" stroke="#536473" stroke-width="1.8"/>
+      <text x="96" y="172" font-size="10" font-weight="700" fill="#0E6A48" font-family="'Instrument Sans', sans-serif">YES</text>
+
+      <path d="M220 148 L270 195" fill="none" stroke="#536473" stroke-width="1.8"/>
+      <text x="252" y="172" font-size="10" font-weight="700" fill="#C8323A" font-family="'Instrument Sans', sans-serif">NO</text>
+
+      <!-- Branches from Right Node -->
+      <path d="M460 148 L410 195" fill="none" stroke="#536473" stroke-width="1.8"/>
+      <text x="416" y="172" font-size="10" font-weight="700" fill="#0E6A48" font-family="'Instrument Sans', sans-serif">YES</text>
+
+      <path d="M540 148 L590 195" fill="none" stroke="#536473" stroke-width="1.8"/>
+      <text x="572" y="172" font-size="10" font-weight="700" fill="#C8323A" font-family="'Instrument Sans', sans-serif">NO</text>
+
+      <!-- Leaf 1 -->
+      <rect x="20" y="195" width="140" height="46" rx="6" fill="#E7F6EF" stroke="#0E6A48" stroke-width="2"/>
+      <text x="90" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#0E6A48" font-family="'Instrument Sans', sans-serif">PASS (Good)</text>
+      <text x="90" y="233" text-anchor="middle" font-size="8.5" fill="#0E6A48" font-family="'JetBrains Mono', monospace">Terminal Leaf Node</text>
+
+      <!-- Leaf 2 -->
+      <rect x="200" y="195" width="140" height="46" rx="6" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+      <text x="270" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309" font-family="'Instrument Sans', sans-serif">BORDERLINE</text>
+      <text x="270" y="233" text-anchor="middle" font-size="8.5" fill="#B45309" font-family="'JetBrains Mono', monospace">Academic Mentoring</text>
+
+      <!-- Leaf 3 -->
+      <rect x="340" y="195" width="140" height="46" rx="6" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+      <text x="410" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309" font-family="'Instrument Sans', sans-serif">ACADEMIC WARNING</text>
+      <text x="410" y="233" text-anchor="middle" font-size="8.5" fill="#B45309" font-family="'JetBrains Mono', monospace">High Attendance Risk</text>
+
+      <!-- Leaf 4 -->
+      <rect x="520" y="195" width="140" height="46" rx="6" fill="#FEE2E2" stroke="#C8323A" stroke-width="2"/>
+      <text x="590" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#C8323A" font-family="'Instrument Sans', sans-serif">FAIL / HIGH RISK</text>
+      <text x="590" y="233" text-anchor="middle" font-size="8.5" fill="#C8323A" font-family="'JetBrains Mono', monospace">Immediate Intervention</text>
+    </svg>
+    <div class="diagram-caption">FIGURE 4.1: Student Early Warning Prediction Tree (ST4004CMD Syllabus Model)</div>
+  </div>
+
+  <h3>Rule-Based Mathematical Equivalence</h3>
+  <p>Every root-to-leaf pathway translates directly into an explicit logical rule:</p>
+  <ul>
+    <li><code>IF Attendance ≥ 75% AND Coursework ≥ 50% THEN Result = Pass (Good)</code></li>
+    <li><code>IF Attendance ≥ 75% AND Coursework &lt; 50% THEN Result = Borderline</code></li>
+    <li><code>IF Attendance &lt; 75% AND Midterm ≥ 60% THEN Result = Academic Warning</code></li>
+    <li><code>IF Attendance &lt; 75% AND Midterm &lt; 60% THEN Result = Fail / High Risk</code></li>
+  </ul>
+
+  <h3>How Decision Trees Choose Splits: Impurity Metrics</h3>
+  <p>
+    At each node, the decision tree algorithm searches across every candidate feature and every possible split threshold to find the split that maximizes purity. Two mathematical criteria are predominant:
+  </p>
+  <ul>
+    <li><b>Gini Impurity (used in CART):</b>
+      $$I_G(p) = 1 - \sum_{i=1}^{J} p_i^2$$
+      Where $p_i$ is the fraction of items labelled with class $i$. A Gini score of <code>0.0</code> represents pure separation (all items belong to one class).
+    </li>
+    <li><b>Information Gain via Entropy (used in ID3 &amp; C4.5):</b>
+      $$H(S) = - \sum_{i=1}^{J} p_i \log_2 (p_i)$$
+      Information Gain measures the reduction in entropy achieved after splitting the sample on a given attribute.
+    </li>
+    <li><b>Why Attendance Becomes the Root:</b> In our student dataset, splitting first on <i>Attendance</i> achieves the largest immediate reduction in impurity compared to coursework or midterm scores, explaining why it naturally forms the root.</li>
+    <li><b>The Danger of Overfitting:</b> If a tree splits until every single leaf contains exactly one student, it memorizes random dataset quirks (e.g., splitting on "Lives in hostel" or student ID). It achieves 100% accuracy on training data but fails catastrophically on new students. Practitioners prevent overfitting through <b>early stopping</b> (limiting max depth) or <b>post-pruning</b>.</li>
+  </ul>
+
+  <!-- SECTION 4 -->
+  <div class="page-break"></div>
+  <h2>4. Pedagogical Lab Guide: The "Valley Data Missions"</h2>
+  
+  <p>
+    To teach undergraduate AI students these abstract algorithms without drowning them in premature notation, we deploy a <b>discovery-first pedagogy</b>: students solve six authentic Kathmandu Valley municipal and industrial problems through interactive tactile manipulation. Only upon locking in their solution does the system reveal the exact machine learning algorithm they instinctively executed.
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:10%">Mission</th>
+        <th style="width:20%">Client &amp; Real Problem</th>
+        <th style="width:35%">Student's Tactile Action</th>
+        <th style="width:35%">Algorithmic Truth Revealed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>01</b></td>
+        <td><b>MoMo Express</b><br><small>Cloud kitchen in Kathmandu</small></td>
+        <td>Drags 3 hub locations across 202 customer orders; clicks "Move hubs to center of orders" until movement ceases.</td>
+        <td><b>K-Means Clustering:</b> Centroids, Assignment step, Update step to arithmetic mean, Convergence, and the Elbow curve.</td>
+      </tr>
+      <tr>
+        <td><b>02</b></td>
+        <td><b>Himalayan Trails</b><br><small>Travel agency holiday packages</small></td>
+        <td>Pairs the two closest destinations in altitude &amp; travel time; progressively merges groups until one tree remains; cuts tree at 3 packages.</td>
+        <td><b>Hierarchical Clustering:</b> Agglomerative clustering, Dendrogram generation, Average linkage distance, and feature scaling.</td>
+      </tr>
+      <tr>
+        <td><b>03</b></td>
+        <td><b>Lalitpur Electricity</b><br><small>Smart meter classification</small></td>
+        <td>Fits two overlapping Gaussian curves to daily kWh histogram; assigns percentage probabilities of being a shop to borderline meters.</td>
+        <td><b>Gaussian Mixture Models (GMM):</b> Distribution-based clustering, mean $\mu$, variance $\sigma$, mixing weights $\pi$, and EM algorithm.</td>
+      </tr>
+      <tr>
+        <td><b>04</b></td>
+        <td><b>Emergency Operations</b><br><small>Earthquake disaster response</small></td>
+        <td>Dispatches rescue teams to dense clusters of GPS damage reports; ignores isolated lone pings; traces curved road damage.</td>
+        <td><b>DBSCAN:</b> Core points, border points, noise identification ($-1$), density-reachability, and discovery of arbitrary curved clusters.</td>
+      </tr>
+      <tr>
+        <td><b>05</b></td>
+        <td><b>City Planning Office</b><br><small>Public facility placement</small></td>
+        <td>Divides 10,000 evening commuter pings into spatial grid squares; filters cells exceeding density threshold; merges touching cells.</td>
+        <td><b>Grid-Based Clustering (STING):</b> Cell quantisation, summary statistics, $O(K)$ speedup vs $O(N^2)$ pairwise distance checks.</td>
+      </tr>
+      <tr>
+        <td><b>06</b></td>
+        <td><b>Academic Support</b><br><small>Student early intervention</small></td>
+        <td>Tests questions on 16 historical student records to separate passing vs struggling students; generates Figure 4.1 tree; tests novel students.</td>
+        <td><b>Decision Tree Classifier:</b> Supervised learning, Root node, Gini impurity minimization, overfitting, and interpretable IF-THEN rules.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 5 -->
+  <h2>5. Academic Discussion &amp; Seminar Examination Questions</h2>
+  
+  <div class="callout accent">
+    <div class="callout-title">Seminar Question 1: Parameter Selection (K-Means vs. DBSCAN)</div>
+    <b>Question:</b> In Mission 01 (K-Means), the user had to predetermine the number of clusters $k$. In Mission 04 (DBSCAN), no $k$ was requested. What parameters were required instead, and what fundamental difference in assumptions does this reflect?<br>
+    <b>Model Answer:</b> K-Means assumes the universe partitions into a predetermined quantity $k$ of globular convex regions, forcing every single point (including distant anomalies) into a cluster. DBSCAN requires two spatial density parameters: $\varepsilon$ (neighborhood radius) and $MinPts$ (density threshold). DBSCAN assumes clusters are continuous high-density areas of arbitrary geometry separated by sparse voids, allowing it to organically discover the number of clusters and explicitly isolate noise points as unclustered outliers.
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">Seminar Question 2: Algorithmic Scalability under Big Data Volumes</div>
+    <b>Question:</b> If a telecom provider supplies 50,000,000 location records, which of the five clustering algorithms will degrade most severely, and which will scale effortlessly? Explain the computational complexity.<br>
+    <b>Model Answer:</b> Hierarchical agglomerative clustering will fail completely due to its $O(N^2)$ memory and $O(N^3)$ or $O(N^2 \log N)$ time complexity required to maintain a pairwise distance matrix between 50 million points. Conversely, Grid-based clustering (STING) will scale effortlessly: it processes the 50 million points in a single sequential linear pass ($O(N)$) to populate cell summary statistics, after which clustering complexity depends strictly on the fixed number of grid cells $K$ ($O(K)$), completely detached from $N$.
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">Seminar Question 3: Soft vs. Hard Clustering in Decision Support</div>
+    <b>Question:</b> In the smart electricity meter task, Meter 2 received an estimated 50% probability of being a commercial shop. Why is this probabilistic output superior to a hard label in practical business decision-making?<br>
+    <b>Model Answer:</b> Hard clustering algorithms (like K-Means) force points into binary assignments with false certainty (100% shop or 100% home), concealing the inherent epistemic uncertainty caused by overlapping consumption distributions. A soft probability (responsibility) transparently alerts the utility billing department that Meter 2 falls directly in the boundary zone. This prevents erroneous commercial penalty tariffs and allows the business to trigger secondary verification (e.g., dispatching a field inspector or requesting a business registration check).
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">Seminar Question 4: Model Generalizability &amp; Overfitting</div>
+    <b>Question:</b> A student decision tree achieves 100% training accuracy on the 16 historical students by splitting on <i>"Lives in hostel?"</i>. Why does this represent flawed machine learning engineering?<br>
+    <b>Model Answer:</b> This is a textbook manifestation of <b>overfitting</b>. With a small sample ($N=16$), random correlation between hostel residence and academic outcome can occur by pure chance rather than causal pedagogical reality. By continuing to split on non-generalizable features to achieve zero training error, the tree memorizes dataset noise. When evaluated on novel students next semester, these spurious branch rules will misclassify students, demonstrating poor out-of-sample generalization.
+  </div>
+
+  <!-- Document Footer -->
+  <footer style="margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 8pt; color: var(--muted); display: flex; justify-content: space-between;">
+    <span>ST4004CMD: Working with Data · Module Handout &amp; Teaching Guide</span>
+    <span>Salisbury / British College AI Curriculum · Academic Year 2026/2027</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
